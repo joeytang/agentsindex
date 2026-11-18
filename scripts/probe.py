@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Probe each remote MCP endpoint: initialize + tools/list, no tool calls.
+
+Writes data/probes.json: {server_name: {url, transport, status, http, auth, tools, server_info, ms, checked_at}}
+status: online (tools listed) | auth (endpoint answers but needs sign-in/key) | down (no usable answer)
+History of the last 14 results per server goes to data/history.json for uptime.
+"""
+import json, sys, time, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / "data"
+UA = "AgentsIndexBot/0.1 (+https://agentsindex.org/methodology)"
+TIMEOUT = 12
+PROTO = "2025-06-18"
+
+
+def _post(url, body, session=None):
+    headers = {"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+               "MCP-Protocol-Version": PROTO}
+    if session:
+        headers["Mcp-Session-Id"] = session
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        raw = r.read(2_000_000).decode("utf-8", "replace")
+        return r.status, r.headers.get("Mcp-Session-Id"), _parse(raw)
+
+
+def _parse(raw):
+    raw = raw.strip()
+    if not raw:
+        return None
+    if raw.startswith("{"):
+        try:
+            return json.loads(raw)
+        except ValueError:
+            return None
+    for line in raw.splitlines():  # SSE: take the first data line that is a JSON-RPC response
+        if line.startswith("data:"):
+            try:
+                msg = json.loads(line[5:].strip())
+                if "result" in msg or "error" in msg:
+                    return msg
+            except ValueError:
+                continue
+    return None
+
+
+def probe_http(url):
+    out = {"url": url, "transport": "streamable-http"}
+    t0 = time.time()
+    try:
+        code, sid, init = _post(url, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": PROTO, "capabilities": {}, "clientInfo": {"name": "agentsindex-probe", "version": "0.1"}}})
+        out["http"] = code
+        out["ms"] = int((time.time() - t0) * 1000)
+        if not init or "result" not in init:
+            out["status"] = "down"
+            return out
+        out["server_info"] = init["result"].get("serverInfo", {})
+        try:
+            _post(url, {"jsonrpc": "2.0", "method": "notifications/initialized"}, sid)
+        except Exception:
+            pass
+        _, _, tl = _post(url, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, sid)
+        tools = (tl or {}).get("result", {}).get("tools")
+        if tools is None:
+            out["status"] = "auth" if tl and "error" in tl else "online"
+            out["tools"] = []
+        else:
+            out["status"] = "online"
+            out["tools"] = [{"name": t.get("name", ""), "title": (t.get("title") or t.get("annotations", {}).get("title") or ""),
+                             "description": (t.get("description") or "")[:400],
+                             "read_only": bool(t.get("annotations", {}).get("readOnlyHint"))} for t in tools[:80]]
+        return out
+    except urllib.error.HTTPError as e:
+        out["http"] = e.code
+        out["ms"] = int((time.time() - t0) * 1000)
+        www = e.headers.get("WWW-Authenticate", "") or ""
+        if e.code in (401, 403):
+            out["status"] = "auth"
+            out["auth"] = "oauth" if "resource_metadata" in www or "Bearer" in www else "key"
+        else:
+            out["status"] = "down"
+        return out
+    except Exception as e:
+        out["status"] = "down"
+        out["error"] = type(e).__name__
+        return out
+
+
+def probe_sse(url):
+    out = {"url": url, "transport": "sse"}
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/event-stream"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            out["http"] = r.status
+            r.read(64)
+            out["status"] = "online" if r.status == 200 else "down"
+    except urllib.error.HTTPError as e:
+        out["http"] = e.code
+        out["status"] = "auth" if e.code in (401, 403) else "down"
+    except Exception as e:
+        out["status"] = "down"
+        out["error"] = type(e).__name__
+    out["ms"] = int((time.time() - t0) * 1000)
+    out["tools"] = []
+    return out
+
+
+def probe_server(s):
+    best = None
+    for rem in (s.get("remotes") or [])[:3]:
+        url = rem.get("url", "")
+        if not url.startswith("https://") or "{" in url:
+            continue
+        res = probe_sse(url) if rem.get("type") == "sse" else probe_http(url)
+        rank = {"online": 3, "auth": 2, "down": 1}[res["status"]]
+        if not best or rank > best[0]:
+            best = (rank, res)
+        if rank == 3:
+            break
+    if not best:
+        return s["name"], None
+    res = best[1]
+    res["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return s["name"], res
+
+
+def main():
+    servers = [s for s in json.loads((ROOT / "registry.json").read_text()) if s.get("remotes")]
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
+    if limit:
+        servers = servers[:limit]
+    results = {}
+    with ThreadPoolExecutor(max_workers=48) as ex:
+        for i, (name, res) in enumerate(ex.map(probe_server, servers), 1):
+            if res:
+                results[name] = res
+            if i % 500 == 0:
+                print(f"{i}/{len(servers)}", file=sys.stderr, flush=True)
+    (ROOT / "probes.json").write_text(json.dumps(results, ensure_ascii=False))
+    hist_path = ROOT / "history.json"
+    hist = json.loads(hist_path.read_text()) if hist_path.exists() else {}
+    for name, r in results.items():
+        hist[name] = (hist.get(name, []) + [[r["checked_at"], r["status"]]])[-14:]
+    hist_path.write_text(json.dumps(hist))
+    from collections import Counter
+    print(Counter(r["status"] for r in results.values()), "of", len(servers))
+
+
+if __name__ == "__main__":
+    main()

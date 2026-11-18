@@ -1,0 +1,71 @@
+"""HTML templates. Plain f-strings; every dynamic value goes through e()."""
+import json
+from html import escape
+
+from categories import BY_SLUG
+
+SITE = "Agents Index"
+TAGLINE = "The open index of AI agents and MCP servers you can actually connect to."
+STATUS_LABEL = {"online": "Online", "auth": "Online · sign-in required", "local": "Runs locally",
+                "down": "Unreachable", "unknown": "Not checked"}
+
+
+def e(s):
+    return escape(str(s or ""), quote=True)
+
+
+def jsonld(obj):
+    return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")}</script>'
+
+
+def page(cfg, path, title, description, body, ld=(), noindex=False):
+    url = cfg["site_url"] + path
+    robots = '<meta name="robots" content="noindex,follow">' if noindex else ""
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description[:300])}">
+<link rel="canonical" href="{e(url)}">{robots}
+<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description[:300])}">
+<meta property="og:url" content="{e(url)}"><meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css?v={cfg['build_id']}">
+<link rel="alternate" type="text/plain" title="LLM guide" href="/llms.txt">
+{''.join(jsonld(x) for x in ld)}
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><span class="mark" aria-hidden="true">◆</span> {SITE}</a>
+<nav><a href="/categories/">Categories</a><a href="/methodology/">Methodology</a><a href="/developers/">API &amp; MCP</a><a class="cta" href="/submit/">List your agent</a></nav>
+</div></header>
+<main class="wrap">{body}</main>
+<footer class="foot"><div class="wrap">
+<p><strong>{SITE}</strong> — {TAGLINE}</p>
+<p>Listings come from the official MCP Registry and are checked by our own probes. Rankings are computed from public evidence; nobody can pay for position. <a href="/methodology/">How it works</a> · <a href="/about/">About</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/agents">JSON API</a></p>
+<p class="muted">Data refreshed {e(cfg['built_at'])}.</p>
+</div></footer>
+<script src="/app.js?v={cfg['build_id']}" defer></script>
+</body></html>"""
+
+
+def badge(status):
+    return f'<span class="st st-{e(status)}">{e(STATUS_LABEL.get(status, status))}</span>'
+
+
+def card(r):
+    cat = BY_SLUG[r["category"]][1]
+    tools = f'{len(r["tools"])} tools' if r["tools"] else ""
+    return f"""<li class="card"><a href="/agents/{e(r['slug'])}/">
+<div class="card-h"><strong>{e(r['title'])}</strong>{badge(r['status'])}</div>
+<p>{e(r['description'][:160])}</p>
+<div class="meta"><span>{e(cat)}</span><span>{e(r['publisher']['label'])}</span>{f'<span>{tools}</span>' if tools else ''}<span>Score {r['score']}</span></div>
+</a></li>"""
+
+
+def breadcrumbs(cfg, items):
+    crumbs = " › ".join(f'<a href="{e(p)}">{e(n)}</a>' if p else e(n) for n, p in items)
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, **({"item": cfg["site_url"] + p} if p else {})}
+        for i, (n, p) in enumerate(items)]}
+    return f'<nav class="crumbs">{crumbs}</nav>', ld

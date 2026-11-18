@@ -1,0 +1,130 @@
+"""Agent detail page: what it does, how to connect, live status, FAQ built from real data."""
+import json
+
+from model import slugify
+
+from categories import BY_SLUG
+from render import STATUS_LABEL, badge, breadcrumbs, card, e, page
+
+MAX_TOOLS_SHOWN = 40
+
+
+def connect_snippets(r):
+    """Copy-paste setup for common clients. Returns list of (label, code)."""
+    key = slugify(r["id"].split("/")[-1])[:40] or r["slug"][:40]
+    out = []
+    remote = next((x for x in r["remotes"] if x.get("type") == "streamable-http"), None) or (r["remotes"] or [None])[0]
+    if remote:
+        url, sse = remote["url"], remote.get("type") == "sse"
+        out.append(("Claude Code", f"claude mcp add --transport {'sse' if sse else 'http'} {key} {url}"))
+        out.append(("Claude.ai / ChatGPT", f"Settings → Connectors → Add custom connector\nURL: {url}"))
+        out.append(("Cursor (~/.cursor/mcp.json)", json.dumps({"mcpServers": {key: {"url": url}}}, indent=2)))
+        out.append(("VS Code (.vscode/mcp.json)", json.dumps({"servers": {key: {"type": "sse" if sse else "http", "url": url}}}, indent=2)))
+        return out
+    for p in r["packages"][:1]:
+        ident, reg = p.get("identifier", ""), p.get("registryType") or p.get("registry_type") or ""
+        cmd = {"npm": ["npx", "-y", ident], "pypi": ["uvx", ident], "oci": ["docker", "run", "-i", "--rm", ident]}.get(reg)
+        if not cmd:
+            continue
+        env = {v["name"]: "<your value>" for v in (p.get("environmentVariables") or []) if v.get("name")}
+        conf = {"command": cmd[0], "args": cmd[1:], **({"env": env} if env else {})}
+        out.append(("Claude Code", f"claude mcp add {key} -- {' '.join(cmd)}"))
+        out.append(("Claude Desktop / Cursor (mcpServers)", json.dumps({"mcpServers": {key: conf}}, indent=2)))
+    return out
+
+
+def auth_text(r):
+    if r["status"] == "auth":
+        return ("Yes. The endpoint answered our probe but asked for credentials"
+                + (" via OAuth, so your client will open a sign-in page." if r["auth"] == "oauth" else ", usually an API key from the publisher."))
+    if r["status"] == "online":
+        return "No sign-in was needed to list its tools. Individual tools may still need an account or API key."
+    if r["kind"] == "local":
+        envs = [v["name"] for p in r["packages"] for v in (p.get("environmentVariables") or []) if v.get("name")]
+        return ("It runs on your machine and reads these settings: " + ", ".join(envs[:8]) + ".") if envs else "It runs on your machine; no credentials are declared."
+    return "Unknown: the endpoint did not answer our last check."
+
+
+def faq(r):
+    t = r["title"]
+    n = len(r["tools"])
+    qa = [(f"What does {t} do?", r["description"] + (f" It exposes {n} tools to AI assistants." if n else ""))]
+    if n:
+        names = ", ".join(x["name"] for x in r["tools"][:12])
+        qa.append((f"What tools does {t} provide?", f"{n} tools, including {names}{'…' if n > 12 else ''}."))
+    if r["remotes"]:
+        qa.append((f"How do I connect {t} to Claude, ChatGPT or Cursor?",
+                   f"Add the remote MCP endpoint {r['remotes'][0]['url']} as a custom connector or MCP server. Copy-paste setup is on this page."))
+    elif r["kind"] == "local":
+        qa.append((f"How do I install {t}?", "It is a local MCP server. Use the command on this page in Claude Code, Claude Desktop, Cursor or any MCP client."))
+    qa.append((f"Does {t} require an account or API key?", auth_text(r)))
+    if r["checked"]:
+        up = f" It answered {r['uptime']}% of our last {r['checks']} checks." if r["checks"] >= 2 else ""
+        qa.append((f"Is {t} online?", f"As of {r['checked']} our probe found it {STATUS_LABEL[r['status']].lower()}.{up}"))
+    qa.append((f"Who publishes {t}?", f"{r['publisher']['label']}. The official MCP Registry verified that the publisher controls this "
+               + ("domain" if r["publisher"]["kind"] == "domain" else "GitHub account") + " before accepting the listing."))
+    return qa
+
+
+def tools_block(r):
+    if not r["tools"]:
+        return ""
+    rows = "".join(f'<li><code>{e(x["name"])}</code>{" <span class=ro>read-only</span>" if x.get("read_only") else ""}'
+                   f'<span>{e(x["description"][:220])}</span></li>' for x in r["tools"][:MAX_TOOLS_SHOWN])
+    more = f'<p class="muted">…and {len(r["tools"]) - MAX_TOOLS_SHOWN} more.</p>' if len(r["tools"]) > MAX_TOOLS_SHOWN else ""
+    return f'<section><h2>What it can do: {len(r["tools"])} tools</h2><ul class="tools">{rows}</ul>{more}</section>'
+
+
+def facts(r):
+    rows = [("Status", badge(r["status"]) + (f' <span class="muted">checked {e(r["checked"])}</span>' if r["checked"] else "")),
+            ("Uptime", f'{r["uptime"]}% of last {r["checks"]} checks' if r["checks"] >= 2 else ""),
+            ("Response time", f'{r["latency_ms"]} ms' if r["latency_ms"] and r["status"] in ("online", "auth") else ""),
+            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="nofollow noopener">{e(r["publisher"]["label"])}</a> <span class="ok">verified by MCP Registry</span>'),
+            ("Category", f'<a href="/category/{e(r["category"])}/">{e(BY_SLUG[r["category"]][1])}</a>'
+             + "".join(f' · <a href="/category/{e(t)}/">{e(BY_SLUG[t][1])}</a>' for t in r["tags"])),
+            ("Connection", "Remote endpoint" if r["kind"] == "remote" else "Local package" if r["kind"] == "local" else ""),
+            ("Version", e(r["version"])),
+            ("Last updated", e(r["updated"])),
+            ("Website", f'<a href="{e(r["website"])}" rel="noopener">{e(r["website"])}</a>' if r["website"] else ""),
+            ("Source", f'<a href="{e(r["repository"])}" rel="noopener">{e(r["repository"])}</a>' if r["repository"] else ""),
+            ("Registry ID", f'<code>{e(r["id"])}</code>'),
+            ("Evidence score", f'{r["score"]}/100 <a href="/methodology/#score">how</a>')]
+    return '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v) + "</dl>"
+
+
+def agent_page(cfg, r, related):
+    cat = BY_SLUG[r["category"]]
+    path = f"/agents/{r['slug']}/"
+    crumb_html, crumb_ld = breadcrumbs(cfg, [("Home", "/"), (cat[1], f"/category/{cat[0]}/"), (r["title"], "")])
+    snippets = "".join(f'<div class="snip"><div class="snip-h">{e(lbl)}<button class="copy" type="button">Copy</button></div><pre><code>{e(code)}</code></pre></div>'
+                       for lbl, code in connect_snippets(r))
+    qa = faq(r)
+    faq_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in qa)
+    rel = "".join(card(x) for x in related)
+    n = len(r["tools"])
+    title = f"{r['title']} MCP server: {n} tools, setup and status" if n else f"{r['title']} MCP server: setup and status"
+    desc = f"{r['description'][:180]} {STATUS_LABEL[r['status']]}{f', {n} tools' if n else ''}. Connect it to Claude, ChatGPT, Cursor or VS Code."
+    app_ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": r["title"], "description": r["description"],
+              "applicationCategory": "DeveloperApplication", "applicationSubCategory": cat[1], "operatingSystem": "Any (MCP client)",
+              "url": cfg["site_url"] + path, "softwareVersion": r["version"], "dateModified": r["updated"] or None,
+              "publisher": {"@type": "Organization", "name": r["publisher"]["label"], "url": r["publisher"]["url"]},
+              "sameAs": [u for u in (r["website"], r["repository"]) if u] or None,
+              "featureList": [x["name"] for x in r["tools"][:30]] or None}
+    app_ld = {k: v for k, v in app_ld.items() if v}
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    visit = r["website"] or r["repository"]
+    body = f"""{crumb_html}
+<article class="agent">
+<header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}
+<p class="lede">{e(r['description'])}</p>
+<p class="actions">{f'<a class="btn" href="{e(visit)}" rel="noopener">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
+</header>
+<div class="cols"><div class="main">
+{tools_block(r)}
+<section id="connect"><h2>Connect it</h2>{snippets or '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'}</section>
+<section><h2>Questions</h2>{faq_html}</section>
+</div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a>.</p></aside></div>
+{f'<section><h2>Similar in {e(cat[1])}</h2><ul class="cards">{rel}</ul></section>' if rel else ''}
+</article>"""
+    return page(cfg, path, title, desc, body, ld=(app_ld, faq_ld, crumb_ld), noindex=not r["indexable"])

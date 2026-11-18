@@ -1,0 +1,14 @@
+{
+  "name": "agentsindex",
+  "private": true,
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251101.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^4.40.0"
+  }
+}
