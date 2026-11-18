@@ -21,5 +21,6 @@ python3 scripts/probe.py || { echo "probe failed"; exit 1; }
 ( set -a; . ~/.config/freellm/github.env; set +a; python3 scripts/signals.py ) || echo "signals failed, keeping old data"
 python3 scripts/build.py || { echo "build failed"; exit 1; }
 npx wrangler deploy || { echo "deploy failed"; exit 1; }
+echo "paypal live: $(python3 scripts/paypal_check.py 2>&1 | tail -1)"
 echo "open submissions:"; python3 scripts/submissions.py || echo "submissions check failed"
 echo "done $(date)"

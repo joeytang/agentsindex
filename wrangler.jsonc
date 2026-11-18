@@ -11,6 +11,6 @@
   },
   "kv_namespaces": [{ "binding": "SUBS", "id": "eb3e6923ddd7466185fbd7d4660e0654" }],
   // off | sandbox | live. Credentials are secrets: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET.
-  "vars": { "PAYPAL_MODE": "off" },
+  "vars": { "PAYPAL_MODE": "live" },
   "observability": { "enabled": true }
 }

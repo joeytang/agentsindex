@@ -181,7 +181,16 @@ export async function submitHandler(request: Request, env: OrdersEnv, origin: st
     return Response.json({ id: s.id, status: s.status });
   }
   s.paypal_mode = env.PAYPAL_MODE;
-  const approve = await createOrder(env, s, origin);
+  let approve: string;
+  try {
+    approve = await createOrder(env, s, origin);
+  } catch (e) {
+    // e.g. PAYEE_ACCOUNT_RESTRICTED while PayPal reviews the merchant: keep the order and follow up by email.
+    console.error("paypal create failed", s.id, String(e).slice(0, 300));
+    const pending: Submission = { ...s, status: "payment_unavailable" };
+    await save(env, pending);
+    return Response.json({ id: pending.id, status: pending.status });
+  }
   await save(env, s);
   return Response.json({ id: s.id, status: s.status, approve_url: approve });
 }

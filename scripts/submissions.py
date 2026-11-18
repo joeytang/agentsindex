@@ -4,11 +4,12 @@
   python3 scripts/submissions.py                 # open items: paid first, then free, oldest first
   python3 scripts/submissions.py all             # every record
   python3 scripts/submissions.py show <id>
-  python3 scripts/submissions.py approve <id> [--category <slug>] [--verified]
+  python3 scripts/submissions.py approve <id> [--category <slug>] [--verified] [--paid-manually]
   python3 scripts/submissions.py decline <id> "<reason>"
 
 approve: a listing goes into submitted.json (built on the next daily run);
          a sponsorship goes into promotions.json for offers.json's number of days.
+         --paid-manually: a payment_unavailable order that was paid through a PayPal invoice or link.
 decline: a paid order still has to be refunded in PayPal; the capture id is printed.
 Emails stay in KV and are never written to the repo.
 """
@@ -76,8 +77,10 @@ def agent_slug(value):
     return parts[parts.index("agents") + 1] if "agents" in parts[:-1] else parts[-1]
 
 
-def approve(sub_id, category, verified):
+def approve(sub_id, category, verified, paid_manually=False):
     rec = get(sub_id)
+    if paid_manually and rec["status"] == "payment_unavailable":
+        rec = {**rec, "status": "paid", "paid_at": datetime.now(timezone.utc).isoformat(), "capture_id": "manual"}
     if rec["plan"] != "free" and rec["status"] != "paid":
         sys.exit(f"{sub_id} is {rec['status']}: collect payment before approving.")
     if category and category not in BY_SLUG:
@@ -120,7 +123,7 @@ def main(argv):
         print(json.dumps(rec, ensure_ascii=False, indent=2))
     elif cmd == "approve" and len(argv) >= 2:
         category = argv[argv.index("--category") + 1] if "--category" in argv else None
-        approve(argv[1], category, "--verified" in argv)
+        approve(argv[1], category, "--verified" in argv, "--paid-manually" in argv)
     elif cmd == "decline" and len(argv) == 3:
         decline(argv[1], argv[2])
     else:
