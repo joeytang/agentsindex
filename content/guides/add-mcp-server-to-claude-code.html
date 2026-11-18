@@ -1,0 +1,115 @@
+<!-- {"slug": "add-mcp-server-to-claude-code", "title": "How to Add an MCP Server to Claude Code (claude mcp add)", "description": "Add an MCP server to Claude Code with claude mcp add. Covers http, sse and stdio transports, local, project and user scopes, .mcp.json, OAuth and env vars.", "query": "add MCP server to Claude Code", "updated": "2026-11-18", "faq": [{"q": "What is the command to add an MCP server to Claude Code?", "a": "For a remote server run claude mcp add --transport http <name> <url>. For a local server run claude mcp add <name> -- <command> [args]. Add --scope project to share it through .mcp.json."}, {"q": "Where does Claude Code store MCP server config?", "a": "Local and user scope servers are stored in ~/.claude.json. Project scope servers are stored in a .mcp.json file in the project root, which you can commit to version control."}, {"q": "How do I sign in to an OAuth MCP server in Claude Code?", "a": "Run /mcp inside Claude Code, pick the server and finish the browser login. Tokens are stored and refreshed automatically. From a shell you can also run claude mcp login <name>."}, {"q": "Should I use SSE or HTTP transport?", "a": "Use HTTP. The Claude Code docs mark SSE as deprecated. Newer versions try HTTP first and fall back to SSE, so --transport http also works for most SSE endpoints."}]} -->
+<p>To add an MCP server to Claude Code, run <code>claude mcp add</code>. For a remote server use <code>claude mcp add --transport http &lt;name&gt; &lt;url&gt;</code>. For a local server use <code>claude mcp add &lt;name&gt; -- &lt;command&gt; [args...]</code>. Then run <code>/mcp</code> inside Claude Code to check status and sign in if the server needs OAuth.</p>
+
+<h2>Add a remote server (HTTP)</h2>
+<p>HTTP is the recommended transport for remote servers. The syntax is:</p>
+<pre><code>claude mcp add --transport http &lt;name&gt; &lt;url&gt;
+
+# Example: connect to Notion
+claude mcp add --transport http notion https://mcp.notion.com/mcp</code></pre>
+<p>If the server expects a fixed token instead of OAuth, pass a header:</p>
+<pre><code>claude mcp add --transport http secure-api https://api.example.com/mcp \
+  --header "Authorization: Bearer your-token"</code></pre>
+<p>The short flags are <code>-t</code> for <code>--transport</code>, <code>-H</code> for <code>--header</code>, <code>-e</code> for <code>--env</code> and <code>-s</code> for <code>--scope</code>.</p>
+
+<h2>Add a remote server (SSE)</h2>
+<p>The Claude Code docs mark SSE as deprecated. Use it only for servers that still require it:</p>
+<pre><code>claude mcp add --transport sse &lt;name&gt; &lt;url&gt;
+
+# Example: connect to Asana
+claude mcp add --transport sse asana https://mcp.asana.com/sse
+
+# With an API key header
+claude mcp add --transport sse private-api https://api.company.com/sse \
+  --header "X-API-Key: your-key-here"</code></pre>
+<p>According to the docs, Claude Code v2.1.265 and later tries HTTP first and switches to SSE when the server does not accept HTTP. On those versions <code>--transport http</code> works for SSE endpoints too. Earlier versions need <code>--transport sse</code>.</p>
+
+<h2>Add a local server (stdio)</h2>
+<p>A stdio server is a process that Claude Code starts on your machine. Put the server's command after a <code>--</code> separator:</p>
+<pre><code>claude mcp add [options] &lt;name&gt; -- &lt;command&gt; [args...]
+
+# Example: Airtable server with an API key
+claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
+  -- npx -y airtable-mcp-server</code></pre>
+<p>Everything after <code>--</code> goes to the server untouched. Options before it belong to Claude Code. This matters when the server has its own flags:</p>
+<pre><code>claude mcp add --env KEY=value --transport stdio myserver -- python server.py --port 8080</code></pre>
+<p>That runs <code>python server.py --port 8080</code> with <code>KEY=value</code> in the environment. One caveat from the docs: <code>--env</code> accepts several <code>KEY=value</code> pairs, so if the server name comes directly after <code>--env</code>, the CLI reads the name as another pair and rejects it. Put another option, such as <code>--transport stdio</code>, between them.</p>
+
+<h2>Choose a scope</h2>
+<p>Scope decides who sees the server. The default is local.</p>
+<table>
+<thead><tr><th>Scope</th><th>Flag</th><th>Loads in</th><th>Stored in</th></tr></thead>
+<tbody>
+<tr><td>Local (default)</td><td><code>--scope local</code></td><td>Current project only, private to you</td><td><code>~/.claude.json</code> under the project path</td></tr>
+<tr><td>Project</td><td><code>--scope project</code></td><td>Current project, shared via version control</td><td><code>.mcp.json</code> in the project root</td></tr>
+<tr><td>User</td><td><code>--scope user</code></td><td>All your projects</td><td><code>~/.claude.json</code></td></tr>
+</tbody>
+</table>
+<pre><code>claude mcp add --transport http shared-server --scope project https://example.com/mcp</code></pre>
+<p>When the same server name is defined in several places, local wins over project, project over user. Fields are not merged across scopes.</p>
+
+<h2>Edit .mcp.json directly</h2>
+<p>Project-scoped servers live in <code>.mcp.json</code>. You can write the file by hand:</p>
+<pre><code>{
+  "mcpServers": {
+    "shared-server": {
+      "type": "http",
+      "url": "https://example.com/mcp"
+    }
+  }
+}</code></pre>
+<p>Claude Code asks for approval in interactive sessions before it uses a project-scoped server. This stops a cloned repository from starting a server without your consent. To reset your choices, run <code>claude mcp reset-project-choices</code>.</p>
+
+<h2>Use environment variables and keep secrets out of the file</h2>
+<p>You can reference environment variables in <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code> and <code>headers</code>:</p>
+<ul>
+<li><code>${VAR}</code> expands to the value of <code>VAR</code>.</li>
+<li><code>${VAR:-default}</code> expands to <code>VAR</code> if set, otherwise <code>default</code>.</li>
+</ul>
+<pre><code>{
+  "mcpServers": {
+    "api-server": {
+      "type": "http",
+      "url": "${API_BASE_URL:-https://api.example.com}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${API_KEY}"
+      }
+    }
+  }
+}</code></pre>
+<p>This lets you commit <code>.mcp.json</code> while each person keeps their own key in their shell. If a variable is unset and has no default, the server still loads with the literal <code>${VAR}</code> text, and <code>claude mcp list</code> shows a warning.</p>
+
+<h2>Sign in with OAuth</h2>
+<p>Many remote servers, such as <a href="/agents/com-notion-mcp/">Notion</a>, use OAuth 2.0. Inside Claude Code, run <code>/mcp</code>, select the server and complete the browser login. Tokens are stored and refreshed automatically. Choose "Clear authentication" in the same menu to revoke access.</p>
+<p>From a shell, you can do the same:</p>
+<pre><code>claude mcp login sentry
+claude mcp login sentry --no-browser   # paste-URL flow, useful over SSH
+claude mcp logout sentry</code></pre>
+<p>Some servers need pre-registered credentials or a fixed redirect port:</p>
+<pre><code>claude mcp add --transport http \
+  --client-id your-client-id --client-secret --callback-port 8080 \
+  my-server https://mcp.example.com/mcp</code></pre>
+<p>Use <code>--callback-port</code> alone if the server needs a specific redirect URI (<code>http://localhost:PORT/callback</code>) but supports dynamic client registration.</p>
+
+<h2>Check that the server works</h2>
+<p>After you add a server, run <code>claude mcp list</code>. It shows the health of each configured server, so you can see whether Claude Code reached it. Inside a session, <code>/mcp</code> shows the same status and lets you authenticate. If a remote server shows as failing, test the URL in a browser or with curl before you change your config. The endpoint may be down. Agents Index probes remote endpoints daily, so the listing for a server is a quick way to see whether it is currently online.</p>
+
+<h2>Manage servers</h2>
+<pre><code># List all servers and their health
+claude mcp list
+
+# Show details for one server
+claude mcp get notion
+
+# Remove a server
+claude mcp remove notion</code></pre>
+<p>Removing a remote server deletes its locally stored OAuth tokens but does not revoke them at the provider. To revoke where supported, run <code>claude mcp logout &lt;name&gt;</code> first.</p>
+
+<h2>Before you add a server</h2>
+<p>The Claude Code docs say to verify that you trust each server before connecting it. Servers that fetch external content can expose you to prompt injection. Read the <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a> before adding anything you did not write.</p>
+<p>Not sure which server to add? Browse <a href="/clients/claude-code/">MCP servers that work with Claude Code</a>, or the <a href="/official/">official registry listings</a>. If you are new to the protocol, start with <a href="/guides/what-is-an-mcp-server/">what an MCP server is</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to tools via MCP - code.claude.com</a></li>
+</ul>

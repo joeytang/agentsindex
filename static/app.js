@@ -35,3 +35,55 @@ if (results) {
 <p>${esc(a.description.slice(0, 160))}</p><div class="meta"><span>${esc(a.publisher)}</span>${a.tools ? `<span>${a.tools} tools</span>` : ""}<span>Score ${a.score}</span></div></a></li>`).join("");
   });
 }
+
+// Submission and order forms (/submit/, /advertise/). Paid plans redirect to PayPal.
+const MESSAGES = {
+  pending: (id) => `Thanks! Your submission is in the review queue. Reference: ${id}. We reply by email, usually within 7 days.`,
+  payment_unavailable: (id) => `Received (reference ${id}). Online payment is not open yet, so we will email you a PayPal payment link within one business day. Nothing has been charged.`,
+};
+function wireForm(formId, statusId) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  const status = document.getElementById(statusId);
+  const show = (text) => { status.hidden = false; status.textContent = text; };
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = form.querySelector("button[type=submit]");
+    const data = Object.fromEntries(new FormData(form).entries());
+    btn.disabled = true;
+    show("Sending…");
+    try {
+      const res = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { show(body.error || "Something went wrong. Please try again."); btn.disabled = false; return; }
+      if (body.approve_url) { show("Redirecting to PayPal…"); location.href = body.approve_url; return; }
+      show((MESSAGES[body.status] || MESSAGES.pending)(body.id || ""));
+      form.reset();
+    } catch {
+      show("Network error. Please try again.");
+    }
+    btn.disabled = false;
+  });
+}
+wireForm("submit-form", "submit-status");
+wireForm("sponsor-form", "sponsor-status");
+
+// PayPal return page: capture the order and say what happens next.
+const done = document.getElementById("done-status");
+if (done) {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id") || "";
+  const next = { fast_track: "We will review it within 2 business days and email you.", sponsor: "We will confirm the slot by email within one business day." };
+  if (params.get("cancel")) {
+    done.textContent = `Payment cancelled. Nothing was charged. Reference: ${id}. You can submit again any time.`;
+  } else {
+    const confirm = (attempt) => fetch("/api/paypal/capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })
+      .then((r) => r.json().then((b) => ({ ok: r.ok, b })))
+      .then(({ ok, b }) => {
+        if (ok && b.status === "paid") done.textContent = `Payment received, thank you. Reference: ${id}. ${next[b.plan] || ""}`;
+        else done.textContent = `We could not confirm the payment yet (${b.detail || b.error || "pending"}). If you were charged, we will see it and email you. Reference: ${id}.`;
+      })
+      .catch(() => (attempt < 2 ? setTimeout(() => confirm(attempt + 1), 3000) : (done.textContent = `Connection problem while confirming. If you were charged, we will see it and email you. Reference: ${id}.`)));
+    confirm(0);
+  }
+}

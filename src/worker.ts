@@ -2,7 +2,10 @@
 // the JSON API and a stateless MCP endpoint (Streamable HTTP, JSON responses)
 // so agents can search the index without crawling it.
 
-interface Env {
+import { captureHandler, statusHandler, submitHandler, type OrdersEnv } from "./orders";
+import { badgeSvg } from "./badge";
+
+interface Env extends OrdersEnv {
   ASSETS: Fetcher;
 }
 
@@ -20,6 +23,8 @@ interface Entry {
   publisher: string;
   kw: string;
 }
+
+type BadgeRecord = { status: string; tools: unknown[] };
 
 const SITE = "Agents Index";
 const MAX_LIMIT = 50;
@@ -203,6 +208,13 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
+      if (url.pathname === "/api/submit") return await submitHandler(request, env, url.origin);
+      if (url.pathname === "/api/paypal/capture") return await captureHandler(request, env);
+      if (url.pathname.startsWith("/api/submission/")) return await statusHandler(env, url.pathname.slice("/api/submission/".length));
+      if (url.pathname.startsWith("/badge/") && url.pathname.endsWith(".svg")) {
+        const slug = decodeURIComponent(url.pathname.slice("/badge/".length, -".svg".length));
+        return badgeSvg((await agentRecord(env, url.origin, slug)) as BadgeRecord | null);
+      }
       if (url.pathname.startsWith("/api/")) return await api(url, env);
     } catch (e) {
       console.error("handler error", url.pathname, e);

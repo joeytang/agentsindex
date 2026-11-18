@@ -4,7 +4,7 @@ import json
 from model import slugify
 
 from categories import BY_SLUG
-from render import STATUS_LABEL, badge, breadcrumbs, card, e, page
+from render import badges, STATUS_LABEL, badge, breadcrumbs, card, e, page
 
 MAX_TOOLS_SHOWN = 40
 
@@ -61,8 +61,12 @@ def faq(r):
     if r["checked"]:
         up = f" It answered {r['uptime']}% of our last {r['checks']} checks." if r["checks"] >= 2 else ""
         qa.append((f"Is {t} online?", f"As of {r['checked']} our probe found it {STATUS_LABEL[r['status']].lower()}.{up}"))
-    qa.append((f"Who publishes {t}?", f"{r['publisher']['label']}. The official MCP Registry verified that the publisher controls this "
-               + ("domain" if r["publisher"]["kind"] == "domain" else "GitHub account") + " before accepting the listing."))
+    if r["source"] == "submitted":
+        qa.append((f"Who publishes {t}?", f"{r['publisher']['label']}. The publisher submitted it to Agents Index directly "
+                   f"and we reviewed it on {r['submitted']['approved']}."))
+    else:
+        qa.append((f"Who publishes {t}?", f"{r['publisher']['label']}. The official MCP Registry verified that the publisher controls this "
+                   + ("domain" if r["publisher"]["kind"] == "domain" else "GitHub account") + " before accepting the listing."))
     return qa
 
 
@@ -79,8 +83,12 @@ def facts(r):
     rows = [("Status", badge(r["status"]) + (f' <span class="muted">checked {e(r["checked"])}</span>' if r["checked"] else "")),
             ("Uptime", f'{r["uptime"]}% of last {r["checks"]} checks' if r["checks"] >= 2 else ""),
             ("Response time", f'{r["latency_ms"]} ms' if r["latency_ms"] and r["status"] in ("online", "auth") else ""),
-            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="nofollow noopener">{e(r["publisher"]["label"])}</a> <span class="ok">verified by MCP Registry</span>'
+            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="nofollow noopener">{e(r["publisher"]["label"])}</a> '
+             + ('<span class="muted">submitted directly, reviewed by Agents Index</span>' if r["source"] == "submitted"
+                else '<span class="ok">verified by MCP Registry</span>')
              + (' · <span class="ok">endpoint on publisher\'s own domain</span>' if r["first_party"] else "")),
+            ("GitHub stars", f'{r["stars"]:,}' if r.get("stars") else ""),
+            ("First listed", r.get("first_seen") or ""),
             ("Publisher reach", f'#{r["domain_rank"]:,} on the <a href="https://tranco-list.eu" rel="nofollow noopener">Tranco top sites list</a>' if r.get("domain_rank") else ""),
             ("Category", f'<a href="/category/{e(r["category"])}/">{e(BY_SLUG[r["category"]][1])}</a>'
              + "".join(f' · <a href="/category/{e(t)}/">{e(BY_SLUG[t][1])}</a>' for t in r["tags"])),
@@ -89,9 +97,19 @@ def facts(r):
             ("Last updated", e(r["updated"])),
             ("Website", f'<a href="{e(r["website"])}" rel="noopener">{e(r["website"])}</a>' if r["website"] else ""),
             ("Source", f'<a href="{e(r["repository"])}" rel="noopener">{e(r["repository"])}</a>' if r["repository"] else ""),
-            ("Registry ID", f'<code>{e(r["id"])}</code>'),
+            ("A2A agent card", f'<a href="{e(r["submitted"]["a2a_url"])}" rel="noopener">{e(r["submitted"]["a2a_url"])}</a>'
+             if r["submitted"].get("a2a_url") else ""),
+            ("Registry ID", f'<code>{e(r["id"])}</code>' if r["source"] == "registry" else ""),
             ("Evidence score", f'{r["score"]}/100 <a href="/methodology/#score">how</a>')]
     return '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v) + "</dl>"
+
+
+def embed_block(cfg, r):
+    u = cfg["site_url"]
+    md = f"[![Listed on Agents Index]({u}/badge/{r['slug']}.svg)]({u}/agents/{r['slug']}/)"
+    return (f'<div class="embed"><h3>Add the badge to your README</h3><img src="/badge/{e(r["slug"])}.svg" alt="Agents Index badge" height="20" loading="lazy">'
+            f'<div class="snip"><button class="copy" type="button">Copy</button><pre><code>{e(md)}</code></pre></div>'
+            f'<p class="muted">Shows live status. Publishers who add it and claim the listing get the Partner badge.</p></div>')
 
 
 def agent_page(cfg, r, related):
@@ -118,15 +136,15 @@ def agent_page(cfg, r, related):
     visit = r["website"] or r["repository"] or r["publisher"]["url"]
     body = f"""{crumb_html}
 <article class="agent">
-<header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}
+<header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}{badges(r)}
 <p class="lede">{e(r['description'])}</p>
-<p class="actions">{f'<a class="btn" href="{e(visit)}" rel="noopener">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
+<p class="actions">{f'<a class="btn" href="{e(visit)}" rel="{'sponsored ' if 'sponsored' in r.get('badges', []) else ''}noopener">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
 </header>
 <div class="cols"><div class="main">
 {tools_block(r)}
 <section id="connect"><h2>Connect it</h2>{snippets or '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'}</section>
 <section><h2>Questions</h2>{faq_html}</section>
-</div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a>.</p></aside></div>
+</div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a> · <a href="/advertise/">Sponsor it</a>.</p>{embed_block(cfg, r)}</aside></div>
 {f'<section><h2>Similar in {e(cat[1])}</h2><ul class="cards">{rel}</ul></section>' if rel else ''}
 </article>"""
     return page(cfg, path, title, desc, body, ld=(app_ld, faq_ld, crumb_ld), noindex=not r["indexable"])

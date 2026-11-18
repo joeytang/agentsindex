@@ -1,0 +1,77 @@
+<!-- {"slug": "what-is-an-mcp-server", "title": "What Is an MCP Server? A Plain-English Explanation", "description": "An MCP server is a program that gives AI apps tools, data and prompts through the Model Context Protocol. See how it works, local vs remote, and real examples.", "query": "what is an MCP server", "updated": "2026-11-18", "faq": [{"q": "What does MCP stand for?", "a": "MCP stands for Model Context Protocol, an open-source standard for connecting AI applications to external systems such as data sources, tools and workflows."}, {"q": "Is an MCP server the same as an API?", "a": "No. An API is built for developers to call from code. An MCP server wraps capabilities in a standard format so an AI app can discover and call them without custom integration code."}, {"q": "What is the difference between a local and a remote MCP server?", "a": "A local server runs on your machine and talks to the client over stdio. A remote server runs on the provider's infrastructure and is reached over HTTP at a URL, usually with OAuth or an API key."}, {"q": "Do I need to code to use an MCP server?", "a": "No. Most clients let you add a server by pasting a URL or a short config entry. You only write code if you are building your own server."}]} -->
+<p>An MCP server is a program that gives an AI application access to tools, data or prompt templates through the Model Context Protocol (MCP). The AI app, called the host, connects to the server, asks what it offers, and calls those tools when a task needs them. MCP is an open-source standard, so one server works with any client that supports the protocol.</p>
+
+<h2>The short version</h2>
+<p>The official MCP documentation describes the protocol as a USB-C port for AI applications. Without a standard, every AI app needs custom code for every service. With MCP, a service publishes one server and any compatible app can plug into it.</p>
+<p>Examples of what a server can do: search a code repository, read a Notion page, create a payment link, query a database, or deploy a Cloudflare Worker. The server exposes these as named functions that the model can call.</p>
+
+<h2>How it works: host, client, server</h2>
+<p>MCP uses a client-server design with three parts:</p>
+<ul>
+<li><strong>Host</strong>: the AI application, such as Claude Code, Cursor, VS Code or ChatGPT.</li>
+<li><strong>Client</strong>: a component inside the host that keeps one dedicated connection to one server.</li>
+<li><strong>Server</strong>: the program that provides context and actions.</li>
+</ul>
+<p>If you connect three servers, the host runs three clients. Each one talks to its own server. The model sees the combined list of tools and decides which to call.</p>
+
+<h2>What a server can expose</h2>
+<p>MCP defines three core things a server can offer:</p>
+<table>
+<thead><tr><th>Primitive</th><th>What it is</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Tools</td><td>Functions the AI can invoke to take an action</td><td>Create an issue, run a query, send a message</td></tr>
+<tr><td>Resources</td><td>Data that gives the AI context</td><td>File contents, database records, API responses</td></tr>
+<tr><td>Prompts</td><td>Reusable templates that structure an interaction</td><td>A code-review prompt with few-shot examples</td></tr>
+</tbody>
+</table>
+<p>Most servers you will find in a directory are mainly tool servers. Each tool has a name, a description and an input schema. The model reads the description to decide when to use the tool.</p>
+<pre><code>{
+  "name": "get_weather",
+  "description": "Get current weather information for a location",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "location": { "type": "string", "description": "City name or zip code" }
+    },
+    "required": ["location"]
+  }
+}</code></pre>
+<p>This is a tool definition as shown in the MCP specification. The client lists tools with a <code>tools/list</code> request and runs one with <code>tools/call</code>.</p>
+
+<h2>Local and remote servers</h2>
+<p>The word "server" does not mean the program runs somewhere else. MCP supports two transports:</p>
+<ul>
+<li><strong>stdio</strong>: the client starts the server as a process on your machine and talks to it through standard input and output. This is a local server. It has the same access to your machine that you give it.</li>
+<li><strong>Streamable HTTP</strong>: the server runs at a URL and the client sends HTTP requests. This is a remote server. The MCP docs say it supports bearer tokens, API keys and custom headers, and recommend OAuth to obtain tokens.</li>
+</ul>
+<p>The Sentry MCP server is the official example of a remote server. The reference filesystem server is the usual example of a local one.</p>
+<p>Remote servers are easier to use because there is nothing to install. They are also the only kind that web-based clients such as ChatGPT and claude.ai can reach.</p>
+
+<h2>How many MCP servers exist?</h2>
+<p>The official MCP Registry is the public metadata catalog for servers. According to Agents Index probe data, Nov 2026, the registry held 65,640 servers (latest versions), and 44,880 of them expose a remote endpoint. We probe those endpoints daily. Of the remote endpoints, 23,704 answered without sign-in, 13,608 were online but required sign-in (OAuth or API key), and 7,189 were unreachable. The full breakdown is in the <a href="/reports/state-of-mcp/">State of MCP report</a>.</p>
+<p>The takeaway: a listing in a registry does not mean the server works. Check that an endpoint is reachable before you spend time configuring it.</p>
+
+<h2>How to try one</h2>
+<p>The fastest way to see an MCP server work is to add a remote server to a client that supports it. In Claude Code, for example, one command connects Notion:</p>
+<pre><code>claude mcp add --transport http notion https://mcp.notion.com/mcp</code></pre>
+<p>Then run <code>/mcp</code> inside Claude Code to sign in. Ask the assistant to find a page and watch it call the server's tools. The step-by-step version is in <a href="/guides/add-mcp-server-to-claude-code/">how to add an MCP server to Claude Code</a>. You can browse <a href="/clients/claude-code/">servers that work with Claude Code</a>.</p>
+
+<h2>What to check before you connect</h2>
+<ul>
+<li><strong>Who publishes it.</strong> Servers in the official registry use namespaces tied to a GitHub account or a domain, which shows who registered the name.</li>
+<li><strong>What it can do.</strong> Read the tool list. A server with write or delete tools needs more trust than a read-only one.</li>
+<li><strong>Where it runs.</strong> A local server runs code on your machine with your permissions. A remote server sends your requests to someone else's infrastructure.</li>
+</ul>
+<p>The <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a> goes through these points in detail.</p>
+
+<h2>Where to find servers</h2>
+<p>Start at the <a href="/">Agents Index home page</a>. Servers published to the official registry appear in our <a href="/official/">official registry listing</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">What is the Model Context Protocol (MCP)? - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture overview - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/latest/server/tools">MCP specification: Tools - modelcontextprotocol.io</a></li>
+<li><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to tools via MCP - code.claude.com</a></li>
+<li><a href="https://modelcontextprotocol.io/registry/about">The MCP Registry - modelcontextprotocol.io</a></li>
+</ul>

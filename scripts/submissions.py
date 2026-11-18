@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Review queue for /submit and /advertise orders (KV namespace SUBS, records `sub:<id>`).
+
+  python3 scripts/submissions.py                 # open items: paid first, then free, oldest first
+  python3 scripts/submissions.py all             # every record
+  python3 scripts/submissions.py show <id>
+  python3 scripts/submissions.py approve <id> [--category <slug>] [--verified]
+  python3 scripts/submissions.py decline <id> "<reason>"
+
+approve: a listing goes into submitted.json (built on the next daily run);
+         a sponsorship goes into promotions.json for offers.json's number of days.
+decline: a paid order still has to be refunded in PayPal; the capture id is printed.
+Emails stay in KV and are never written to the repo.
+"""
+import json, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from categories import BY_SLUG  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+NAMESPACE = "eb3e6923ddd7466185fbd7d4660e0654"
+PUBLIC_FIELDS = ("name", "url", "mcp_url", "a2a_url", "repo", "description")
+OPEN = ("pending", "paid", "payment_unavailable")
+
+
+def wrangler(*args, stdin=None):
+    r = subprocess.run(["npx", "wrangler", "kv", *args, "--namespace-id", NAMESPACE, "--remote"],
+                       cwd=ROOT, input=stdin, text=True, capture_output=True)
+    if r.returncode:
+        sys.exit(f"wrangler kv {args[0]} {args[1]} failed: {r.stderr.strip()[-400:]}")
+    return r.stdout
+
+
+def records():
+    keys = json.loads(wrangler("key", "list", "--prefix", "sub:"))
+    return [json.loads(wrangler("key", "get", k["name"])) for k in keys]
+
+
+def get(sub_id):
+    return json.loads(wrangler("key", "get", f"sub:{sub_id}"))
+
+
+def put(rec):
+    wrangler("key", "put", f"sub:{rec['id']}", json.dumps(rec))
+
+
+def summary(r):
+    f = r["fields"]
+    what = f.get("agent") or f"{f.get('name', '')} {f.get('url', '')}"
+    return f'{r["id"]}  {r["plan"]:<10} {r["status"]:<19} {r.get("review", "open"):<9} {r["created"][:16]}  {what[:70]}'
+
+
+def is_open(r):
+    return r["status"] in OPEN and "review" not in r
+
+
+def list_cmd(show_all):
+    rows = [r for r in records() if show_all or is_open(r)]
+    rows.sort(key=lambda r: (r["status"] != "paid", r["plan"] == "free", r["created"]))
+    print("\n".join(summary(r) for r in rows) or "Nothing waiting.")
+
+
+def load_json(name):
+    return json.loads((ROOT / name).read_text())
+
+
+def save_json(name, data):
+    (ROOT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def agent_slug(value):
+    """Sponsors may paste a page URL (https://agentsindex.org/agents/<slug>/) or the slug itself."""
+    parts = [p for p in value.strip().split("/") if p]
+    return parts[parts.index("agents") + 1] if "agents" in parts[:-1] else parts[-1]
+
+
+def approve(sub_id, category, verified):
+    rec = get(sub_id)
+    if rec["plan"] != "free" and rec["status"] != "paid":
+        sys.exit(f"{sub_id} is {rec['status']}: collect payment before approving.")
+    if category and category not in BY_SLUG:
+        sys.exit(f"Unknown category {category}; pick one of: {', '.join(sorted(BY_SLUG))}")
+    today = date.today().isoformat()
+    f = rec["fields"]
+    if rec["plan"] == "sponsor":
+        promos = load_json("promotions.json")
+        days = load_json("offers.json")["sponsor"]["days"]
+        entry = {"agent": agent_slug(f["agent"]), "until": (date.today() + timedelta(days=days)).isoformat(),
+                 "categories": [category or f.get("category")] if (category or f.get("category")) else [],
+                 "home": True, "order": sub_id}
+        save_json("promotions.json", {**promos, "sponsored": promos["sponsored"] + [entry]})
+        print(f"Sponsored {entry['agent']} until {entry['until']} in {entry['categories'] or 'home only'}")
+    else:
+        listing = {"id": sub_id, **{k: f[k] for k in PUBLIC_FIELDS if f.get(k)}, "approved": today,
+                   "plan": rec["plan"], **({"category": category or f["category"]} if category or f.get("category") else {}),
+                   **({"verified": True} if verified else {})}
+        current = [x for x in load_json("submitted.json") if x["id"] != sub_id]
+        save_json("submitted.json", current + [listing])
+        print(f"Listed {listing['name']}; live after the next build.")
+    put({**rec, "review": "approved", "reviewed_at": datetime.now(timezone.utc).isoformat()})
+    print(f"Tell {rec['email']} it is approved.")
+
+
+def decline(sub_id, reason):
+    rec = get(sub_id)
+    put({**rec, "review": "declined", "reason": reason, "reviewed_at": datetime.now(timezone.utc).isoformat()})
+    print(f"Declined. Email {rec['email']}: {reason}")
+    if rec["status"] == "paid":
+        print(f"REFUND ${rec['price_usd']} in PayPal ({rec.get('paypal_mode')}), capture {rec.get('capture_id')}")
+
+
+def main(argv):
+    cmd = argv[0] if argv else "list"
+    if cmd in ("list", "all"):
+        list_cmd(cmd == "all")
+    elif cmd == "show" and len(argv) == 2:
+        rec = get(argv[1])
+        print(json.dumps(rec, ensure_ascii=False, indent=2))
+    elif cmd == "approve" and len(argv) >= 2:
+        category = argv[argv.index("--category") + 1] if "--category" in argv else None
+        approve(argv[1], category, "--verified" in argv)
+    elif cmd == "decline" and len(argv) == 3:
+        decline(argv[1], argv[2])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

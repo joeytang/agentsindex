@@ -1,0 +1,65 @@
+<!-- {"slug": "mcp-vs-a2a", "title": "MCP vs A2A: What Each Protocol Does and When to Use Both", "description": "MCP connects an AI agent to its tools and data. A2A connects agents to other agents. Compare the two protocols side by side and see when a system needs both.", "query": "MCP vs A2A", "updated": "2026-11-18", "faq": [{"q": "What is the difference between MCP and A2A?", "a": "MCP connects one agent to tools, APIs and data. A2A connects agents to each other so they can discover, delegate and collaborate. The A2A docs call MCP vertical and A2A horizontal."}, {"q": "Does A2A replace MCP?", "a": "No. The A2A documentation calls the two complementary and recommends using them together: MCP gives each agent depth, and A2A gives a system of agents reach."}, {"q": "How does an A2A agent get discovered?", "a": "Through its Agent Card, a JSON file usually served at /.well-known/agent-card.json. Clients can also use a curated registry or hardcoded configuration."}, {"q": "Which one should I build first?", "a": "If you want AI apps to call your product's functions, build an MCP server. If you run an agent that other agents should delegate work to, build an A2A endpoint with an Agent Card."}]} -->
+<p>MCP (Model Context Protocol) connects an AI agent to tools, APIs and data. A2A (Agent2Agent) connects one agent to other agents so they can discover each other and work on tasks together. They solve different problems and are designed to be used together: MCP for what an agent can use, A2A for who an agent can work with.</p>
+
+<h2>What MCP is for</h2>
+<p>MCP is an open-source standard for connecting AI applications to external systems. A server exposes tools (functions the model can call), resources (data) and prompts (templates). A client in the host application keeps a connection to each server. A typical call looks like: the model decides to run <code>search_issues</code>, the client sends the call to the server, and the server returns a result.</p>
+<p>The A2A documentation describes the relationship in two lines: "MCP is vertical. It deepens a single agent." MCP tools are used by an agent, and they do not reason or hold a conversation of their own. If you are new to it, read <a href="/guides/what-is-an-mcp-server/">what an MCP server is</a>.</p>
+
+<h2>What A2A is for</h2>
+<p>A2A is an open standard for AI agents to talk to each other, whatever framework or vendor built them. It is built on existing web standards: HTTP, JSON-RPC and Server-Sent Events.</p>
+<p>Its main pieces, as the A2A docs describe them:</p>
+<ul>
+<li><strong>Agent Card</strong>: a JSON description of an agent's endpoint, capabilities, security schemes and skills. Clients fetch it from a well-known path, for example <code>/.well-known/agent-card.json</code>.</li>
+<li><strong>Task</strong>: created by the server when it processes a message. Tasks move through states such as submitted, working and completed.</li>
+<li><strong>Message</strong>: how a client sends a request, either as a single request and response or as a stream of updates.</li>
+<li><strong>Artifact</strong>: the output a task produces.</li>
+</ul>
+<p>A2A also supports long-running work through streaming and push notifications. Agents collaborate without exposing their internal logic, memory or proprietary tools. In the docs' words: "A2A is horizontal. It connects agents across that boundary."</p>
+
+<h2>Side-by-side comparison</h2>
+<table>
+<thead><tr><th></th><th>MCP</th><th>A2A</th></tr></thead>
+<tbody>
+<tr><td>Connects</td><td>An agent to tools, resources and data</td><td>An agent to other agents</td></tr>
+<tr><td>Direction</td><td>Vertical: deepens one agent</td><td>Horizontal: connects agents across boundaries</td></tr>
+<tr><td>Typical interaction</td><td>Structured calls, often one request and one result</td><td>Multi-turn collaboration on tasks that can run for a long time</td></tr>
+<tr><td>What the other side is</td><td>A program that exposes functions</td><td>An agent that reasons and keeps its internals private</td></tr>
+<tr><td>Discovery</td><td>Registry listings, client config, server <code>tools/list</code></td><td>Agent Card at <code>/.well-known/agent-card.json</code>, registries or direct config</td></tr>
+<tr><td>Transports</td><td>stdio (local) and Streamable HTTP (remote)</td><td>HTTP, JSON-RPC and SSE</td></tr>
+<tr><td>Example</td><td>Query a database, create a payment link</td><td>Ask a billing agent to handle a refund dispute</td></tr>
+</tbody>
+</table>
+
+<h2>An example of using both</h2>
+<p>The A2A documentation uses an auto repair shop to show how the two fit together. Say the shop is staffed by AI agents:</p>
+<ol>
+<li>A customer tells the shop manager agent about a rattling noise. They hold a diagnostic conversation. That is A2A: agents talking to agents.</li>
+<li>The mechanic agent uses a diagnostic scanner, a repair manual database and a platform lift, each through structured calls. That is MCP: an agent using tools.</li>
+<li>The mechanic asks a parts supplier agent whether a part is in stock, and that can lead to an order. That is A2A again, across an organization boundary.</li>
+</ol>
+<p>A software version: a support agent at your company uses MCP to read your ticket system and knowledge base. When a request involves a payment dispute, it delegates to a payments agent run by another team or vendor over A2A. That agent uses its own MCP servers to look up transactions. You see only the result.</p>
+
+<h2>When to use which</h2>
+<table>
+<thead><tr><th>You want to...</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Let Claude, ChatGPT, Cursor or VS Code call your product's functions</td><td>MCP server</td></tr>
+<tr><td>Expose a database, file store or internal API to an agent</td><td>MCP server</td></tr>
+<tr><td>Let other organizations' agents delegate tasks to your agent</td><td>A2A endpoint with an Agent Card</td></tr>
+<tr><td>Coordinate several specialist agents built on different frameworks</td><td>A2A between them, MCP inside each</td></tr>
+<tr><td>Do both: sell a capability and also run an agent that uses it</td><td>MCP for the tools, A2A for the agent</td></tr>
+</tbody>
+</table>
+<p>For most teams, MCP is the starting point because the clients that exist today, such as <a href="/clients/claude-code/">Claude Code</a>, <a href="/clients/cursor/">Cursor</a> and <a href="/clients/chatgpt/">ChatGPT</a>, support MCP servers. A2A matters when your product is itself an agent that others need to call.</p>
+
+<h2>Discovery for both</h2>
+<p>Both protocols need to be found. For MCP, publish to the official registry. For A2A, publish an Agent Card at the well-known path. The A2A docs say a curated registry can also hold cards, but the current specification does not prescribe a standard API for curated registries. Our guide to <a href="/guides/get-your-ai-agent-discovered/">getting your AI agent discovered</a> covers both. Agents Index currently lists MCP servers from the official registry. Browse them in the <a href="/official/">official registry listing</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/">A2A and MCP - a2a-protocol.org</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/what-is-a2a/">What is A2A? - a2a-protocol.org</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">Agent Discovery - a2a-protocol.org</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">What is MCP? - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture overview - modelcontextprotocol.io</a></li>
+</ul>

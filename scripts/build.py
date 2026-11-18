@@ -7,9 +7,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from categories import BY_SLUG, CATEGORIES, OTHER  # noqa: E402
-from model import build_record, publisher, registrable  # noqa: E402
+from model import build_record, publisher, registrable, submitted_entry  # noqa: E402
 from pages_agent import agent_page  # noqa: E402
-from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit  # noqa: E402
+from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
+from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
+import badges  # noqa: E402
 from render import SITE, TAGLINE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,7 +121,8 @@ def main():
     registry, probes, hist = load("registry.json", []), load("probes.json", {}), load("history.json", {})
     tranco = load_tranco()
     shared = shared_parents(registry)
-    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared) for s in registry]
+    submitted = [submitted_entry(x) for x in json.loads((ROOT / "submitted.json").read_text())]
+    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared) for s in registry + submitted]
     seen, uniq = set(), []
     for r in sorted(agents, key=lambda r: (-r["score"], r["domain_rank"] or 10**7, -len(r["tools"]), r["title"].lower())):
         if r["slug"] in seen:
@@ -129,12 +132,17 @@ def main():
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
     for r in uniq:
-        if not listed(r) or per_pub[r["publisher"]["id"]] >= PER_PUBLISHER or per_status[r["status"]] >= QUOTA[r["status"]]:
+        reviewed = r["source"] == "submitted"  # approved by hand, so always listed
+        if not reviewed and (not listed(r) or per_pub[r["publisher"]["id"]] >= PER_PUBLISHER
+                             or per_status[r["status"]] >= QUOTA[r["status"]]):
             continue
         per_pub[r["publisher"]["id"]] += 1
         per_status[r["status"]] += 1
         agents.append(r)
-    agents = agents[:MAX_PAGES]
+    agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted"]
+    promos = json.loads((ROOT / "promotions.json").read_text())
+    offers = json.loads((ROOT / "offers.json").read_text())
+    agents = badges.apply(agents, load("first_seen.json", {}), load("stars.json", {}), promos, now.strftime("%Y-%m-%d"))
     print(f"{len(uniq)} in registry, {len(agents)} listed")
     by_cat = defaultdict(list)
     for r in agents:
@@ -158,11 +166,26 @@ def main():
             write(f"/category/{c[0]}/index.html", category(cfg, c[0], items))
             if len(items) >= 3:
                 urls.append((f"/category/{c[0]}/", today))
-    write("/index.html", home(cfg, agents, by_cat))
+    guides = load_guides()
+    write("/index.html", home(cfg, agents, by_cat, guides))
+    for key in LISTS:
+        write(f"/{key}/index.html", badge_list(cfg, key, agents))
+        urls.append((f"/{key}/", today))
+    for key in CLIENTS:
+        write(f"/clients/{key}/index.html", client_page(cfg, key, agents))
+        urls.append((f"/clients/{key}/", today))
+    for g in guides:
+        write(f"/guides/{g['slug']}/index.html", guide_page(cfg, g, guides))
+        urls.append((f"/guides/{g['slug']}/", g["updated"]))
+    write("/guides/index.html", guides_index(cfg, guides))
+    write("/reports/state-of-mcp/index.html", state_report(cfg, report_stats(registry, probes), {k: len(v) for k, v in by_cat.items()}))
+    write("/advertise/index.html", advertise(cfg, offers, submit_form(offers, plan="fast_track")))
+    write("/submit/done/index.html", checkout_done(cfg))
+    urls += [("/guides/", today), ("/reports/state-of-mcp/", today), ("/advertise/", "")]
     write("/categories/index.html", categories_index(cfg, by_cat))
     write("/search/index.html", search_page(cfg))
     write("/methodology/index.html", methodology(cfg))
-    write("/submit/index.html", submit(cfg))
+    write("/submit/index.html", submit(cfg, offers))
     write("/developers/index.html", developers(cfg))
     write("/about/index.html", about(cfg))
     write("/404.html", not_found(cfg))

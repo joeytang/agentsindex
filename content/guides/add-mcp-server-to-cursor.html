@@ -1,0 +1,97 @@
+<!-- {"slug": "add-mcp-server-to-cursor", "title": "Cursor MCP Setup: mcp.json, Remote URLs, Headers and Env", "description": "Set up an MCP server in Cursor with mcp.json. Covers project and global config files, command vs url servers, headers, env vars, OAuth and toggling servers.", "query": "Cursor MCP setup", "updated": "2026-11-18", "faq": [{"q": "Where is the Cursor MCP config file?", "a": "Use .cursor/mcp.json in your project for project-specific servers, or ~/.cursor/mcp.json in your home directory for servers available in every project."}, {"q": "How do I add a remote MCP server to Cursor?", "a": "Add an entry to mcp.json with a url field, and an optional headers object for API keys. If the server uses OAuth, Cursor starts the sign-in flow when you connect."}, {"q": "Can I use environment variables in Cursor mcp.json?", "a": "Yes. Cursor resolves ${env:NAME} in command, args, env, url and headers. It also supports ${userHome} and ${workspaceFolder}."}, {"q": "How do I turn an MCP server off in Cursor?", "a": "Open Customize in the sidebar, find the server and use its toggle. Cursor's docs say disabled servers do not load or appear in chat."}]} -->
+<p>To set up an MCP server in Cursor, add it to <code>.cursor/mcp.json</code> in your project or <code>~/.cursor/mcp.json</code> in your home directory. A local server uses <code>command</code> and <code>args</code>. A remote server uses <code>url</code>, plus optional <code>headers</code>. Cursor reloads the entry and lists the server's tools in chat.</p>
+
+<h2>Pick a config file</h2>
+<p>Cursor reads MCP servers from two places:</p>
+<table>
+<thead><tr><th>File</th><th>Scope</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td><code>.cursor/mcp.json</code></td><td>Current project</td><td>Servers the whole team uses with this repo</td></tr>
+<tr><td><code>~/.cursor/mcp.json</code></td><td>All projects</td><td>Personal servers you want everywhere</td></tr>
+</tbody>
+</table>
+<p>Create the file if it does not exist. Do not put secrets in the project file if you commit it. Use environment variables instead, as shown below.</p>
+
+<h2>Add a remote server with url</h2>
+<p>A remote server is reached over HTTP. The two fields to know are:</p>
+<ul>
+<li><code>url</code> (required): the server endpoint, usually ending in <code>/mcp</code>.</li>
+<li><code>headers</code> (optional): key-value pairs sent with each request, for example an API key.</li>
+</ul>
+<pre><code>{
+  "mcpServers": {
+    "example-remote": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:EXAMPLE_API_TOKEN}"
+      }
+    }
+  }
+}</code></pre>
+<p>Set <code>EXAMPLE_API_TOKEN</code> in your shell environment before starting Cursor. The token is then never written to the file.</p>
+<p>If the server uses OAuth, you do not need <code>headers</code>. Cursor supports the OAuth authorization code flow with PKCE and reads protected resource metadata. With dynamic client registration, Cursor registers itself as a public client with no secret. Expired access tokens are renewed with a refresh token when the server issues one. Otherwise you sign in again.</p>
+<p>Some providers need fixed credentials. For those, add an <code>auth</code> object with <code>CLIENT_ID</code> (required), <code>CLIENT_SECRET</code> (optional) and <code>scopes</code> (optional). These values can also use interpolation, for example <code>${env:MCP_CLIENT_ID}</code>.</p>
+
+<h2>Add a local server with command</h2>
+<p>A local (stdio) server is a program Cursor starts on your machine. The fields are:</p>
+<ul>
+<li><code>type</code>: <code>"stdio"</code>. The Cursor docs list it as required for this form.</li>
+<li><code>command</code> (required): the executable. It must be on your <code>PATH</code> or given as a full path.</li>
+<li><code>args</code> (optional): an array of arguments.</li>
+<li><code>env</code> (optional): environment variables for the server process.</li>
+<li><code>envFile</code> (optional): a path to an env file. It works for stdio only, not for remote servers.</li>
+</ul>
+<pre><code>{
+  "mcpServers": {
+    "example-local": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "example-mcp-server@1.2.3"],
+      "env": {
+        "EXAMPLE_API_KEY": "${env:EXAMPLE_API_KEY}"
+      }
+    }
+  }
+}</code></pre>
+<p>The example pins the package to a version, so a later release cannot change what runs on your machine without you noticing. See the <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a> for why that matters.</p>
+
+<h2>Variables you can use</h2>
+<p>Cursor resolves these in <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code> and <code>headers</code>:</p>
+<ul>
+<li><code>${env:NAME}</code>: an environment variable.</li>
+<li><code>${userHome}</code>: your home folder.</li>
+<li><code>${workspaceFolder}</code>: the project root, meaning the folder that contains <code>.cursor/mcp.json</code>.</li>
+<li><code>${workspaceFolderBasename}</code>: the project folder name.</li>
+<li><code>${pathSeparator}</code> and <code>${/}</code>: the OS path separator.</li>
+</ul>
+<pre><code>{
+  "mcpServers": {
+    "project-files": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/tools/mcp-server.js"]
+    }
+  }
+}</code></pre>
+
+<h2>Install from the marketplace instead</h2>
+<p>You do not have to edit JSON. The Cursor Marketplace has an "Add to Cursor" button on each entry. It installs the server and starts OAuth where the server needs it. Community servers are also listed on cursor.directory. Manual setup in <code>mcp.json</code> works for everything else, including servers you find in the <a href="/clients/cursor/">list of MCP servers that work with Cursor</a>.</p>
+
+<h2>Enable, disable and check a server</h2>
+<p>Open <strong>Customize</strong> in the sidebar, find the server and use its toggle. According to the Cursor docs, disabled servers do not load and do not appear in chat. Turn off servers you are not using. Fewer servers means fewer tools in the model's context and less to review.</p>
+<p>When a server is connected, ask the agent to use one of its tools by name to confirm it works.</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>Server does not start.</strong> Run the <code>command</code> and <code>args</code> in a terminal. If that fails, Cursor cannot start it either. Check that the executable is on your <code>PATH</code>.</li>
+<li><strong>Variable is empty.</strong> <code>${env:NAME}</code> reads an environment variable. Make sure it is set in the environment Cursor was started from, then restart Cursor.</li>
+<li><strong>401 from a remote server.</strong> Check the <code>Authorization</code> header, or let OAuth run by removing the header.</li>
+<li><strong>Endpoint is down.</strong> Some listed servers are offline. Agents Index probes remote endpoints daily and shows the result on each listing. See <a href="/methodology/">how we probe</a>.</li>
+</ul>
+<p>If you are new to the protocol, read <a href="/guides/what-is-an-mcp-server/">what an MCP server is</a> first. Using another editor? See the guides for <a href="/guides/add-mcp-server-to-vs-code/">VS Code</a> and <a href="/guides/add-mcp-server-to-claude-code/">Claude Code</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://cursor.com/docs/context/mcp">Model Context Protocol (MCP) - Cursor Docs</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture overview - modelcontextprotocol.io</a></li>
+</ul>

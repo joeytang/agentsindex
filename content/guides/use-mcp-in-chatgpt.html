@@ -1,0 +1,64 @@
+<!-- {"slug": "use-mcp-in-chatgpt", "title": "ChatGPT MCP Connector: How to Connect a Remote MCP Server", "description": "Connect a remote MCP server to ChatGPT as a custom connector or app. Covers developer mode, plan limits, the remote-only rule, OAuth, tunnels and approvals.", "query": "ChatGPT MCP connector", "updated": "2026-11-18", "faq": [{"q": "Can ChatGPT connect to any MCP server?", "a": "Only to remote servers. ChatGPT reaches the server over the internet using SSE or streaming HTTP. A local stdio server cannot be added directly, though OpenAI offers a Secure MCP Tunnel for private servers."}, {"q": "Which ChatGPT plans support custom MCP connectors?", "a": "OpenAI's Help Center describes full MCP support and developer mode for Business and Enterprise/Edu workspaces on the web. OpenAI's developer docs do not list plans, so check your own Settings."}, {"q": "Does ChatGPT ask before a connector changes data?", "a": "Yes. OpenAI's docs say write actions require confirmation by default. ChatGPT respects the readOnlyHint annotation, and tools without it are treated as write actions."}, {"q": "What authentication can I use for a ChatGPT MCP connector?", "a": "OpenAI's docs list OAuth, no authentication, or a mixed option where initialization and tool listing need no auth and each tool uses OAuth or none."}]} -->
+<p>To connect an MCP server to ChatGPT, add it as a custom connector (OpenAI's current docs call it a custom MCP server plugin, and older articles call it an app) using the server's remote URL. ChatGPT only works with remote servers, reached over SSE or streaming HTTP. Plan availability and admin controls vary, so check your workspace settings first.</p>
+
+<h2>What you need</h2>
+<ul>
+<li><strong>ChatGPT on the web.</strong> OpenAI's docs say to use the web app. Workspace permissions and security restrictions, including Lockdown, apply.</li>
+<li><strong>A remote MCP server URL.</strong> Streamable HTTP endpoints usually end in <code>/mcp</code>. SSE endpoints often end in <code>/sse</code>.</li>
+<li><strong>Permission to add custom servers.</strong> OpenAI's Help Center article on developer mode and MCP apps says full MCP support is available to Business and Enterprise/Edu customers on ChatGPT web, and describes admin controls for who can enable it. OpenAI's developer docs do not list plans. If you do not see the option, ask your workspace admin or check the current Help Center article.</li>
+</ul>
+
+<h2>The remote-only rule</h2>
+<p>ChatGPT runs in the cloud, so it cannot start a program on your laptop. That rules out stdio servers started with a command such as <code>npx</code>. The server must be at a URL that ChatGPT can reach.</p>
+<p>For private servers, OpenAI offers a Secure MCP Tunnel. In the docs' words, it lets you connect a private MCP server in ChatGPT without exposing it to the public internet. In the setup form you pick <strong>Tunnel</strong> instead of entering a public URL.</p>
+<p>Supported protocols are SSE and streaming HTTP. Most new servers use streaming HTTP. According to Agents Index probe data, Nov 2026, 44,880 of the 65,640 servers in the official MCP Registry expose a remote endpoint, and 23,704 of those answered without sign-in. See the <a href="/reports/state-of-mcp/">State of MCP report</a> for the full numbers, or browse <a href="/clients/chatgpt/">MCP servers that work with ChatGPT</a>.</p>
+
+<h2>Add a custom MCP server</h2>
+<p>The steps in OpenAI's current docs:</p>
+<ol>
+<li>Go to ChatGPT Plugins at <code>chatgpt.com/plugins</code>.</li>
+<li>Select the plus button, then <strong>Add custom MCP server</strong>.</li>
+<li>Enter a name and, optionally, a description.</li>
+<li>Under <strong>Connection</strong>, enter the server URL, including its MCP path. For a private server, select <strong>Tunnel</strong>.</li>
+<li>Configure authentication.</li>
+<li>Read the risk warning and confirm.</li>
+<li>Select <strong>Create as a plugin</strong>, and review the tools ChatGPT discovered.</li>
+<li>Install the plugin before you use it in a conversation.</li>
+</ol>
+<p>Older Help Center articles describe the same flow as turning on <strong>developer mode</strong> and creating an app for your remote MCP server. OpenAI's help and settings pages have changed names more than once, and third-party guides disagree on where the developer mode toggle sits. If your menus differ from the list above, follow the current OpenAI article.</p>
+
+<h2>Choose authentication</h2>
+<p>OpenAI's docs list three options:</p>
+<table>
+<thead><tr><th>Option</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><td>No authentication</td><td>The server is public and read-only, such as a docs search server.</td></tr>
+<tr><td>OAuth</td><td>The server acts on a user account, such as <a href="/agents/com-notion-mcp/">Notion</a>.</td></tr>
+<tr><td>OAuth or no authentication</td><td>Initialize and list-tools requests use no auth. Each tool then uses OAuth or none, based on its security schemes.</td></tr>
+</tbody>
+</table>
+<p>For OAuth, ChatGPT uses static credentials if you provide them. Otherwise it can use Client ID Metadata Documents (CIMD) or Dynamic Client Registration (DCR), depending on what the server supports. Users in your workspace then get an OAuth flow to your service.</p>
+
+<h2>Use the connector in a chat</h2>
+<p>In a prompt, type <code>@</code> and select the installed plugin. Naming the app and the tool you want helps ChatGPT pick the right one. For example:</p>
+<pre><code>@Notion find the page called "Q4 planning" and summarize it</code></pre>
+<p>Each app has a settings page where you can turn individual tools on or off and refresh the app to pull updated tools, descriptions and server instructions. Turn off tools you do not need.</p>
+
+<h2>Write actions and approvals</h2>
+<p>OpenAI's docs say write actions require confirmation by default. Review the tool input before you approve, because an incorrect write can destroy, alter or share data. ChatGPT respects the <code>readOnlyHint</code> annotation. A tool without it is treated as a write action. You can remember an approval or denial for the rest of a conversation, but do that only for tools you trust. New conversations prompt again.</p>
+<p>If you build a server, set <code>readOnlyHint</code> on tools that only read. It removes friction for users and tells the client which tools are safe to run.</p>
+
+<h2>Search and fetch for research features</h2>
+<p>OpenAI's MCP documentation says that for deep research and company knowledge, a server should implement read-only <code>search</code> and <code>fetch</code> tools. Results with a non-empty <code>url</code> can be cited.</p>
+
+<h2>Safety</h2>
+<p>OpenAI states that custom MCP servers are not developed or verified by OpenAI. An untrusted server may access information shared through the app, trick ChatGPT into misusing tools, or change or delete data. Only connect servers you trust, and review the tool list after each refresh. The <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a> covers what to look for.</p>
+<p>Want the same server in another client? See <a href="/guides/add-custom-connector-to-claude/">how to add a custom connector to Claude</a>. For the basics, read <a href="/guides/what-is-an-mcp-server/">what an MCP server is</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/developer-mode">ChatGPT Developer mode - developers.openai.com</a></li>
+<li><a href="https://developers.openai.com/api/docs/mcp">MCP and Connectors - developers.openai.com</a></li>
+<li><a href="https://developers.openai.com/apps-sdk/deploy/connect-chatgpt">Connect from ChatGPT - developers.openai.com</a></li>
+<li><a href="https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt">Developer mode and MCP apps in ChatGPT - help.openai.com</a></li>
+</ul>

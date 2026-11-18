@@ -1,6 +1,6 @@
 """Home, category, and static info pages."""
 from categories import BY_SLUG, CATEGORIES, OTHER
-from render import SITE, TAGLINE, breadcrumbs, card, e, page
+from render import SITE, TAGLINE, badges, breadcrumbs, card, e, page
 
 CATEGORY_LIMIT = 300
 
@@ -11,8 +11,11 @@ def stats(agents):
     return {"total": len(agents), "live": live, "tools": tools}
 
 
-def home(cfg, agents, by_cat):
+def home(cfg, agents, by_cat, guides=()):
     st = stats(agents)
+    new_items = sorted((r for r in agents if "new" in r.get("badges", []) and r["status"] in ("online", "auth")),
+                       key=lambda r: (r["first_seen"], r["score"]), reverse=True)[:6]
+    guide_links = "".join(f'<li><a href="/guides/{e(g["slug"])}/">{e(g["title"])}</a></li>' for g in guides)
     seen, top = set(), []
     for r in sorted((r for r in agents if r["domain_rank"]), key=lambda r: r["domain_rank"]):
         root = ".".join(r["publisher"]["id"].split(".")[-2:])
@@ -34,10 +37,22 @@ def home(cfg, agents, by_cat):
 <form class="search" action="/search/" role="search"><input name="q" type="search" placeholder="Search: send email, generate video, query Postgres…" aria-label="Search agents" autocomplete="off"><button>Search</button></form>
 <ul class="kpis"><li><strong>{st['total']:,}</strong> listed</li><li><strong>{st['live']:,}</strong> answered our probe</li><li><strong>{st['tools']:,}</strong> tools catalogued</li></ul>
 </section>
+{sponsor_slot([r for r in agents if (r.get("sponsor") or {}).get("home")], "on the homepage")}
 <section><h2>Browse by what you need</h2><ul class="cats">{cats}</ul></section>
 <section><h2>Official agents from companies you know</h2><p class="muted">Endpoints published under the company's own verified domain, ordered by how widely used that domain is.</p><ul class="cards">{''.join(card(r) for r in top)}</ul></section>
-<section class="pitch"><h2>Built an agent?</h2><p>Publish it to the official MCP Registry and it appears here within a day, with a page AI assistants and search engines can cite. <a href="/submit/">How to list</a></p></section>"""
+<section><h2>New this month</h2><ul class="cards">{''.join(card(r) for r in new_items)}</ul><p><a href="/new/">All new agents →</a> · <a href="/popular/">Popular →</a> · <a href="/official/">Official →</a></p></section>
+<section><h2>Guides</h2><ul class="links">{guide_links}</ul></section>
+<section class="pitch"><h2>Built an agent?</h2><p>Listing is free: publish to the official MCP Registry or <a href="/submit/">submit it here</a>. Need it reviewed fast or want more reach? <a href="/advertise/">Fast-track and sponsored placement</a>.</p></section>"""
     return page(cfg, "/", f"{SITE}: AI agents and MCP servers, checked and ranked", TAGLINE, body, ld=(site_ld, org_ld))
+
+
+def sponsor_slot(items, where):
+    """Labeled paid slot, kept outside the ranking. Empty slot advertises itself."""
+    paid = [r for r in items if "sponsored" in r.get("badges", [])][:2]
+    if paid:
+        return f'<section class="sponsor-row"><h2>Sponsored</h2><ul class="cards">{"".join(card(r) for r in paid)}</ul></section>'
+    return (f'<aside class="sponsor-row"><a class="sponsor-empty" href="/advertise/">Sponsored slot available {e(where)}: '
+            f'put your agent here, clearly labeled, without touching the ranking. See pricing →</a></aside>')
 
 
 def category(cfg, slug, items):
@@ -52,11 +67,12 @@ def category(cfg, slug, items):
                    {"@type": "ListItem", "position": i + 1, "url": f"{cfg['site_url']}/agents/{r['slug']}/", "name": r["title"]}
                    for i, r in enumerate(shown[:50])]}
     rows = "".join(f'<tr><td>{i + 1}</td><td><a href="/agents/{e(r["slug"])}/">{e(r["title"])}</a><div class="muted">{e(r["description"][:110])}</div></td>'
-                   f'<td><span class="st st-{e(r["status"])}"></span>{e(r["status"])}</td><td>{len(r["tools"]) or "–"}</td><td>{r["score"]}</td></tr>'
+                   f'<td><span class="st st-{e(r["status"])}"></span>{e(r["status"])} {badges(r, skip=("sponsored",))}</td><td>{len(r["tools"]) or "–"}</td><td>{r["score"]}</td></tr>'
                    for i, r in enumerate(shown))
     body = f"""{crumb_html}
 <h1>Best {e(c[1])} AI agents and MCP servers ({year})</h1>
-<p class="lede">{e(c[2])} {len(items)} listed, {live} answered our latest probe. Ranked by <a href="/methodology/#score">evidence score</a>: live status, real tool count, uptime, documentation and freshness. No paid placement.</p>
+<p class="lede">{e(c[2])} {len(items)} listed, {live} answered our latest probe. Ranked by <a href="/methodology/#score">evidence score</a>: live status, real tool count, uptime, documentation and freshness. Money cannot change this order; sponsors appear only in the labeled slot above it.</p>
+{sponsor_slot([r for r in items if slug in (r.get("sponsor") or {}).get("categories", [slug])], "in " + c[1])}
 <div class="table-wrap"><table class="rank"><thead><tr><th>#</th><th>Agent</th><th>Status</th><th>Tools</th><th>Score</th></tr></thead><tbody>{rows}</tbody></table></div>
 {f'<p class="muted">Showing the top {CATEGORY_LIMIT} of {len(items)}. Use <a href="/search/">search</a> for the rest.</p>' if len(items) > CATEGORY_LIMIT else ''}"""
     title = f"Best {c[1]} MCP servers and AI agents ({year}): {len(items)} ranked"
@@ -94,32 +110,58 @@ def methodology(cfg):
 <h2 id="score">Evidence score</h2>
 <p>Out of 100: live status (up to 40), number of tools it exposes (up to 20; endpoints that require sign-in get a neutral 10 because they hide tools from anonymous checks), first-party endpoint hosted on the publisher's own verified domain (8), how widely used the publisher's verified domain is on the <a href="https://tranco-list.eu">Tranco top-1M list</a> (top 10k: 20, top 100k: 14, top 1M: 6), uptime (up to 10), linked source code (8), website (6), domain-verified publisher (6; GitHub-verified 3), freshness of the last registry update (up to 10), and a usable description (4). Category rankings sort by this score.</p>
 <h2 id="neutrality">Neutrality</h2>
-<p>Rankings cannot be bought. If we ever sell anything to publishers, it will be analytics about their own listing, never position.</p>
+<p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (it only makes us look sooner; the listing still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank.</p>
+<h2 id="badges">Badges</h2>
+<ul><li><strong>Official</strong>: the endpoint is on the publisher's own registry-verified domain, and that domain is not a shared hosting platform.</li>
+<li><strong>Popular</strong>: the source repository has 500 or more GitHub stars, or the publisher's domain is in the Tranco top 10,000.</li>
+<li><strong>New</strong>: first appeared in the official MCP Registry in the last 30 days (from the registry's version history).</li>
+<li><strong>Partner</strong>: the publisher claimed the listing and links to it, for example with our README badge.</li>
+<li><strong>Sponsored</strong>: paid placement. Always labeled.</li></ul>
 <h2 id="categories">Categories</h2>
 <p>Categories are assigned automatically from the description, name and tool names. Publishers can correct them by <a href="/submit/#claim">claiming their listing</a>.</p>"""
     return page(cfg, "/methodology/", f"Methodology: how agents are checked and ranked | {SITE}",
                 "How Agents Index collects, probes and ranks AI agents and MCP servers.", body)
 
 
-def submit(cfg):
+def submit_form(offers, plan="free"):
+    cats = "".join(f'<option value="{c[0]}">{e(c[1])}</option>' for c in CATEGORIES)
+    ft = offers["fast_track"]
+    return f"""<form id="submit-form" class="form" novalidate>
+<label>Agent name<input name="name" required maxlength="80" placeholder="Acme Support Agent"></label>
+<label>Website or docs URL<input name="url" type="url" required maxlength="300" placeholder="https://acme.com/agent"></label>
+<label>MCP endpoint (optional)<input name="mcp_url" type="url" maxlength="300" placeholder="https://mcp.acme.com/mcp"></label>
+<label>A2A agent card URL (optional)<input name="a2a_url" type="url" maxlength="300" placeholder="https://acme.com/.well-known/agent-card.json"></label>
+<label>Source repository (optional)<input name="repo" type="url" maxlength="300" placeholder="https://github.com/acme/agent"></label>
+<label>What does it do? (one or two sentences)<textarea name="description" required maxlength="500" rows="3"></textarea></label>
+<label>Category<select name="category">{cats}</select></label>
+<label>Your email (we reply here; never shown)<input name="email" type="email" required maxlength="200"></label>
+<input class="hp" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
+<fieldset class="form"><legend><strong>Review</strong></legend>
+<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in turn, usually within 7 days.</span></label>
+<label class="opt"><input type="radio" name="plan" value="fast_track" {'checked' if plan == 'fast_track' else ''}> <span><strong>Fast-track, ${ft['usd']}</strong>: {e(ft['summary'])} Same checks as free; paying does not guarantee approval (declined = refunded).</span></label>
+</fieldset>
+<button class="btn" type="submit">Submit</button>
+<p id="submit-status" class="notice" hidden></p>
+</form>"""
+
+
+def submit(cfg, offers):
     repo = cfg["repo_url"]
     body = f"""<h1>List your agent</h1>
-<p class="lede">Listing is free and takes about ten minutes. Your agent gets a page with its tools, live status and copy-paste setup for Claude, ChatGPT, Cursor and VS Code, written so that AI assistants and search engines can cite it.</p>
-<h2>1. Publish to the official MCP Registry</h2>
-<p>We index the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a>, the shared directory run by the MCP project. Publishing there also gets you into the clients and directories that read it.</p>
-<ol><li>Write a <code>server.json</code> with your server's name, description and remote URL or package.</li>
-<li>Install <a href="https://github.com/modelcontextprotocol/registry">mcp-publisher</a>, log in with GitHub or your domain, and run <code>mcp-publisher publish</code>.</li></ol>
-<p>Your page appears here after our next daily refresh.</p>
-<h2>2. Make the page strong</h2>
+<p class="lede">Listing is free. Your agent gets a page with its tools, live status and copy-paste setup for Claude, ChatGPT, Cursor and VS Code, written so that AI assistants and search engines can cite it.</p>
+<h2>Option A: publish to the official MCP Registry (automatic)</h2>
+<p>We read the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a> every day. Publish there and your page appears after our next refresh, no form needed. Step by step: <a href="/guides/publish-mcp-server-to-official-registry/">how to publish to the MCP Registry</a>.</p>
+<h2 id="form">Option B: submit it here</h2>
+<p>For MCP servers not in the registry, A2A agents, and agents with an API. We check that the endpoint answers and that the description is accurate.</p>
+{submit_form(offers)}
+<h2 id="claim">Claim or correct a listing</h2>
+<p>Use the form above with the same name, or open an issue at <a href="{e(repo)}/issues/new">{e(repo)}</a> from the GitHub account or an email at the domain in your registry name. Tell us the category and anything wrong on the page. Publishers who claim their listing and add our README badge get the Partner badge.</p>
+<h2>Tips for a strong page</h2>
 <ul><li>Give a remote endpoint (Streamable HTTP) so we can list your tools. Agents with listed tools rank higher.</li>
 <li>Write tool descriptions for people, not just models: they are shown on your page.</li>
-<li>Set <code>websiteUrl</code> and <code>repository</code> in <code>server.json</code>.</li></ul>
-<h2 id="claim">Claim or correct a listing</h2>
-<p>Open an issue at <a href="{e(repo)}/issues/new">{e(repo)}</a> from the GitHub account or with an email at the domain in your registry name. Tell us the category, pricing and anything wrong on the page. We will add a verified-publisher badge.</p>
-<h2>Not an MCP server?</h2>
-<p>We plan to cover A2A agents and agent APIs next. Open an issue with your agent card or API docs and we will tell you when it can be listed.</p>"""
-    return page(cfg, "/submit/", f"List your AI agent or MCP server for free | {SITE}",
-                "Get your AI agent or MCP server listed on Agents Index for free.", body)
+<li>More in <a href="/guides/get-your-ai-agent-discovered/">how to get your AI agent discovered</a>.</li></ul>"""
+    return page(cfg, "/submit/", f"Submit your AI agent or MCP server (free) | {SITE}",
+                "List your AI agent, MCP server or A2A agent on Agents Index for free. Optional fast-track review.", body)
 
 
 def developers(cfg):

@@ -7,7 +7,10 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/mcp"]
+    "run_worker_first": ["/api/*", "/mcp", "/badge/*"]
   },
+  "kv_namespaces": [{ "binding": "SUBS", "id": "eb3e6923ddd7466185fbd7d4660e0654" }],
+  // off | sandbox | live. Credentials are secrets: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET.
+  "vars": { "PAYPAL_MODE": "off" },
   "observability": { "enabled": true }
 }

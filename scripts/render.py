@@ -37,12 +37,13 @@ def page(cfg, path, title, description, body, ld=(), noindex=False):
 </head><body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><span class="mark" aria-hidden="true">◆</span> {SITE}</a>
-<nav><a href="/categories/">Categories</a><a href="/methodology/">Methodology</a><a href="/developers/">API &amp; MCP</a><a class="cta" href="/submit/">List your agent</a></nav>
+<nav><a href="/categories/">Categories</a><a href="/new/">New</a><a href="/popular/">Popular</a><a href="/guides/">Guides</a><a href="/developers/">API &amp; MCP</a><a class="cta" href="/submit/">List your agent</a></nav>
 </div></header>
 <main class="wrap">{body}</main>
 <footer class="foot"><div class="wrap">
 <p><strong>{SITE}</strong> — {TAGLINE}</p>
-<p>Listings come from the official MCP Registry and are checked by our own probes. Rankings are computed from public evidence; nobody can pay for position. <a href="/methodology/">How it works</a> · <a href="/about/">About</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/agents">JSON API</a></p>
+<p>Listings come from the official MCP Registry and publisher submissions, checked by our own probes. Rankings are computed from public evidence; sponsored slots are labeled and never change a score.</p>
+<p><a href="/official/">Official</a> · <a href="/new/">New</a> · <a href="/popular/">Popular</a> · <a href="/clients/claude-code/">Claude Code</a> · <a href="/clients/cursor/">Cursor</a> · <a href="/clients/chatgpt/">ChatGPT</a> · <a href="/guides/">Guides</a> · <a href="/reports/state-of-mcp/">State of MCP</a> · <a href="/advertise/">Advertise</a> · <a href="/methodology/">Methodology</a> · <a href="/about/">About</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/agents">JSON API</a></p>
 <p class="muted">Data refreshed {e(cfg['built_at'])}.</p>
 </div></footer>
 <script src="/app.js?v={cfg['build_id']}" defer></script>
@@ -53,12 +54,18 @@ def badge(status):
     return f'<span class="st st-{e(status)}">{e(STATUS_LABEL.get(status, status))}</span>'
 
 
+def badges(r, skip=()):
+    from badges import HINT, LABEL
+    return "".join(f'<span class="bd bd-{b}" title="{e(HINT[b])}">{LABEL[b]}</span>'
+                   for b in r.get("badges", []) if b not in skip)
+
+
 def card(r):
     cat = BY_SLUG[r["category"]][1]
     tools = f'{len(r["tools"])} tools' if r["tools"] else ""
     return f"""<li class="card"><a href="/agents/{e(r['slug'])}/">
 <div class="card-h"><strong>{e(r['title'])}</strong>{badge(r['status'])}</div>
-<p>{e(r['description'][:160])}</p>
+{f'<div class="bds">{badges(r)}</div>' if r.get('badges') else ''}<p>{e(r['description'][:160])}</p>
 <div class="meta"><span>{e(cat)}</span><span>{e(r['publisher']['label'])}</span>{f'<span>{tools}</span>' if tools else ''}<span>Score {r['score']}</span></div>
 </a></li>"""
 

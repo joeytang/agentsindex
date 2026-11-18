@@ -1,0 +1,55 @@
+<!-- {"slug": "add-custom-connector-to-claude", "title": "Claude Custom Connector: Add a Remote MCP Server to Claude", "description": "Add a custom connector to Claude with a remote MCP server URL. Covers where to click, plan availability, OAuth settings, headers, Team setup and safety.", "query": "Claude custom connector", "updated": "2026-11-18", "faq": [{"q": "What is a custom connector in Claude?", "a": "A custom connector links Claude to a remote MCP server that Anthropic has not verified. You add it by entering the server's URL, and Claude can then call its tools in your chats."}, {"q": "Which plans can add a custom connector?", "a": "Anthropic's support article says custom connectors are available on Free, Pro, Max, Ultra, Team and Enterprise plans. Free users are limited to one custom connector."}, {"q": "Can I connect a local MCP server to claude.ai?", "a": "No. Custom connectors must be remote. Local servers set up in claude_desktop_config.json are a separate mechanism and are not available in claude.ai."}, {"q": "What redirect URL do I register for OAuth?", "a": "If you use your own OAuth client, register https://claude.ai/api/mcp/auth_callback as the redirect URL and enter the client ID, plus the client secret if the server issued one."}]} -->
+<p>To add a custom connector to Claude, open Customize, go to Connectors, click <strong>+ Add</strong>, choose <strong>Add custom connector</strong>, and enter the remote MCP server's URL. Claude then asks you to sign in if the server needs it. Team and Enterprise owners add connectors for the organization first.</p>
+
+<h2>Who can use custom connectors</h2>
+<p>Anthropic's support article says custom connectors using remote MCP are available on Claude, Cowork and Claude Desktop for Free, Pro, Max, Ultra, Team and Enterprise plans. Free users are limited to one custom connector. Plan rules change, so check the current <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">support article</a> if the option is missing.</p>
+<p>The server must be remote. Local MCP servers configured through <code>claude_desktop_config.json</code> are a separate mechanism that uses your local network. They are not available in claude.ai or in cloud-based Cowork sessions. The server must be reachable over the public internet from Anthropic's IP ranges, on the standard HTTPS port (443).</p>
+
+<h2>Add a connector on Pro or Max</h2>
+<ol>
+<li>Go to <strong>Customize &gt; Connectors</strong>.</li>
+<li>Click <strong>+ Add</strong>, then <strong>Add custom connector</strong>.</li>
+<li>Enter a connector name. It appears in your connectors list.</li>
+<li>Enter the remote MCP server URL exactly as the provider documents it, including any path. For example, <code>https://mcp.notion.com/mcp</code>.</li>
+<li>Choose how authentication works (see below) and save.</li>
+</ol>
+<p>You may see other guides call this menu Settings &gt; Connectors. The current support article says Customize &gt; Connectors.</p>
+
+<h2>Add a connector on Team or Enterprise</h2>
+<p>On Team and Enterprise, an Owner or Primary Owner adds the connector once for the organization:</p>
+<ol>
+<li>Go to <strong>Organization settings &gt; Connectors</strong>.</li>
+<li>Click <strong>Add</strong>, hover over <strong>Custom</strong>, and select <strong>Web</strong>.</li>
+<li>Fill in the same fields as above.</li>
+</ol>
+<p>On Enterprise, people with a custom role that includes Manage access to Libraries can also add connectors. After that, each member goes to <strong>Customize &gt; Connectors</strong>, finds the connector and clicks <strong>Connect</strong>. Each member connects individually, unless the connector uses a shared credential.</p>
+
+<h2>Set up authentication</h2>
+<p>The form offers three sign-in choices: <strong>Sign in now</strong>, <strong>Sign in when needed</strong> and <strong>No sign in</strong>. The OAuth client setting is hidden for <strong>No sign in</strong>, so servers that need no authentication are supported.</p>
+<p>For servers that use OAuth, choose one of three client options:</p>
+<table>
+<thead><tr><th>Option</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Use Claude's published identity (Recommended)</td><td>Claude identifies itself with its published OAuth client.</td></tr>
+<tr><td>Register automatically</td><td>Claude registers a client with the server.</td></tr>
+<tr><td>Use your own OAuth client</td><td>You enter a Client ID and, if the server issued one, a Client Secret.</td></tr>
+</tbody>
+</table>
+<p>If you use your own client, register this redirect URL with the provider:</p>
+<pre><code>https://claude.ai/api/mcp/auth_callback</code></pre>
+<p>If the server uses a fixed API key or bearer token instead of OAuth, add it under <strong>Request headers</strong>. Claude sends those headers on every request. On Team and Enterprise, a shared key means everyone who uses the connector reaches the service with the same credential, so give it limited permissions.</p>
+
+<h2>Use the connector</h2>
+<p>Once connected, ask Claude for something the server can do. Review each tool approval request before you allow it. You can disable tools you do not need in the <strong>Search and tools</strong> menu. Anthropic notes that Research can call connector tools without further approval, so disable write-capable tools before you use it.</p>
+
+<h2>Pick a server that works</h2>
+<p>Not every listed server is online. Agents Index probes remote MCP endpoints daily. In our probe data, Nov 2026, of the remote endpoints in the official MCP Registry, 23,704 answered without sign-in, 13,608 were online but required sign-in (OAuth or API key), and 7,189 were unreachable. The <a href="/reports/state-of-mcp/">State of MCP report</a> has the breakdown. Before you paste a URL into Claude, check the listing. The <a href="/clients/claude/">servers that work with Claude</a> page is a good starting point, and <a href="/agents/com-notion-mcp/">Notion</a> is an example of a remote server with OAuth.</p>
+
+<h2>Safety</h2>
+<p>Anthropic's article warns that custom connectors let Claude connect to arbitrary services that Anthropic has not verified. Only connect to servers you trust, review the OAuth permissions a server requests, watch for prompt injection from malicious servers, and monitor tool behavior changes. Read the <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a> for a longer list.</p>
+<p>Using Claude Code instead of claude.ai? The setup is a command, covered in <a href="/guides/add-mcp-server-to-claude-code/">how to add an MCP server to Claude Code</a>. For ChatGPT, see <a href="/guides/use-mcp-in-chatgpt/">the ChatGPT MCP connector guide</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Get started with custom connectors using remote MCP - support.claude.com</a></li>
+</ul>

@@ -1,0 +1,91 @@
+<!-- {"slug": "get-your-ai-agent-discovered", "title": "How to Get Your AI Agent or MCP Server Discovered", "description": "A checklist for companies that built an AI agent or MCP server: official registry, stable endpoint, tool descriptions, llms.txt, A2A agent card and directories.", "query": "how to get my AI agent discovered", "updated": "2026-11-18", "faq": [{"q": "What is the first thing to do to get an MCP server discovered?", "a": "Publish it to the official MCP Registry. Many directories, including Agents Index, pull from it, so one listing there is picked up automatically by downstream sites."}, {"q": "What is an A2A agent card?", "a": "An Agent Card is a JSON document that describes an agent: its name, endpoint, capabilities, authentication requirements and skills. A2A clients can fetch it from /.well-known/agent-card.json on your domain."}, {"q": "Does llms.txt help AI answer engines find my agent?", "a": "llms.txt is a proposal for a markdown file at /llms.txt that gives AI systems a curated overview of a site. No source we reviewed confirms that any specific answer engine reads it, but it costs little to add."}, {"q": "Does uptime affect discovery?", "a": "Yes. Directories that probe endpoints, as Agents Index does, show whether a listing responds. In Agents Index probe data from Nov 2026, 7,189 remote endpoints in the registry were unreachable."}]} -->
+<p>To get an AI agent or MCP server discovered, publish it to the official MCP Registry, keep a stable remote endpoint, write clear tool names and descriptions, and add documentation that answers common questions in plain sentences. Then add optional signals such as llms.txt and an A2A agent card, and list the server in directories. Keep it online, because dead endpoints get noticed.</p>
+
+<h2>1. Publish to the official MCP Registry</h2>
+<p>The official registry is the main source that other directories read. If you do one thing, do this. It is free, and a listing there is picked up by downstream aggregators on their own schedule. Agents Index, for example, imports from it daily. The steps are in <a href="/guides/publish-mcp-server-to-official-registry/">how to publish an MCP server to the official registry</a>.</p>
+<p>Use a namespace that matches your identity. A reverse-DNS name verified by DNS or HTTP shows that the publisher controls the domain. A GitHub name (<code>io.github.you/...</code>) shows control of a GitHub account.</p>
+
+<h2>2. Run a stable remote endpoint</h2>
+<p>Web clients such as ChatGPT and claude.ai can only connect to remote servers. A local npm package alone leaves those users out. Offer a Streamable HTTP endpoint at a path that does not change, such as <code>https://mcp.yourcompany.com/mcp</code>, and keep the URL permanent.</p>
+<p>Think about sign-in. Agents Index probe data, Nov 2026, shows how the registry's remote endpoints split: of those probed, 23,704 answered without sign-in, 13,608 were online but required sign-in (OAuth or API key), and 7,189 were unreachable. If your server needs OAuth, support the standard flow so clients can discover it. See the <a href="/reports/state-of-mcp/">State of MCP report</a> for the full numbers.</p>
+
+<h2>3. Write good tool names and descriptions</h2>
+<p>The model reads your tool list to decide what to call. Weak names and descriptions mean the tool is skipped or misused. The MCP documentation's own example prefers a name like <code>calculator_arithmetic</code> over just <code>calculate</code>.</p>
+<ul>
+<li>Use specific names. The spec suggests letters, digits, underscore, hyphen and dot, with no spaces.</li>
+<li>Say what the tool does and when to use it, in one or two sentences.</li>
+<li>Describe every parameter, with example values.</li>
+<li>Set <code>readOnlyHint</code> on tools that only read data, so clients can avoid unnecessary approval prompts.</li>
+<li>Keep the tool count small. A server with 80 vague tools is harder to use than one with 10 clear ones.</li>
+</ul>
+<pre><code>{
+  "name": "list_invoices",
+  "description": "List invoices for the signed-in account. Use this to answer questions about billing history. Read-only.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["open", "paid", "void"], "description": "Filter by invoice status" },
+      "limit": { "type": "integer", "description": "Maximum results, for example 20" }
+    }
+  }
+}</code></pre>
+
+<h2>4. Add llms.txt</h2>
+<p>llms.txt is a proposal for a markdown file at <code>/llms.txt</code> that gives AI systems a curated overview of your site. The format is an H1 with the project name, a blockquote summary, and then H2 sections with lists of links:</p>
+<pre><code># Acme Billing
+
+&gt; Acme Billing is an invoicing API and a remote MCP server for reading invoices and customers.
+
+## Docs
+
+- [MCP server setup](https://acme.example/docs/mcp): endpoint URL, auth and client config
+- [Tool reference](https://acme.example/docs/mcp-tools): every tool with parameters
+
+## Optional
+
+- [Changelog](https://acme.example/changelog)</code></pre>
+<p>It is a proposal, not a standard that every engine follows, and we cannot confirm that any particular answer engine reads it. It takes ten minutes, and it also gives human readers and agents one index of your key pages.</p>
+
+<h2>5. Publish an A2A agent card</h2>
+<p>If your product is an agent that other agents can talk to, publish an Agent Card for the A2A protocol. The A2A discovery docs say the standard location is:</p>
+<pre><code>https://your-domain.example/.well-known/agent-card.json</code></pre>
+<p>Clients send a GET request to that path. The card describes your agent: identity (<code>name</code>, <code>description</code>, <code>provider</code>), the service endpoint (<code>url</code>), capabilities such as streaming, required authentication, and a list of skills with an <code>id</code>, <code>name</code> and <code>description</code>. Check the current schema at <a href="https://a2a-protocol.org">a2a-protocol.org</a> before you publish, because field names can change between spec versions. Do not put secrets in the card. Our <a href="/guides/mcp-vs-a2a/">MCP vs A2A guide</a> explains when you need one.</p>
+
+<h2>6. Write docs that can be quoted</h2>
+<p>Answer engines quote short, direct passages. Structure your docs the same way:</p>
+<ul>
+<li>Open each page with a two or three sentence answer to the question in the title.</li>
+<li>Use headings that match real questions: "How do I connect X to Claude Code?"</li>
+<li>Put exact commands and config in code blocks, one per client.</li>
+<li>State plain facts: the endpoint URL, auth method, rate limits, pricing model.</li>
+<li>Put a date on the page and keep it current.</li>
+</ul>
+<p>Write one page per client you support. Searchers look for "your product plus Cursor" or "your product plus ChatGPT", and a page for each matches that.</p>
+
+<h2>7. List in directories</h2>
+<p>The official registry is the base. Beyond it, list in directories where your users look. Options include client marketplaces (the Cursor Marketplace, for one), community lists, and independent directories like Agents Index. We list servers from the official registry for free, and you can also <a href="/submit/">submit a listing</a> directly. Free listings are included, and there is an optional paid fast-track review if you want a quicker look. <a href="/advertise/">Advertising</a> is another option, but it is not required, and none of the other steps depend on it.</p>
+
+<h2>8. Keep it up</h2>
+<p>A listing that points to a dead endpoint costs you trust. Directories that probe servers, as we do, show whether an endpoint answers. Monitor your own URL, return the correct auth challenge (a 401 with discovery metadata) instead of a 500 error, and avoid blocking probe traffic with bot or geo rules. See <a href="/methodology/">how we probe endpoints</a>.</p>
+
+<h2>Checklist</h2>
+<ol>
+<li>Server published to the official registry with a verified namespace.</li>
+<li>Stable remote endpoint with documented auth.</li>
+<li>Tool names, descriptions and parameters reviewed by someone who did not write them.</li>
+<li><code>/llms.txt</code> live.</li>
+<li>Agent card at <code>/.well-known/agent-card.json</code>, if you run an A2A agent.</li>
+<li>One docs page per supported client, each opening with a direct answer.</li>
+<li>Listed in the directories your users use.</li>
+<li>Uptime monitoring in place.</li>
+</ol>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/registry/about">The MCP Registry - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/registry/quickstart">Registry quickstart - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/latest/server/tools">MCP specification: Tools - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture overview - modelcontextprotocol.io</a></li>
+<li><a href="https://llmstxt.org/">The /llms.txt file - llmstxt.org</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">Agent Discovery - a2a-protocol.org</a></li>
+</ul>

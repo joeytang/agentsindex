@@ -17,6 +17,9 @@ export SITE_URL="${SITE_URL:-$(cat site_url.txt 2>/dev/null || echo https://agen
 curl -sfL -m 300 -o data/tranco.zip https://tranco-list.eu/top-1m.csv.zip && unzip -o -q data/tranco.zip -d data || echo "tranco refresh failed, keeping old list"
 python3 scripts/fetch_registry.py || { echo "fetch failed"; exit 1; }
 python3 scripts/probe.py || { echo "probe failed"; exit 1; }
+# First-seen dates and GitHub stars feed the New / Popular badges; a failure keeps yesterday's data.
+( set -a; . ~/.config/freellm/github.env; set +a; python3 scripts/signals.py ) || echo "signals failed, keeping old data"
 python3 scripts/build.py || { echo "build failed"; exit 1; }
 npx wrangler deploy || { echo "deploy failed"; exit 1; }
+echo "open submissions:"; python3 scripts/submissions.py || echo "submissions check failed"
 echo "done $(date)"

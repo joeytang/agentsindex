@@ -104,9 +104,29 @@ def domain_rank(pub, tranco, shared=frozenset()):
     return tranco.get(root)
 
 
+def submitted_entry(sub):
+    """Registry-shaped entry for a submission we approved by hand (submitted.json)."""
+    host = sub["url"].split("/")[2].split(":")[0].lower().removeprefix("www.")
+    remotes = [{"type": "streamable-http", "url": sub["mcp_url"]}] if sub.get("mcp_url") else []
+    return {
+        "name": f'{".".join(reversed(host.split(".")))}/{slugify(sub["name"])}',
+        "title": sub["name"],
+        "description": sub["description"],
+        "websiteUrl": sub["url"],
+        "repository": {"url": sub["repo"]} if sub.get("repo") else None,
+        "remotes": remotes,
+        "_registry": {"publishedAt": sub["approved"], "updatedAt": sub.get("updated") or sub["approved"]},
+        "_submitted": {"approved": sub["approved"], "category": sub.get("category"),
+                       "a2a_url": sub.get("a2a_url", ""), "verified": bool(sub.get("verified"))},
+    }
+
+
 def build_record(s, probe, hist, tranco=None, shared=frozenset()):
     tools = (probe or {}).get("tools") or []
     primary, tags = classify(s["name"], s.get("title", ""), s.get("description", ""), [t["name"] for t in tools])
+    sub = s.get("_submitted")
+    if sub and sub.get("category"):
+        primary = sub["category"]
     reg = s.get("_registry", {})
     repo = (s.get("repository") or {}).get("url") or ""
     status = (probe or {}).get("status") or ("local" if s.get("packages") else "unknown")
@@ -134,8 +154,11 @@ def build_record(s, probe, hist, tranco=None, shared=frozenset()):
         "category": primary,
         "tags": tags,
         "kind": install_kind(s),
+        "source": "submitted" if sub else "registry",
+        "submitted": sub or {},
     }
-    rec["first_party"] = first_party(rec["publisher"], rec["remotes"])
+    # A submitted domain is only as good as our review, so it earns first-party credit only once we verified it.
+    rec["first_party"] = first_party(rec["publisher"], rec["remotes"]) and (not sub or sub["verified"])
     rec["domain_rank"] = domain_rank(rec["publisher"], tranco, shared)
     rec["score"] = score(rec)
     rec["indexable"] = rec["status"] in ("online", "auth", "local") or bool(rec["repository"] or rec["website"])

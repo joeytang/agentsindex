@@ -1,0 +1,212 @@
+// Submissions and paid orders. Every submission is a KV record `sub:<id>`;
+// paid plans go through PayPal Orders v2 (create here, capture when the buyer
+// returns to /submit/done/). Prices come from offers.json, never from the client.
+import offers from "../offers.json";
+
+export interface OrdersEnv {
+  SUBS: KVNamespace;
+  PAYPAL_MODE?: string; // off | sandbox | live
+  PAYPAL_CLIENT_ID?: string;
+  PAYPAL_CLIENT_SECRET?: string;
+}
+
+type Plan = "free" | "fast_track" | "sponsor";
+
+interface Submission {
+  id: string;
+  plan: Plan;
+  status: "pending" | "awaiting_payment" | "paid" | "payment_unavailable";
+  created: string;
+  email: string;
+  fields: Record<string, string>;
+  price_usd: number;
+  paypal_mode?: string;
+  order_id?: string;
+  capture_id?: string;
+  paid_at?: string;
+}
+
+const PLANS: Plan[] = ["free", "fast_track", "sponsor"];
+const PAID: Record<Exclude<Plan, "free">, { usd: number; name: string }> = {
+  fast_track: offers.fast_track,
+  sponsor: offers.sponsor,
+};
+const LIMITS: Record<string, number> = {
+  name: 80, url: 300, mcp_url: 300, a2a_url: 300, repo: 300, description: 500, category: 40, email: 200, agent: 300,
+};
+const RATE_PER_HOUR = 6;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const err = (message: string, status = 400) => Response.json({ error: message }, { status });
+
+function clean(raw: Record<string, unknown>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, max] of Object.entries(LIMITS)) {
+    const v = typeof raw[k] === "string" ? (raw[k] as string).trim() : "";
+    if (v) out[k] = v.slice(0, max);
+  }
+  return out;
+}
+
+function isHttpUrl(s: string | undefined): boolean {
+  if (!s) return false;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function validate(plan: Plan, f: Record<string, string>): string | null {
+  if (!f.email || !EMAIL_RE.test(f.email)) return "A valid email is required.";
+  if (plan === "sponsor") return f.agent ? null : "Tell us which agent to sponsor.";
+  if (!f.name) return "Agent name is required.";
+  if (!isHttpUrl(f.url)) return "Website or docs URL must start with https://";
+  if (!f.description || f.description.length < 20) return "Describe what the agent does (at least 20 characters).";
+  for (const k of ["mcp_url", "a2a_url", "repo"]) if (f[k] && !isHttpUrl(f[k])) return `${k} must be a URL.`;
+  return null;
+}
+
+async function rateLimited(env: OrdersEnv, request: Request): Promise<boolean> {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const key = `rl:${ip}:${new Date().toISOString().slice(0, 13)}`;
+  const n = Number((await env.SUBS.get(key)) || 0);
+  if (n >= RATE_PER_HOUR) return true;
+  await env.SUBS.put(key, String(n + 1), { expirationTtl: 3600 });
+  return false;
+}
+
+function newId(): string {
+  const rand = crypto.getRandomValues(new Uint8Array(5));
+  return `s${Date.now().toString(36)}${[...rand].map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 6)}`;
+}
+
+const save = (env: OrdersEnv, s: Submission) => env.SUBS.put(`sub:${s.id}`, JSON.stringify(s));
+
+async function load(env: OrdersEnv, id: string): Promise<Submission | null> {
+  if (!/^s[a-z0-9]{6,20}$/.test(id)) return null;
+  return env.SUBS.get<Submission>(`sub:${id}`, "json");
+}
+
+// ---------- PayPal ----------
+
+function paypalBase(mode: string): string {
+  return mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
+}
+
+function paypalReady(env: OrdersEnv): boolean {
+  return (env.PAYPAL_MODE === "live" || env.PAYPAL_MODE === "sandbox") && !!env.PAYPAL_CLIENT_ID && !!env.PAYPAL_CLIENT_SECRET;
+}
+
+async function paypalToken(env: OrdersEnv): Promise<string> {
+  const res = await fetch(`${paypalBase(env.PAYPAL_MODE!)}/v1/oauth2/token`, {
+    method: "POST",
+    headers: { Authorization: `Basic ${btoa(`${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_CLIENT_SECRET}`)}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials",
+  });
+  if (!res.ok) throw new Error(`paypal token ${res.status}`);
+  return ((await res.json()) as { access_token: string }).access_token;
+}
+
+async function paypal(env: OrdersEnv, path: string, body: unknown, requestId: string): Promise<{ status: number; data: any }> {
+  const token = await paypalToken(env);
+  const res = await fetch(`${paypalBase(env.PAYPAL_MODE!)}${path}`, {
+    method: body === null ? "GET" : "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": requestId },
+    body: body === null ? undefined : JSON.stringify(body),
+  });
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+async function createOrder(env: OrdersEnv, s: Submission, origin: string): Promise<string> {
+  const offer = PAID[s.plan as Exclude<Plan, "free">];
+  const done = `${origin}/submit/done/?id=${s.id}`;
+  const { status, data } = await paypal(env, "/v2/checkout/orders", {
+    intent: "CAPTURE",
+    purchase_units: [{
+      reference_id: s.id,
+      custom_id: s.id,
+      description: `Agents Index ${offer.name}`.slice(0, 127),
+      amount: { currency_code: "USD", value: offer.usd.toFixed(2) },
+    }],
+    payment_source: { paypal: { experience_context: {
+      brand_name: "Agents Index", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING",
+      return_url: done, cancel_url: `${done}&cancel=1`,
+    } } },
+  }, `create-${s.id}`);
+  if (status >= 300) throw new Error(`paypal create ${status} ${JSON.stringify(data).slice(0, 300)}`);
+  const link = (data.links || []).find((l: { rel: string }) => l.rel === "payer-action" || l.rel === "approve");
+  if (!link) throw new Error("paypal create: no approve link");
+  s.order_id = data.id;
+  return link.href;
+}
+
+function captureOk(data: any, s: Submission): string | null {
+  const unit = data.purchase_units?.[0];
+  const cap = unit?.payments?.captures?.[0];
+  if (data.status !== "COMPLETED" || !cap || cap.status !== "COMPLETED") return null;
+  if (cap.amount?.currency_code !== "USD" || Number(cap.amount?.value) !== s.price_usd) return null;
+  if ((unit.custom_id || cap.custom_id) !== s.id && unit.reference_id !== s.id) return null;
+  return cap.id;
+}
+
+// ---------- handlers ----------
+
+export async function submitHandler(request: Request, env: OrdersEnv, origin: string): Promise<Response> {
+  if (request.method !== "POST") return err("POST only", 405);
+  let raw: Record<string, unknown>;
+  try {
+    raw = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return err("Send JSON.");
+  }
+  if (raw.website2) return Response.json({ ok: true }); // honeypot
+  const plan = (PLANS.includes(raw.plan as Plan) ? raw.plan : "free") as Plan;
+  const fields = clean(raw);
+  const problem = validate(plan, fields);
+  if (problem) return err(problem);
+  if (await rateLimited(env, request)) return err("Too many submissions from this address. Try again in an hour.", 429);
+  const s: Submission = {
+    id: newId(), plan, status: plan === "free" ? "pending" : "awaiting_payment", created: new Date().toISOString(),
+    email: fields.email, fields, price_usd: plan === "free" ? 0 : PAID[plan].usd,
+  };
+  if (plan === "free") {
+    await save(env, s);
+    return Response.json({ id: s.id, status: s.status });
+  }
+  if (!paypalReady(env)) {
+    s.status = "payment_unavailable";
+    await save(env, s);
+    return Response.json({ id: s.id, status: s.status });
+  }
+  s.paypal_mode = env.PAYPAL_MODE;
+  const approve = await createOrder(env, s, origin);
+  await save(env, s);
+  return Response.json({ id: s.id, status: s.status, approve_url: approve });
+}
+
+export async function captureHandler(request: Request, env: OrdersEnv): Promise<Response> {
+  if (request.method !== "POST") return err("POST only", 405);
+  const { id } = ((await request.json().catch(() => ({}))) || {}) as { id?: string };
+  const s = await load(env, id || "");
+  if (!s) return err("Unknown order.", 404);
+  if (s.status === "paid") return Response.json({ id: s.id, plan: s.plan, status: s.status });
+  if (!s.order_id || !paypalReady(env) || s.paypal_mode !== env.PAYPAL_MODE) return err("This order cannot be confirmed here.", 409);
+  let { status, data } = await paypal(env, `/v2/checkout/orders/${s.order_id}/capture`, {}, `capture-${s.id}`);
+  if (status === 422) ({ status, data } = await paypal(env, `/v2/checkout/orders/${s.order_id}`, null, `get-${s.id}`));
+  const captureId = status < 300 ? captureOk(data, s) : null;
+  if (!captureId) {
+    console.error("capture not completed", s.id, status, JSON.stringify(data).slice(0, 300));
+    return Response.json({ id: s.id, plan: s.plan, status: s.status, detail: data?.details?.[0]?.issue || data?.status || "not completed" }, { status: 402 });
+  }
+  const paid: Submission = { ...s, status: "paid", capture_id: captureId, paid_at: new Date().toISOString() };
+  await save(env, paid);
+  return Response.json({ id: paid.id, plan: paid.plan, status: paid.status });
+}
+
+export async function statusHandler(env: OrdersEnv, id: string): Promise<Response> {
+  const s = await load(env, id);
+  if (!s) return err("Unknown order.", 404);
+  return Response.json({ id: s.id, plan: s.plan, status: s.status });
+}

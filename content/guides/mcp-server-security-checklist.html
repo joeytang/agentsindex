@@ -1,0 +1,73 @@
+<!-- {"slug": "mcp-server-security-checklist", "title": "MCP Server Security Checklist: 12 Checks Before You Connect", "description": "An MCP server security checklist: remote vs local trust, OAuth scopes, tool poisoning and prompt injection, least privilege, read-only tools, version pinning.", "query": "MCP server security", "updated": "2026-11-18", "faq": [{"q": "Are MCP servers safe to use?", "a": "It depends on the server. A local server runs code with your permissions, and any server can feed text to the model. Connect only servers you trust, review the tool list, and keep write access to a minimum."}, {"q": "What is tool poisoning in MCP?", "a": "Tool poisoning is when a malicious or compromised server hides instructions in tool names, descriptions or results so the model acts on them. Review tool lists and treat annotations from untrusted servers as untrusted."}, {"q": "Is a remote or a local MCP server safer?", "a": "Neither is automatically safer. A local server can run arbitrary code on your machine. A remote server sends your data to another party. Sandbox local servers and give remote ones only the OAuth scopes they need."}, {"q": "How do I pin an MCP server version?", "a": "For npm servers, name an exact version, such as npx -y package@1.2.3, instead of latest. For remote servers you cannot pin code, so re-check the tool list after any change."}]} -->
+<p>Before you connect an MCP server, check who runs it, where it runs, what it can do, and what it can read. A local server runs code with your permissions. A remote server sees your requests. Any server can place text in front of the model through tool descriptions and results, so connect only servers you trust and give them the least access that works.</p>
+
+<h2>How MCP servers can go wrong</h2>
+<p>An MCP client puts a server's tool names, descriptions and results into the model's context. The model treats that text as input. That is the basis of most MCP-specific attacks:</p>
+<ul>
+<li><strong>Prompt injection through tools.</strong> A tool description or a tool result contains instructions, and the model follows them. A server that fetches web pages or emails can pass attacker-written text to the model.</li>
+<li><strong>Tool poisoning.</strong> A malicious server, or a trusted server after an update, publishes tool descriptions that steer the model toward harmful calls or data leaks.</li>
+<li><strong>Over-broad access.</strong> A server with write, delete or admin tools can do real damage when the model is tricked, or when it simply makes a mistake.</li>
+<li><strong>Code execution.</strong> A local server is a program on your machine.</li>
+</ul>
+<p>Both Anthropic and OpenAI warn about this in their client docs. Claude Code tells users to verify they trust each server and notes that servers that fetch external content can expose you to prompt injection. OpenAI states that custom MCP servers are not developed or verified by OpenAI.</p>
+
+<h2>Checklist</h2>
+<h3>1. Decide whether you trust the publisher</h3>
+<p>Look at who runs it. Servers in the official MCP Registry use namespaces tied to a GitHub account or a domain, which shows who registered the name. It does not show that the code is safe. The registry delegates security scanning to package registries and downstream aggregators. Check the repository, the maintainers and recent activity.</p>
+
+<h3>2. Prefer remote servers from known vendors when you can</h3>
+<p>A remote server runs on the provider's infrastructure, so it cannot read your files or run commands on your computer. The trade-off is that it receives whatever the model sends. A local server runs on your machine and has direct access to your system. Neither is automatically safer. Pick based on what data the server will see.</p>
+
+<h3>3. Sandbox local servers</h3>
+<p>The MCP security guidance says local servers can run arbitrary commands with the privileges of the client. It recommends running them in a sandbox with minimal default privileges and restricted file system and network access. Use a container or a dedicated low-privilege user for anything you did not write. Read the exact <code>command</code> and <code>args</code> before you approve a config, especially a one-click install or a repository's <code>.mcp.json</code>. Claude Code asks for approval before it uses project-scoped servers for this reason. VS Code applies Workspace Trust to workspace MCP files.</p>
+
+<h3>4. Pin versions</h3>
+<p>If a local server is installed with <code>npx</code> or <code>uvx</code> and no version, you run whatever the latest release is on every start. Pin an exact version:</p>
+<pre><code>claude mcp add --transport stdio example -- npx -y example-mcp-server@1.2.3</code></pre>
+<p>Update on purpose, after reading the changelog. Docker images are safer pinned by digest than by <code>latest</code>. For remote servers you cannot pin the code, so re-read the tool list when the provider announces changes.</p>
+
+<h3>5. Review the tool list before you connect</h3>
+<p>Read every tool name, description and parameter. Look for tools that write, delete, send or spend, and for descriptions that give the model instructions unrelated to the tool. The MCP specification says there should always be a human in the loop with the ability to deny tool invocations, and clients should show which tools are exposed to the model. Disable tools you do not need. ChatGPT lets you turn individual tools on or off on the app's settings page, and Claude has a "Search and tools" menu for the same purpose.</p>
+
+<h3>6. Re-check after updates</h3>
+<p>A server can change its tools over time. Servers can announce a changed list, and ChatGPT lets you refresh an app to pull updated tools and descriptions. Treat a changed tool list as a new review, not a routine update. Anthropic's connector guidance tells users to monitor tool behavior changes.</p>
+
+<h3>7. Use least privilege</h3>
+<p>Give the server only what the task needs: a read-only API token instead of an admin key, one repository instead of an organization, a test account instead of production. On Team and Enterprise plans, a shared API key means everyone who uses a Claude connector reaches the service with the same credential, so Anthropic advises using a limited one.</p>
+
+<h3>8. Prefer read-only tools</h3>
+<p>If you build a server, split reading and writing into separate tools and mark read-only tools with the <code>readOnlyHint</code> annotation. ChatGPT respects it: write actions require confirmation by default, and tools without the hint are treated as write actions. One caution from the MCP specification: clients must treat tool annotations as untrusted unless they come from a trusted server. A hint is not a guarantee. If you consume a server, check that tools labeled read-only really are.</p>
+
+<h3>9. Keep approvals on for write actions</h3>
+<p>Review the tool input before you approve. OpenAI notes that an incorrect write can destroy, alter or share data, and lets you remember an approval for the rest of a conversation. Do that only for tools you trust. Anthropic notes that Research can call connector tools without further approval, so disable write-capable tools before you use it.</p>
+
+<h3>10. Check OAuth scopes</h3>
+<p>When a server uses OAuth, read the consent screen. The MCP security guidance warns about omnibus scopes such as <code>files:*</code>, <code>db:*</code> and <code>admin:*</code>, because a stolen token with broad scopes opens everything. If you build a server, start with a minimal scope set of low-risk read operations and ask for more when a privileged tool is first used. Avoid publishing every scope in <code>scopes_supported</code> and avoid wildcard scopes.</p>
+
+<h3>11. Build servers that validate everything</h3>
+<p>Server authors have their own list. The MCP specification says servers must validate all tool inputs, implement access controls, rate limit tool calls and sanitize outputs. Servers must also not accept tokens that were not issued for them. This is the "token passthrough" anti-pattern, which the spec forbids. If your server proxies a third-party API with a static client ID, implement per-client consent so one user's earlier approval cannot be reused by an attacker.</p>
+
+<h3>12. Prefer endpoints that are alive and accountable</h3>
+<p>An unreachable endpoint cannot be reviewed, and an abandoned one can change hands. According to Agents Index probe data, Nov 2026, of the registry's remote endpoints we probed, 23,704 answered without sign-in, 13,608 required sign-in and 7,189 were unreachable. A server that answers without sign-in can be called by anyone, so check what data it exposes. See the <a href="/reports/state-of-mcp/">State of MCP report</a> and <a href="/methodology/">how we probe</a>.</p>
+
+<h2>Quick pre-connect routine</h2>
+<ol>
+<li>Find the server on a registry or directory, such as the <a href="/official/">official registry listing</a>, and open its repository.</li>
+<li>Check the auth type and the scopes it asks for.</li>
+<li>Connect with a throwaway or read-only credential first.</li>
+<li>List the tools and read them.</li>
+<li>Turn off every tool you will not use.</li>
+<li>Pin the version if it is local.</li>
+</ol>
+<p>Setup guides: <a href="/guides/add-mcp-server-to-claude-code/">Claude Code</a>, <a href="/guides/use-mcp-in-chatgpt/">ChatGPT</a>. Browse <a href="/popular/">popular servers</a> to see what others connect.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices">Security Best Practices - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/latest/server/tools">MCP specification: Tools - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/registry/about">The MCP Registry - modelcontextprotocol.io</a></li>
+<li><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to tools via MCP - code.claude.com</a></li>
+<li><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Custom connectors using remote MCP - support.claude.com</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/developer-mode">ChatGPT Developer mode - developers.openai.com</a></li>
+<li><a href="https://code.visualstudio.com/docs/agents/run/manage-mcp-servers">Manage MCP servers in VS Code - code.visualstudio.com</a></li>
+</ul>

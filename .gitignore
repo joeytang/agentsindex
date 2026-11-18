@@ -2,3 +2,5 @@ node_modules/
 public/
 data/
 .wrangler/
+.dev.vars
+__pycache__/

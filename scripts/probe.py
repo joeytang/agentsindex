@@ -10,6 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from model import submitted_entry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent / "data"
 UA = "AgentsIndexBot/0.1 (+https://agentsindex.org/methodology)"
 TIMEOUT = 12
@@ -130,7 +133,8 @@ def probe_server(s):
 
 
 def main():
-    servers = [s for s in json.loads((ROOT / "registry.json").read_text()) if s.get("remotes")]
+    submitted = [submitted_entry(x) for x in json.loads((ROOT.parent / "submitted.json").read_text())]
+    servers = [s for s in json.loads((ROOT / "registry.json").read_text()) + submitted if s.get("remotes")]
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
     if limit:
         servers = servers[:limit]

@@ -1,0 +1,108 @@
+<!-- {"slug": "add-mcp-server-to-vs-code", "title": "VS Code MCP Servers: mcp.json, Inputs and Agent Setup", "description": "Add MCP servers to VS Code with .vscode/mcp.json. Covers the servers key, stdio and http types, inputs for secrets, trust prompts and using tools in chat.", "query": "VS Code MCP servers", "updated": "2026-11-18", "faq": [{"q": "Where do I configure MCP servers in VS Code?", "a": "Run MCP: Add Server from the Command Palette for a guided flow, or write a .vscode/mcp.json file in your workspace. A user-profile mcp.json holds servers shared across workspaces."}, {"q": "What does the type field mean in VS Code mcp.json?", "a": "type is stdio for a local process started with command and args, http for a Streamable HTTP endpoint, or sse for a legacy Server-Sent Events endpoint. Both http and sse use a url."}, {"q": "How do I keep API keys out of mcp.json in VS Code?", "a": "Declare an entry in the inputs array with type promptString and password true, then reference it as ${input:id}. VS Code prompts on first start and stores the value securely."}, {"q": "Why will my workspace MCP server not start?", "a": "Workspace mcp.json files inherit Workspace Trust. In Restricted Mode these servers cannot start. Trust the workspace, or run MCP: Reset Trust to clear earlier decisions."}]} -->
+<p>To add an MCP server to VS Code, run <strong>MCP: Add Server</strong> from the Command Palette, or write a <code>.vscode/mcp.json</code> file with a <code>servers</code> object. Each server has a <code>type</code> (<code>stdio</code>, <code>http</code> or <code>sse</code>). Once it is running, Chat can call the server's tools.</p>
+
+<h2>Guided setup</h2>
+<p>The fastest route is the Command Palette. Run <strong>MCP: Add Server</strong> and pick how the server runs:</p>
+<ul>
+<li><strong>HTTP (HTTP or Server-Sent Events)</strong>: enter the endpoint URL and a unique server ID. The VS Code docs use <code>https://learn.microsoft.com/api/mcp</code> with the ID <code>microsoftLearn</code> as the example.</li>
+<li><strong>Command (stdio)</strong>: enter the launch command. The docs example is <code>npx -y @playwright/mcp@latest</code>, which needs Node.js 18 or newer.</li>
+</ul>
+<p>You can also open <strong>Chat: Open Customizations</strong>, go to <strong>MCP Servers</strong> and select <strong>Add Server</strong>. <strong>MCP: Browse MCP Servers</strong> opens server discovery.</p>
+
+<h2>Write .vscode/mcp.json by hand</h2>
+<p>For a workspace you share with a team, a config file is easier to review. The editor-managed format uses a top-level <code>servers</code> key (not <code>mcpServers</code>). A local server:</p>
+<pre><code>{
+  "servers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    }
+  }
+}</code></pre>
+<p>A remote server:</p>
+<pre><code>{
+  "servers": {
+    "microsoftLearn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    }
+  }
+}</code></pre>
+
+<h2>The type field</h2>
+<table>
+<thead><tr><th>type</th><th>Meaning</th><th>Key fields</th></tr></thead>
+<tbody>
+<tr><td><code>stdio</code></td><td>A local process</td><td><code>command</code> (required), <code>args</code>, <code>env</code>, <code>envFile</code></td></tr>
+<tr><td><code>http</code></td><td>Streamable HTTP</td><td><code>url</code> (required), <code>headers</code></td></tr>
+<tr><td><code>sse</code></td><td>Legacy Server-Sent Events</td><td><code>url</code> (required), <code>headers</code></td></tr>
+</tbody>
+</table>
+<p>The docs say to prefer <code>http</code> when the server supports it. For <code>stdio</code>, <code>command</code> must be on your system path or be a full path. <code>env</code> values can be strings, numbers or null. <code>envFile</code> points to an env file, for example <code>"${workspaceFolder}/.env"</code>. For OAuth with a fixed client, an HTTP server accepts an <code>oauth</code> object with a <code>clientId</code> property.</p>
+
+<h2>Keep secrets out with inputs</h2>
+<p>Do not paste API keys into <code>mcp.json</code>. Declare an input, then reference it as <code>${input:id}</code>. VS Code prompts for the value the first time the server starts and stores it securely.</p>
+<pre><code>{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "perplexity-key",
+      "description": "Perplexity API Key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "perplexity": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "your-mcp-server-package"],
+      "env": {
+        "PERPLEXITY_API_KEY": "${input:perplexity-key}"
+      }
+    }
+  }
+}</code></pre>
+<p>Input types are <code>promptString</code> (free text, with <code>password</code> to hide typing and an optional <code>default</code>), <code>pickString</code> (a list of <code>options</code>) and <code>command</code> (runs a command to get the value). You can use <code>${input:id}</code> in <code>env</code> and in <code>headers</code>, for example <code>"Authorization": "Bearer ${input:api-key}"</code> on an HTTP server. The package name in the example above is a placeholder. Use the one your server documents.</p>
+
+<h2>Newer portable format</h2>
+<p>The current VS Code reference describes a second format, which it recommends for new Copilot setups. It uses <code>mcpServers</code> instead of <code>servers</code>, and lives in one of these files:</p>
+<ul>
+<li><code>~/.copilot/mcp-config.json</code> (or <code>$COPILOT_HOME/mcp-config.json</code>) for your user.</li>
+<li><code>.mcp.json</code> in the workspace root, when the experimental <code>chat.mcp.workspaceRootConfig.enabled</code> setting is on.</li>
+</ul>
+<pre><code>{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "tools": ["*"]
+    }
+  }
+}</code></pre>
+<p>The portable format does not support <code>${input:...}</code>. Use <code>${NAME}</code> or <code>${NAME:-default}</code> environment-variable references instead. The reference labels the <code>servers</code> format as the editor-managed format for the Local harness, which it marks deprecated. Check the <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">MCP configuration reference</a> to see which format your VS Code version expects.</p>
+
+<h2>Use the tools in Chat</h2>
+<p>With a server running, ask for a task that needs it. Chat picks relevant tools, so you do not need to name the server. To test the connection, name it once and ask for something harmless. The VS Code docs suggest a prompt like this for the Microsoft Learn server:</p>
+<pre><code>Use the Microsoft Learn MCP tools to find the official documentation for the Kusto Query Language where operator. Summarize its syntax and link to the documentation. Do not change files.</code></pre>
+<p>Expand the tool call in the chat to see what was sent and what came back. In the current docs, set the <strong>Session Target</strong> dropdown to <strong>Copilot</strong> for the user-level setup. Chat runs MCP tools through its agent, which many guides call agent mode. Look for the agent option in the Chat view if your version words it differently.</p>
+
+<h2>Manage and troubleshoot</h2>
+<ul>
+<li><strong>MCP: List Servers</strong> shows each server and its actions: Show Output, Restart Server, Stop Server.</li>
+<li><strong>Show Output</strong> opens that server's output channel, which is where startup errors appear.</li>
+<li><strong>MCP: Reset Trust</strong> clears editor-managed trust decisions. It does not reset Workspace Trust.</li>
+<li>Workspace <code>.vscode/mcp.json</code> and <code>.mcp.json</code> files inherit Workspace Trust. In Restricted Mode these servers cannot start.</li>
+<li>Settings Sync covers the user-profile <code>mcp.json</code>, not workspace files.</li>
+</ul>
+
+<h2>Trust and review</h2>
+<p>A stdio server runs code on your machine. Review the publisher, the command or endpoint, and the access it asks for before you trust a repository's config. Do not type passwords or API keys into server-initiated input forms. Use the <code>inputs</code> mechanism above. More on this in the <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a>.</p>
+<p>Looking for something to connect? Browse <a href="/clients/vscode/">MCP servers that work with VS Code</a>, such as the <a href="/agents/com-cloudflare-mcp-mcp/">Cloudflare MCP server</a>. Using other tools too? See the guides for <a href="/guides/add-mcp-server-to-cursor/">Cursor</a> and <a href="/guides/add-mcp-server-to-claude-code/">Claude Code</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://code.visualstudio.com/docs/agent-customization/mcp-servers">Add and use MCP servers in VS Code - code.visualstudio.com</a></li>
+<li><a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">MCP configuration reference - code.visualstudio.com</a></li>
+<li><a href="https://code.visualstudio.com/docs/agents/run/manage-mcp-servers">Manage MCP servers in VS Code - code.visualstudio.com</a></li>
+</ul>

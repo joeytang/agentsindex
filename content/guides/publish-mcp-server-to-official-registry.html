@@ -1,0 +1,116 @@
+<!-- {"slug": "publish-mcp-server-to-official-registry", "title": "How to Publish an MCP Server to the Official MCP Registry", "description": "Publish your MCP server to the official MCP Registry with mcp-publisher. Covers server.json, GitHub and DNS namespace auth, remotes vs packages and checks.", "query": "publish MCP server to registry", "updated": "2026-11-18", "faq": [{"q": "How do I publish an MCP server to the official registry?", "a": "Install mcp-publisher, run mcp-publisher init to create server.json, run mcp-publisher login github (or dns or http), then run mcp-publisher publish. Package servers also need an ownership marker such as mcpName in package.json."}, {"q": "What namespace should I use?", "a": "With GitHub login, names start with io.github.<username>/ or io.github.<org>/. With DNS or HTTP verification, use the reverse-DNS form of a domain you control, such as com.example/server."}, {"q": "Can I publish a remote-only server without a package?", "a": "Yes. Put a remotes array in server.json with a type (streamable-http or sse) and a public url, and omit packages. The URL must be publicly accessible."}, {"q": "How long until my server appears on Agents Index?", "a": "Agents Index pulls from the official MCP Registry automatically, so a published server shows up within about a day. Our probes then check its remote endpoint daily."}]} -->
+<p>To publish an MCP server to the official MCP Registry, install the <code>mcp-publisher</code> CLI, describe your server in a <code>server.json</code> file, log in to prove you own the namespace, and run <code>mcp-publisher publish</code>. Servers published there also appear on Agents Index automatically, usually within a day.</p>
+
+<h2>What the registry is</h2>
+<p>The MCP Registry is the official metadata repository for publicly accessible MCP servers. It stores metadata only, not code. A listing points to an npm package, a Docker image, or a remote URL. The registry does not support private servers, meaning servers reachable only on a private network or from a private package registry.</p>
+<p>The registry is in preview. Its documentation warns that breaking changes or data resets may occur before general availability. Check the <a href="https://modelcontextprotocol.io/registry/quickstart">quickstart</a> for current details before you publish.</p>
+
+<h2>Step 1: Choose a namespace and auth method</h2>
+<p>Every server name has the form <code>namespace/name</code>. The namespace proves who is publishing, and the method you log in with must match it.</p>
+<table>
+<thead><tr><th>Namespace</th><th>Login command</th><th>Proves</th></tr></thead>
+<tbody>
+<tr><td><code>io.github.username/*</code> or <code>io.github.orgname/*</code></td><td><code>mcp-publisher login github</code></td><td>You control that GitHub account or org</td></tr>
+<tr><td><code>com.example/*</code> (reverse DNS)</td><td><code>mcp-publisher login dns --domain example.com</code></td><td>You control the domain, via a DNS TXT record</td></tr>
+<tr><td><code>com.example/*</code> (reverse DNS)</td><td><code>mcp-publisher login http --domain example.com</code></td><td>You control the domain, via a file at <code>/.well-known/mcp-registry-auth</code></td></tr>
+</tbody>
+</table>
+<p>Use GitHub if you are an individual or small project. Use a domain if you want the name to match your company. A reverse-DNS name is how a listing such as <a href="/agents/com-notion-mcp/">Notion</a> ties back to a domain.</p>
+
+<h2>Step 2: Install mcp-publisher</h2>
+<pre><code>brew install mcp-publisher
+
+# or download the binary (macOS and Linux)
+curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher &amp;&amp; sudo mv mcp-publisher /usr/local/bin/
+
+mcp-publisher --help</code></pre>
+<p>The CLI has these commands: <code>init</code>, <code>login</code>, <code>logout</code>, <code>publish</code>, <code>status</code> and <code>validate</code>.</p>
+
+<h2>Step 3: Write server.json</h2>
+<p>Run <code>mcp-publisher init</code> in your project to generate a template, then edit it. The registry limits <code>description</code> to 100 characters, and longer values fail validation.</p>
+<h3>A remote server (no package)</h3>
+<p>If your server runs at a public URL, use <code>remotes</code> and omit <code>packages</code>:</p>
+<pre><code>{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.my-username/weather",
+  "title": "Weather",
+  "description": "A remote MCP server for weather information.",
+  "repository": {
+    "url": "https://github.com/my-username/mcp-weather-server",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://weather.example.com/mcp"
+    }
+  ]
+}</code></pre>
+<p>A remote <code>type</code> is <code>streamable-http</code> or <code>sse</code>. The docs recommend Streamable HTTP and call SSE deprecated, so publish SSE only for existing clients. You can add <code>headers</code> to describe required headers, and use <code>{curly_braces}</code> variables in the URL.</p>
+<h3>A package (npm, PyPI, Docker and others)</h3>
+<p>If users run your server locally, describe the package:</p>
+<pre><code>{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.my-username/weather",
+  "description": "An MCP server for weather information.",
+  "repository": {
+    "url": "https://github.com/my-username/mcp-weather-server",
+    "source": "github"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@my-username/mcp-weather-server",
+      "version": "1.0.1",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}</code></pre>
+<p>A server can have both <code>packages</code> and <code>remotes</code>, so host applications can choose an install method.</p>
+
+<h2>Step 4: Prove you own the package</h2>
+<p>For package-based servers the registry checks that the package matches the metadata. For npm, add <code>mcpName</code> to <code>package.json</code>. It must equal the <code>name</code> in <code>server.json</code>:</p>
+<pre><code>{
+  "name": "@my-username/mcp-weather-server",
+  "version": "1.0.1",
+  "mcpName": "io.github.my-username/weather"
+}</code></pre>
+<p>Publish the package to npm first (<code>npm publish --access public</code>). For PyPI and NuGet, the marker is an <code>mcp-name: &lt;server-name&gt;</code> line in the package README. Other package types are listed in the registry's Package Types guide. Remote-only servers skip this step.</p>
+
+<h2>Step 5: Log in</h2>
+<h3>GitHub</h3>
+<pre><code>mcp-publisher login github</code></pre>
+<p>Visit <code>https://github.com/login/device</code>, enter the code shown, and authorize. GitHub login always grants your personal namespace. Organization namespaces require the Owner role, and <code>mcp-publisher login github</code> cannot currently publish to an org namespace. Use GitHub Actions (OIDC) or a personal access token with <code>mcp-publisher login github --token &lt;YOUR_TOKEN&gt;</code>.</p>
+<h3>DNS</h3>
+<p>Generate an Ed25519 key and publish its public half as a TXT record at the apex of your domain:</p>
+<pre><code>openssl genpkey -algorithm Ed25519 -out key.pem
+PUBLIC_KEY="$(openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64)"
+# TXT record at example.com:
+# v=MCPv1; k=ed25519; p=${PUBLIC_KEY}
+
+MCP_PRIVATE_KEY="$(openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n')" \
+  mcp-publisher login dns --domain example.com</code></pre>
+<p>On macOS, Ed25519 needs OpenSSL 3.0 or newer (<code>brew install openssl@3</code>).</p>
+<h3>HTTP</h3>
+<p>Write the same <code>v=MCPv1; k=ed25519; p=...</code> line to a file and host it at <code>https://example.com/.well-known/mcp-registry-auth</code>. The registry fetches it with a GET that must return 200 with no redirects, and the body must be 4096 bytes or less. Then run <code>mcp-publisher login http --domain example.com</code> with <code>MCP_PRIVATE_KEY</code> set as above.</p>
+
+<h2>Step 6: Publish and check</h2>
+<pre><code>mcp-publisher publish
+
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.my-username/weather"</code></pre>
+<p>If publishing fails, the common causes are a missing ownership marker ("Registry validation failed for package"), an expired token (log in again), or a name that does not match your login method ("You do not have permission to publish this server").</p>
+<p>One limit to know: with any auth method, the registry verifies that you control the namespace in <code>name</code>. It does not verify that you control the remote URL. A DNS or HTTP-verified name such as <code>com.example/weather</code> at least lets users see that the name and URL share a publisher.</p>
+
+<h2>What happens next on Agents Index</h2>
+<p>Agents Index lists servers from the official registry, so a published server appears in the <a href="/official/">official registry listing</a> automatically, usually within a day, and then in <a href="/new/">new listings</a>. Each remote endpoint is probed daily. See <a href="/methodology/">our methodology</a> for how. Publishing metadata is only the first step: users still need a working endpoint, good tool descriptions and docs. The <a href="/guides/get-your-ai-agent-discovered/">guide to getting your AI agent discovered</a> covers those. According to Agents Index probe data, Nov 2026, 7,189 remote endpoints in the registry were unreachable, so uptime matters. See the <a href="/reports/state-of-mcp/">State of MCP report</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/registry/quickstart">Quickstart: Publish an MCP Server to the MCP Registry - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/registry/about">The MCP Registry - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/registry/authentication">Registry authentication - modelcontextprotocol.io</a></li>
+<li><a href="https://modelcontextprotocol.io/registry/remote-servers">Publishing remote servers - modelcontextprotocol.io</a></li>
+<li><a href="https://github.com/modelcontextprotocol/registry">modelcontextprotocol/registry - GitHub</a></li>
+</ul>
