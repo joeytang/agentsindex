@@ -6,7 +6,7 @@ data/stars.json       {github owner/repo: stars}    refreshed every run
 
 GitHub needs a token (GITHUB_TOKEN); without one stars are skipped and the old file kept.
 """
-import json, os, re, sys, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
@@ -15,6 +15,7 @@ DATA = Path(os.environ.get("DATA_DIR", Path(__file__).resolve().parent.parent / 
 REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers/{}/versions"
 UA = "AgentsIndexBot/0.1 (+https://agentsindex.org/methodology)"
 RECENT_DAYS = 45  # only look up version history for servers whose latest version is this recent
+STAR_QUERIES = 150  # GraphQL calls per run (80 repos each); the rest wait for tomorrow
 GH_REPO = re.compile(r"github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/|$)")
 
 
@@ -25,9 +26,13 @@ def get_json(url, data=None, headers=None):
 
 
 def earliest_publish(name):
-    try:
-        body = get_json(REGISTRY.format(urllib.parse.quote(name, safe="")))
-    except Exception:
+    for attempt in range(3):
+        try:
+            body = get_json(REGISTRY.format(urllib.parse.quote(name, safe="")))
+            break
+        except Exception:
+            time.sleep(2 * (attempt + 1))
+    else:
         return None
     dates = [s["_meta"]["io.modelcontextprotocol.registry/official"]["publishedAt"][:10]
              for s in body.get("servers", []) if s.get("_meta", {}).get("io.modelcontextprotocol.registry/official")]
@@ -47,11 +52,15 @@ def update_first_seen(registry):
             seen[s["name"]] = published  # latest version is already old, so the first one is older still
         else:
             todo.append(s["name"])
-    with ThreadPoolExecutor(max_workers=16) as pool:
+    failed = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
         for name, first in zip(todo, pool.map(earliest_publish, todo)):
-            seen[name] = first or date.today().isoformat()
+            if first:
+                seen[name] = first
+            else:
+                failed += 1  # unknown stays unknown (no New badge) and is retried next run
     path.write_text(json.dumps(seen, separators=(",", ":"), sort_keys=True))
-    print(f"first_seen: {len(seen)} known, {len(todo)} looked up", file=sys.stderr)
+    print(f"first_seen: {len(seen)} known, {len(todo)} looked up, {failed} failed", file=sys.stderr)
 
 
 def github_repo(url):
@@ -60,9 +69,13 @@ def github_repo(url):
 
 
 def update_stars(registry, token):
-    repos = sorted({r for r in (github_repo((s.get("repository") or {}).get("url")) for s in registry) if r})
-    stars = {}
-    for i in range(0, len(repos), 80):
+    """Merge into the existing file: unknown repos first, then the stalest; stop at the rate limit."""
+    path = DATA / "stars.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    repos = sorted({r for r in (github_repo((s.get("repository") or {}).get("url")) for s in registry) if r},
+                   key=lambda r: r in old)
+    stars, asked = dict(old), 0
+    for i in range(0, min(len(repos), STAR_QUERIES * 80), 80):
         chunk = repos[i:i + 80]
         fields = " ".join(f'r{j}: repository(owner: {json.dumps(o)}, name: {json.dumps(n)}) {{ stargazerCount }}'
                           for j, (o, n) in enumerate(r.split("/", 1) for r in chunk))
@@ -72,12 +85,16 @@ def update_stars(registry, token):
         except Exception as ex:
             print(f"stars chunk {i}: {ex}", file=sys.stderr)
             continue
+        if any(e.get("type") == "RATE_LIMIT" for e in body.get("errors") or []):
+            print(f"stars: rate limited after {asked} repos", file=sys.stderr)
+            break
+        asked += len(chunk)
         for j, repo in enumerate(chunk):
             node = (body.get("data") or {}).get(f"r{j}")
             if node:
                 stars[repo] = node["stargazerCount"]
-    (DATA / "stars.json").write_text(json.dumps(stars, separators=(",", ":"), sort_keys=True))
-    print(f"stars: {len(stars)} of {len(repos)} repos", file=sys.stderr)
+    path.write_text(json.dumps(stars, separators=(",", ":"), sort_keys=True))
+    print(f"stars: {len(stars)} known, {asked} of {len(repos)} repos asked this run", file=sys.stderr)
 
 
 def main():
