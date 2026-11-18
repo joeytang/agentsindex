@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from categories import BY_SLUG, CATEGORIES, OTHER  # noqa: E402
-from model import build_record  # noqa: E402
+from model import build_record, publisher, registrable  # noqa: E402
 from pages_agent import agent_page  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit  # noqa: E402
 from render import SITE, TAGLINE  # noqa: E402
@@ -29,6 +29,8 @@ def write(rel, text):
 
 
 MAX_PAGES = 9000  # Workers static assets cap is 20k files per version
+QUOTA = {"online": 5500, "auth": 3000, "local": 500}  # sign-in endpoints are often the big brands; keep room for them
+PER_PUBLISHER = 20  # a few namespaces bulk-publish thousands of near-identical servers
 SHARDS = 256
 
 
@@ -44,11 +46,33 @@ def listed(r):
     return r["status"] in ("online", "auth") or (r["status"] == "local" and bool(r["repository"]))
 
 
+def shared_parents(registry, limit=20):
+    """Registrable domains with more than `limit` distinct subdomain publishers look like hosting platforms."""
+    subs = defaultdict(set)
+    for s in registry:
+        pub = publisher(s["name"])
+        if pub["kind"] == "domain" and registrable(pub["id"]) != pub["id"]:
+            subs[registrable(pub["id"])].add(pub["id"])
+    return frozenset(k for k, v in subs.items() if len(v) > limit)
+
+
+def load_tranco():
+    """Tranco top-1M (https://tranco-list.eu), refreshed by daily.sh. Maps domain -> rank."""
+    p = DATA / "top-1m.csv"
+    if not p.exists():
+        return {}
+    out = {}
+    for line in p.read_text().splitlines():
+        rank, _, dom = line.partition(",")
+        out[dom.strip()] = int(rank)
+    return out
+
+
 def compact(r):
-    return {"id": r["id"], "slug": r["slug"], "title": r["title"], "description": r["description"][:240], "category": r["category"],
+    return {"id": r["id"], "slug": r["slug"], "title": r["title"], "description": r["description"][:200], "category": r["category"],
             "tags": r["tags"], "status": r["status"], "tools": len(r["tools"]), "score": r["score"],
             "url": (r["remotes"][0]["url"] if r["remotes"] else ""), "publisher": r["publisher"]["id"],
-            "kw": " ".join(t["name"] for t in r["tools"][:30])}
+            "kw": " ".join(t["name"] for t in r["tools"][:12])}
 
 
 def llms_txt(cfg, agents, by_cat):
@@ -93,14 +117,24 @@ def main():
            "repo_url": "https://github.com/joeytang/agentsindex",
            "built_at": now.strftime("%Y-%m-%d %H:%M UTC"), "build_id": now.strftime("%Y%m%d%H%M")}
     registry, probes, hist = load("registry.json", []), load("probes.json", {}), load("history.json", {})
-    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"])) for s in registry]
+    tranco = load_tranco()
+    shared = shared_parents(registry)
+    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared) for s in registry]
     seen, uniq = set(), []
-    for r in sorted(agents, key=lambda r: (-r["score"], r["title"].lower())):
+    for r in sorted(agents, key=lambda r: (-r["score"], r["domain_rank"] or 10**7, -len(r["tools"]), r["title"].lower())):
         if r["slug"] in seen:
             continue
         seen.add(r["slug"])
         uniq.append(r)
-    agents = [r for r in uniq if listed(r)][:MAX_PAGES]
+    per_pub, per_status = defaultdict(int), defaultdict(int)
+    agents = []
+    for r in uniq:
+        if not listed(r) or per_pub[r["publisher"]["id"]] >= PER_PUBLISHER or per_status[r["status"]] >= QUOTA[r["status"]]:
+            continue
+        per_pub[r["publisher"]["id"]] += 1
+        per_status[r["status"]] += 1
+        agents.append(r)
+    agents = agents[:MAX_PAGES]
     print(f"{len(uniq)} in registry, {len(agents)} listed")
     by_cat = defaultdict(list)
     for r in agents:

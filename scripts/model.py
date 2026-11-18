@@ -22,10 +22,28 @@ def publisher(name):
     return {"kind": "domain", "id": domain, "label": domain, "url": f"https://{domain}"}
 
 
-def nice_title(s):
-    if s.get("title"):
-        return s["title"].strip()
+GENERIC = {"mcp", "server", "mcp-server", "main", "api", "remote", "remote-mcp", "mcp-remote", "official", "default", "app"}
+BRAND_ALIAS = {"googleapis": "google"}
+TEST_RE = re.compile(r"\b(test|testing|demo|example|sample|playground|staging|sandbox)\b", re.I)
+
+
+def brand(name):
+    """Readable brand from the namespace: com.notion -> Notion, io.github.acme -> Acme."""
+    pub = publisher(name)
+    if pub["kind"] == "github":
+        labels = [pub["id"]]
+    else:  # maps.google.com -> ["google", "maps"]
+        labels = [BRAND_ALIAS.get(x, x) for x in reversed(pub["id"].split(".")[:-1]) if x.lower() not in GENERIC | {"www"}] or [pub["id"]]
+    return " ".join(w.capitalize() for lab in labels for w in re.split(r"[-_]+", lab) if w)
+
+
+def nice_title(s, server_info=None):
+    for t in (s.get("title"), (server_info or {}).get("title")):
+        if t and t.strip().lower() not in GENERIC and len(t.strip()) <= 80:
+            return t.strip()
     base = s["name"].split("/")[-1]
+    if base.lower() in GENERIC:
+        return brand(s["name"])
     base = re.sub(r"[-_]?(mcp|server|mcp-server)$", "", base, flags=re.I) or base
     return " ".join(w.capitalize() for w in re.split(r"[-_.]+", base) if w) or s["name"]
 
@@ -41,6 +59,17 @@ def _uptime(hist):
     return round(100 * ok / len(hist))
 
 
+def first_party(pub, remotes):
+    """Endpoint is hosted on the publisher's own verified domain, e.g. mcp.notion.com for com.notion."""
+    if pub["kind"] != "domain":
+        return False
+    for r in remotes:
+        host = r["url"].split("/")[2].split(":")[0].lower() if "://" in r["url"] else ""
+        if host == pub["id"] or host.endswith("." + pub["id"]):
+            return True
+    return False
+
+
 def install_kind(s):
     if s.get("remotes"):
         return "remote"
@@ -49,7 +78,33 @@ def install_kind(s):
     return "none"
 
 
-def build_record(s, probe, hist):
+SECOND_LEVEL = {"co", "com", "net", "org", "gov", "ac", "edu", "ne", "or", "go"}
+# Platforms where anyone can get a subdomain; their rank says nothing about the publisher.
+HOSTING = {"workers.dev", "pages.dev", "vercel.app", "netlify.app", "chatgpt.site", "trycloudflare.com", "lhr.life",
+           "alpic.live", "onrender.com", "fly.dev", "sslip.io", "nip.io", "railway.app", "surge.sh", "lovable.app",
+           "duckdns.org", "pythonanywhere.com", "amazonaws.com", "herokuapp.com", "github.io", "azurewebsites.net",
+           "run.app", "appspot.com", "web.app", "firebaseapp.com", "deno.dev", "replit.app", "repl.co", "glitch.me",
+           "ngrok.io", "ngrok-free.app", "ngrok.app", "modal.run", "supabase.co", "cloudfunctions.net",
+           "azurecontainerapps.io", "koyeb.app", "hf.space", "gitbook.io", "notion.site", "blogspot.com"}
+
+
+def registrable(domain):
+    p = domain.split(".")
+    n = 3 if len(p) >= 3 and p[-2] in SECOND_LEVEL and len(p[-1]) == 2 else 2
+    return ".".join(p[-n:])
+
+
+def domain_rank(pub, tranco, shared=frozenset()):
+    """Tranco rank of the publisher's registrable domain, unless that domain is a shared hosting platform."""
+    if pub["kind"] != "domain" or not tranco:
+        return None
+    root = registrable(pub["id"])
+    if root in HOSTING or (root != pub["id"] and root in shared):
+        return None
+    return tranco.get(root)
+
+
+def build_record(s, probe, hist, tranco=None, shared=frozenset()):
     tools = (probe or {}).get("tools") or []
     primary, tags = classify(s["name"], s.get("title", ""), s.get("description", ""), [t["name"] for t in tools])
     reg = s.get("_registry", {})
@@ -58,7 +113,7 @@ def build_record(s, probe, hist):
     rec = {
         "id": s["name"],
         "slug": slugify(s["name"]),
-        "title": nice_title(s),
+        "title": nice_title(s, (probe or {}).get("server_info")),
         "description": (s.get("description") or "").strip(),
         "version": s.get("version", ""),
         "publisher": publisher(s["name"]),
@@ -80,6 +135,8 @@ def build_record(s, probe, hist):
         "tags": tags,
         "kind": install_kind(s),
     }
+    rec["first_party"] = first_party(rec["publisher"], rec["remotes"])
+    rec["domain_rank"] = domain_rank(rec["publisher"], tranco, shared)
     rec["score"] = score(rec)
     rec["indexable"] = rec["status"] in ("online", "auth", "local") or bool(rec["repository"] or rec["website"])
     return rec
@@ -88,7 +145,11 @@ def build_record(s, probe, hist):
 def score(r):
     """Evidence score 0-100. Published in /methodology; nobody can pay to change it."""
     pts = {"online": 40, "auth": 30, "local": 18, "unknown": 5, "down": 0}.get(r["status"], 0)
-    pts += min(20, 6 * math.log2(1 + len(r["tools"])))
+    # Sign-in endpoints hide their tools from anonymous probes; don't count that against them.
+    pts += 10 if r["status"] == "auth" else min(20, 6 * math.log2(1 + len(r["tools"])))
+    pts += 8 if r["first_party"] else 0
+    rank = r.get("domain_rank")
+    pts += 0 if not rank else 20 if rank <= 10_000 else 14 if rank <= 100_000 else 6
     if r["uptime"] is not None and r["checks"] >= 3:
         pts += 10 * r["uptime"] / 100
     elif r["status"] in ("online", "auth"):
@@ -101,4 +162,6 @@ def score(r):
         pts += 10 if age < 60 else 6 if age < 180 else 2
     if len(r["description"]) >= 40:
         pts += 4
+    if TEST_RE.search(r["id"].split("/")[-1].replace("-", " ").replace("_", " ") + " " + r["title"]):
+        pts -= 25
     return round(min(100, pts))

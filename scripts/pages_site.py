@@ -13,7 +13,14 @@ def stats(agents):
 
 def home(cfg, agents, by_cat):
     st = stats(agents)
-    top = [r for r in agents if r["status"] == "online" and r["tools"]][:12]
+    seen, top = set(), []
+    for r in sorted((r for r in agents if r["domain_rank"]), key=lambda r: r["domain_rank"]):
+        root = ".".join(r["publisher"]["id"].split(".")[-2:])
+        if root not in seen and r["category"] != "other":
+            seen.add(root)
+            top.append(r)
+        if len(top) == 12:
+            break
     cats = "".join(f'<li><a href="/category/{c[0]}/"><strong>{e(c[1])}</strong><span>{len(by_cat.get(c[0], []))}</span></a></li>'
                    for c in sorted(CATEGORIES, key=lambda c: -len(by_cat.get(c[0], []))) if by_cat.get(c[0]))
     site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": cfg["site_url"] + "/",
@@ -28,7 +35,7 @@ def home(cfg, agents, by_cat):
 <ul class="kpis"><li><strong>{st['total']:,}</strong> listed</li><li><strong>{st['live']:,}</strong> answered our probe</li><li><strong>{st['tools']:,}</strong> tools catalogued</li></ul>
 </section>
 <section><h2>Browse by what you need</h2><ul class="cats">{cats}</ul></section>
-<section><h2>Live and well-documented</h2><ul class="cards">{''.join(card(r) for r in top)}</ul></section>
+<section><h2>Official agents from companies you know</h2><p class="muted">Endpoints published under the company's own verified domain, ordered by how widely used that domain is.</p><ul class="cards">{''.join(card(r) for r in top)}</ul></section>
 <section class="pitch"><h2>Built an agent?</h2><p>Publish it to the official MCP Registry and it appears here within a day, with a page AI assistants and search engines can cite. <a href="/submit/">How to list</a></p></section>"""
     return page(cfg, "/", f"{SITE}: AI agents and MCP servers, checked and ranked", TAGLINE, body, ld=(site_ld, org_ld))
 
@@ -76,6 +83,7 @@ def methodology(cfg):
 <p class="lede">{SITE} is meant to be a source you can cite. That only works if every number on a page can be traced to something we observed. This page says exactly what we observe.</p>
 <h2 id="sources">Where listings come from</h2>
 <p>We read the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a> every day and keep the latest active version of each server. The registry checks that a publisher controls the domain or GitHub account in the server's name before it accepts a listing, so every publisher shown here has passed that check. Deprecated or deleted entries drop out on the next refresh.</p>
+<p>We list servers that answered our probe, plus local packages with public source code. To keep the index useful, we show at most 20 servers per publisher, choosing their highest-scoring ones.</p>
 <h2 id="probe">How we check status</h2>
 <p>For each remote endpoint our probe sends the standard MCP <code>initialize</code> request and then <code>tools/list</code>. It never calls a tool. Results:</p>
 <ul><li><strong>Online</strong>: the endpoint completed the handshake and listed its tools.</li>
@@ -84,7 +92,7 @@ def methodology(cfg):
 <li><strong>Runs locally</strong>: the server ships as an npm, PyPI or Docker package and has no public endpoint to check.</li></ul>
 <p>Uptime is the share of our recent daily checks (up to 14) that came back online or sign-in required. Response time is how long the <code>initialize</code> call took from our probe.</p>
 <h2 id="score">Evidence score</h2>
-<p>Out of 100: live status (up to 40), number of tools it exposes (up to 20), uptime (up to 10), linked source code (8), website (6), domain-verified publisher (6; GitHub-verified 3), freshness of the last registry update (up to 10), and a usable description (4). Category rankings sort by this score.</p>
+<p>Out of 100: live status (up to 40), number of tools it exposes (up to 20; endpoints that require sign-in get a neutral 10 because they hide tools from anonymous checks), first-party endpoint hosted on the publisher's own verified domain (8), how widely used the publisher's verified domain is on the <a href="https://tranco-list.eu">Tranco top-1M list</a> (top 10k: 20, top 100k: 14, top 1M: 6), uptime (up to 10), linked source code (8), website (6), domain-verified publisher (6; GitHub-verified 3), freshness of the last registry update (up to 10), and a usable description (4). Category rankings sort by this score.</p>
 <h2 id="neutrality">Neutrality</h2>
 <p>Rankings cannot be bought. If we ever sell anything to publishers, it will be analytics about their own listing, never position.</p>
 <h2 id="categories">Categories</h2>

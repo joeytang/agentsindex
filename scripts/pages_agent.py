@@ -11,7 +11,7 @@ MAX_TOOLS_SHOWN = 40
 
 def connect_snippets(r):
     """Copy-paste setup for common clients. Returns list of (label, code)."""
-    key = slugify(r["id"].split("/")[-1])[:40] or r["slug"][:40]
+    key = slugify(r["title"])[:40] or r["slug"][:40]
     out = []
     remote = next((x for x in r["remotes"] if x.get("type") == "streamable-http"), None) or (r["remotes"] or [None])[0]
     if remote:
@@ -79,7 +79,9 @@ def facts(r):
     rows = [("Status", badge(r["status"]) + (f' <span class="muted">checked {e(r["checked"])}</span>' if r["checked"] else "")),
             ("Uptime", f'{r["uptime"]}% of last {r["checks"]} checks' if r["checks"] >= 2 else ""),
             ("Response time", f'{r["latency_ms"]} ms' if r["latency_ms"] and r["status"] in ("online", "auth") else ""),
-            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="nofollow noopener">{e(r["publisher"]["label"])}</a> <span class="ok">verified by MCP Registry</span>'),
+            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="nofollow noopener">{e(r["publisher"]["label"])}</a> <span class="ok">verified by MCP Registry</span>'
+             + (' · <span class="ok">endpoint on publisher\'s own domain</span>' if r["first_party"] else "")),
+            ("Publisher reach", f'#{r["domain_rank"]:,} on the <a href="https://tranco-list.eu" rel="nofollow noopener">Tranco top sites list</a>' if r.get("domain_rank") else ""),
             ("Category", f'<a href="/category/{e(r["category"])}/">{e(BY_SLUG[r["category"]][1])}</a>'
              + "".join(f' · <a href="/category/{e(t)}/">{e(BY_SLUG[t][1])}</a>' for t in r["tags"])),
             ("Connection", "Remote endpoint" if r["kind"] == "remote" else "Local package" if r["kind"] == "local" else ""),
@@ -113,7 +115,7 @@ def agent_page(cfg, r, related):
     app_ld = {k: v for k, v in app_ld.items() if v}
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
-    visit = r["website"] or r["repository"]
+    visit = r["website"] or r["repository"] or r["publisher"]["url"]
     body = f"""{crumb_html}
 <article class="agent">
 <header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}

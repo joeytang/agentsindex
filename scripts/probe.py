@@ -135,7 +135,7 @@ def main():
     if limit:
         servers = servers[:limit]
     results = {}
-    with ThreadPoolExecutor(max_workers=48) as ex:
+    with ThreadPoolExecutor(max_workers=96) as ex:
         for i, (name, res) in enumerate(ex.map(probe_server, servers), 1):
             if res:
                 results[name] = res
