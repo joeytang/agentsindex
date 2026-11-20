@@ -29,6 +29,8 @@ type BadgeRecord = { status: string; tools: unknown[] };
 const SITE = "Agents Index";
 // www and the old workers.dev address redirect here; API and MCP calls keep working on any host.
 const CANONICAL_HOST = "agentsindex.org";
+// Search Console ownership file; served here because the assets layer would 307 it to a path without .html.
+const GOOGLE_VERIFICATION = "google3f267dface197e92.html";
 const MAX_LIMIT = 50;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600" };
 
@@ -211,6 +213,9 @@ export default {
     const isApi = url.pathname === "/mcp" || url.pathname.startsWith("/api/");
     if (url.hostname !== CANONICAL_HOST && url.hostname !== "localhost" && !isApi && (request.method === "GET" || request.method === "HEAD")) {
       return Response.redirect(`https://${CANONICAL_HOST}${url.pathname}${url.search}`, 301);
+    }
+    if (url.pathname === `/${GOOGLE_VERIFICATION}`) {
+      return new Response(`google-site-verification: ${GOOGLE_VERIFICATION}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
