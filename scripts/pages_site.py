@@ -109,6 +109,8 @@ def methodology(cfg):
 <p>Uptime is the share of our recent daily checks (up to 14) that came back online or sign-in required. Response time is how long the <code>initialize</code> call took from our probe.</p>
 <h2 id="score">Evidence score</h2>
 <p>Out of 100: live status (up to 40), number of tools it exposes (up to 20; endpoints that require sign-in get a neutral 10 because they hide tools from anonymous checks), first-party endpoint hosted on the publisher's own verified domain (8), how widely used the publisher's verified domain is on the <a href="https://tranco-list.eu">Tranco top-1M list</a> (top 10k: 20, top 100k: 14, top 1M: 6), uptime (up to 10), linked source code (8), website (6), domain-verified publisher (6; GitHub-verified 3), freshness of the last registry update (up to 10), and a usable description (4). Category rankings sort by this score.</p>
+<h2 id="policy">What we don't list</h2>
+<p>Agents for sexual or adult content, and face-swap, deepfake or other tools that alter real people's faces, are not listed, whatever their score. Tools that detect or moderate such content are welcome.</p>
 <h2 id="neutrality">Neutrality</h2>
 <p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (it only makes us look sooner; the listing still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank.</p>
 <h2 id="badges">Badges</h2>

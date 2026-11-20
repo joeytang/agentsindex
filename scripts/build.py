@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the static site into public/ from data/registry.json + data/probes.json + data/history.json."""
-import json, os, shutil, sys
+import json, os, re, shutil, sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,6 +43,19 @@ def shard_of(slug):
     for ch in slug.encode():
         h = ((h ^ ch) * 0x01000193) & 0xFFFFFFFF
     return h % SHARDS
+
+
+# Content policy (/methodology/#policy): sexual content and face-swap/deepfake tools are never listed.
+# Tools that detect such content (moderation, NSFW detection) are fine.
+BANNED = re.compile(r"(?<!\w)(porn|porno|pornograph\w*|nsfw|nude|nudes|nudify|undress\w*|hentai|erotic\w*|face[ -]?swap\w*|deepfakes?|uncensored\w*|adults? \(18\+\)|18\+ ai\w*|adult (?:ai|image|video|content)\w*)(?!\w)", re.I)
+ALLOWED = re.compile(r"detect|moderat|safety|filter|complian|legal|lawyer|regulat|verif|forensic|protect", re.I)
+
+
+def banned(r):
+    """The matched term, or "" when the agent may be listed. Only the agent's own title and description count."""
+    text = f"{r['title']} {r['description']}"
+    m = BANNED.search(text)
+    return "" if not m or ALLOWED.search(text) else m.group(0).lower()
 
 
 def listed(r):
@@ -135,6 +148,9 @@ def main():
     promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])}
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
+    dropped = [f"{r['slug']} ({banned(r)})" for r in uniq if banned(r)]
+    uniq = [r for r in uniq if not banned(r)]
+    print(f"content policy: {len(dropped)} not listed: {', '.join(dropped)}")
     for r in uniq:
         reviewed = r["source"] == "submitted" or r["slug"] in promoted  # approved by hand, so always listed
         if not reviewed and (not listed(r) or per_pub[r["publisher"]["id"]] >= PER_PUBLISHER
