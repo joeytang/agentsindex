@@ -7,8 +7,15 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/mcp", "/badge/*"]
+    // every request goes through the worker so www and workers.dev can 301 to the canonical host
+    "run_worker_first": true
   },
+  // keep the old address alive so it can 301 (routes would otherwise switch workers.dev off)
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "agentsindex.org", "custom_domain": true },
+    { "pattern": "www.agentsindex.org", "custom_domain": true }
+  ],
   "kv_namespaces": [{ "binding": "SUBS", "id": "eb3e6923ddd7466185fbd7d4660e0654" }],
   // off | sandbox | live. Credentials are secrets: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET.
   "vars": { "PAYPAL_MODE": "live" },

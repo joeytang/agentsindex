@@ -27,6 +27,8 @@ interface Entry {
 type BadgeRecord = { status: string; tools: unknown[] };
 
 const SITE = "Agents Index";
+// www and the old workers.dev address redirect here; API and MCP calls keep working on any host.
+const CANONICAL_HOST = "agentsindex.org";
 const MAX_LIMIT = 50;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600" };
 
@@ -206,6 +208,10 @@ async function mcp(request: Request, env: Env, origin: string): Promise<Response
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const isApi = url.pathname === "/mcp" || url.pathname.startsWith("/api/");
+    if (url.hostname !== CANONICAL_HOST && url.hostname !== "localhost" && !isApi && (request.method === "GET" || request.method === "HEAD")) {
+      return Response.redirect(`https://${CANONICAL_HOST}${url.pathname}${url.search}`, 301);
+    }
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
       if (url.pathname === "/api/submit") return await submitHandler(request, env, url.origin);
