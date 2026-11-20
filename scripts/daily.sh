@@ -7,7 +7,11 @@ LOG=~/seo-reports/agentsindex/daily.log
 exec >> "$LOG" 2>&1
 echo "===== $(date) ====="
 
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+# launchd's PATH has no node: npx lives under nvm, so the deploy step died with
+# "npx: command not found" on the first two scheduled runs. Use the newest installed version.
+NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+export PATH="${NODE_BIN:+$NODE_BIN:}/opt/homebrew/bin:/usr/local/bin:$PATH"
+command -v npx >/dev/null || { echo "npx not found on PATH, cannot deploy"; exit 1; }
 # launchd has no proxy; reuse the one ~/claude.sh uses on this machine (read only).
 PROXY=$(sed -n 's/^PROXY="\(.*\)"/\1/p' ~/claude.sh)
 export http_proxy=$PROXY https_proxy=$PROXY HTTP_PROXY=$PROXY HTTPS_PROXY=$PROXY
