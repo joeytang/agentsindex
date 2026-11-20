@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from categories import BY_SLUG, CATEGORIES, OTHER  # noqa: E402
 from model import build_record, publisher, registrable, submitted_entry  # noqa: E402
 from pages_agent import agent_page  # noqa: E402
+from pages_legal import privacy, refunds, terms  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
 from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
 import badges  # noqa: E402
@@ -117,6 +118,7 @@ def main():
     now = datetime.now(timezone.utc)
     cfg = {"site_url": os.environ.get("SITE_URL", "https://agentsindex.org").rstrip("/"),
            "repo_url": "https://github.com/joeytang/agentsindex",
+           "contact_email": "hello@agentsindex.org",
            "built_at": now.strftime("%Y-%m-%d %H:%M UTC"), "build_id": now.strftime("%Y%m%d%H%M")}
     registry, probes, hist = load("registry.json", []), load("probes.json", {}), load("history.json", {})
     tranco = load_tranco()
@@ -155,7 +157,7 @@ def main():
         shutil.rmtree(OUT)
     shutil.copytree(STATIC, OUT)
     today = now.strftime("%Y-%m-%d")
-    urls = [("/", today), ("/categories/", today), ("/methodology/", ""), ("/submit/", ""), ("/developers/", ""), ("/about/", "")]
+    urls = [("/", today), ("/categories/", today), ("/methodology/", ""), ("/submit/", ""), ("/developers/", ""), ("/about/", ""), ("/terms/", ""), ("/privacy/", ""), ("/refunds/", "")]
     for r in agents:
         same = [x for x in by_cat[r["category"]] if x["slug"] != r["slug"] and x["indexable"]][:6]
         write(f"/agents/{r['slug']}/index.html", agent_page(cfg, r, same))
@@ -189,6 +191,9 @@ def main():
     write("/submit/index.html", submit(cfg, offers))
     write("/developers/index.html", developers(cfg))
     write("/about/index.html", about(cfg))
+    write("/terms/index.html", terms(cfg, offers))
+    write("/privacy/index.html", privacy(cfg))
+    write("/refunds/index.html", refunds(cfg, offers))
     write("/404.html", not_found(cfg))
     shards = defaultdict(dict)
     for r in agents:

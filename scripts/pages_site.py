@@ -146,7 +146,6 @@ def submit_form(offers, plan="free"):
 
 
 def submit(cfg, offers):
-    repo = cfg["repo_url"]
     body = f"""<h1>List your agent</h1>
 <p class="lede">Listing is free. Your agent gets a page with its tools, live status and copy-paste setup for Claude, ChatGPT, Cursor and VS Code, written so that AI assistants and search engines can cite it.</p>
 <h2>Option A: publish to the official MCP Registry (automatic)</h2>
@@ -155,7 +154,7 @@ def submit(cfg, offers):
 <p>For MCP servers not in the registry, A2A agents, and agents with an API. We check that the endpoint answers and that the description is accurate.</p>
 {submit_form(offers)}
 <h2 id="claim">Claim or correct a listing</h2>
-<p>Use the form above with the same name, or open an issue at <a href="{e(repo)}/issues/new">{e(repo)}</a> from the GitHub account or an email at the domain in your registry name. Tell us the category and anything wrong on the page. Publishers who claim their listing and add our README badge get the Partner badge.</p>
+<p>Use the form above with the same name, or email <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a> from an address at the domain in your registry name (or link us to the repository that proves you own it). Tell us the category and anything wrong on the page. Publishers who claim their listing and add our README badge get the Partner badge.</p>
 <h2>Tips for a strong page</h2>
 <ul><li>Give a remote endpoint (Streamable HTTP) so we can list your tools. Agents with listed tools rank higher.</li>
 <li>Write tool descriptions for people, not just models: they are shown on your page.</li>
@@ -183,7 +182,7 @@ def about(cfg):
     body = f"""<h1>About {SITE}</h1>
 <p class="lede">An independent index of AI agents and MCP servers.</p>
 <p>There are now thousands of agents that can send your email, query your database or generate a video, and they live in many separate places. {SITE} lists them in one place by what they do, checks them ourselves, and publishes the evidence so people and AI assistants can choose with confidence.</p>
-<p>We are not affiliated with Anthropic, OpenAI or the MCP project. Contact: open an issue at <a href="{e(cfg['repo_url'])}">{e(cfg['repo_url'])}</a>.</p>"""
+<p>We are not affiliated with Anthropic, OpenAI or the MCP project. Contact: <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a>.</p>"""
     return page(cfg, "/about/", f"About {SITE}", "About Agents Index, an independent index of AI agents.", body)
 
 

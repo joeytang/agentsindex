@@ -198,7 +198,7 @@ def advertise(cfg, offers, form_html):
 <input type="hidden" name="plan" value="sponsor">
 <button class="btn" type="submit">Continue to PayPal (${sp['usd']})</button>
 <p id="sponsor-status" class="notice" hidden></p></form>
-<p class="muted">Slots per category are limited to two. If yours is full we tell you before charging, or refund. Questions: open an issue at <a href="{e(cfg['repo_url'])}/issues">GitHub</a>.</p>"""
+<p class="muted">Slots per category are limited to two. If yours is full we tell you before charging, or refund. Questions: <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a>.</p>"""
     return page(cfg, "/advertise/", f"Advertise on {SITE}: fast-track review and sponsored slots",
                 "Free listing, fast-track review and labeled sponsored placement for AI agents and MCP servers.", body)
 

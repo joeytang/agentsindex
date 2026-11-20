@@ -44,6 +44,7 @@ def page(cfg, path, title, description, body, ld=(), noindex=False):
 <p><strong>{SITE}</strong> — {TAGLINE}</p>
 <p>Listings come from the official MCP Registry and publisher submissions, checked by our own probes. Rankings are computed from public evidence; sponsored slots are labeled and never change a score.</p>
 <p><a href="/official/">Official</a> · <a href="/new/">New</a> · <a href="/popular/">Popular</a> · <a href="/clients/claude-code/">Claude Code</a> · <a href="/clients/cursor/">Cursor</a> · <a href="/clients/chatgpt/">ChatGPT</a> · <a href="/guides/">Guides</a> · <a href="/reports/state-of-mcp/">State of MCP</a> · <a href="/advertise/">Advertise</a> · <a href="/methodology/">Methodology</a> · <a href="/about/">About</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/agents">JSON API</a></p>
+<p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refunds/">Refunds</a> · Contact: <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a></p>
 <p class="muted">Data refreshed {e(cfg['built_at'])}.</p>
 </div></footer>
 <script src="/app.js?v={cfg['build_id']}" defer></script>
