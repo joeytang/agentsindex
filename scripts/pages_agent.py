@@ -79,11 +79,18 @@ def tools_block(r):
     return f'<section><h2>What it can do: {len(r["tools"])} tools</h2><ul class="tools">{rows}</ul>{more}</section>'
 
 
+def outbound_rel(r):
+    """Google treats a followed link that was paid for as a link scheme: paid listings say so, the rest are nofollow."""
+    paid = "sponsored" in r.get("badges", []) or r["submitted"].get("plan") in ("fast_track", "sponsor")
+    return "sponsored noopener" if paid else "nofollow noopener"
+
+
 def facts(r):
+    rel = outbound_rel(r)
     rows = [("Status", badge(r["status"]) + (f' <span class="muted">checked {e(r["checked"])}</span>' if r["checked"] else "")),
             ("Uptime", f'{r["uptime"]}% of last {r["checks"]} checks' if r["checks"] >= 2 else ""),
             ("Response time", f'{r["latency_ms"]} ms' if r["latency_ms"] and r["status"] in ("online", "auth") else ""),
-            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="nofollow noopener">{e(r["publisher"]["label"])}</a> '
+            ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="{rel}">{e(r["publisher"]["label"])}</a> '
              + ('<span class="muted">submitted directly, reviewed by Agents Index</span>' if r["source"] == "submitted"
                 else '<span class="ok">verified by MCP Registry</span>')
              + (' · <span class="ok">endpoint on publisher\'s own domain</span>' if r["first_party"] else "")),
@@ -95,9 +102,9 @@ def facts(r):
             ("Connection", "Remote endpoint" if r["kind"] == "remote" else "Local package" if r["kind"] == "local" else ""),
             ("Version", e(r["version"])),
             ("Last updated", e(r["updated"])),
-            ("Website", f'<a href="{e(r["website"])}" rel="noopener">{e(r["website"])}</a>' if r["website"] else ""),
-            ("Source", f'<a href="{e(r["repository"])}" rel="noopener">{e(r["repository"])}</a>' if r["repository"] else ""),
-            ("A2A agent card", f'<a href="{e(r["submitted"]["a2a_url"])}" rel="noopener">{e(r["submitted"]["a2a_url"])}</a>'
+            ("Website", f'<a href="{e(r["website"])}" rel="{rel}">{e(r["website"])}</a>' if r["website"] else ""),
+            ("Source", f'<a href="{e(r["repository"])}" rel="{rel}">{e(r["repository"])}</a>' if r["repository"] else ""),
+            ("A2A agent card", f'<a href="{e(r["submitted"]["a2a_url"])}" rel="{rel}">{e(r["submitted"]["a2a_url"])}</a>'
              if r["submitted"].get("a2a_url") else ""),
             ("Registry ID", f'<code>{e(r["id"])}</code>' if r["source"] == "registry" else ""),
             ("Evidence score", f'{r["score"]}/100 <a href="/methodology/#score">how</a>')]
@@ -138,7 +145,7 @@ def agent_page(cfg, r, related):
 <article class="agent">
 <header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}{badges(r)}
 <p class="lede">{e(r['description'])}</p>
-<p class="actions">{f'<a class="btn" href="{e(visit)}" rel="{'sponsored ' if 'sponsored' in r.get('badges', []) else ''}noopener">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
+<p class="actions">{f'<a class="btn" href="{e(visit)}" rel="{outbound_rel(r)}">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
 </header>
 <div class="cols"><div class="main">
 {tools_block(r)}
