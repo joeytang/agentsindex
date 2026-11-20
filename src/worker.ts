@@ -2,7 +2,7 @@
 // the JSON API and a stateless MCP endpoint (Streamable HTTP, JSON responses)
 // so agents can search the index without crawling it.
 
-import { captureHandler, statusHandler, submitHandler, type OrdersEnv } from "./orders";
+import { captureHandler, creemWebhookHandler, statusHandler, submitHandler, type OrdersEnv } from "./orders";
 import { badgeSvg } from "./badge";
 
 interface Env extends OrdersEnv {
@@ -220,7 +220,8 @@ export default {
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
       if (url.pathname === "/api/submit") return await submitHandler(request, env, url.origin);
-      if (url.pathname === "/api/paypal/capture") return await captureHandler(request, env);
+      if (url.pathname === "/api/paypal/capture" || url.pathname === "/api/order/confirm") return await captureHandler(request, env);
+      if (url.pathname === "/api/creem/webhook") return await creemWebhookHandler(request, env);
       if (url.pathname.startsWith("/api/submission/")) return await statusHandler(env, url.pathname.slice("/api/submission/".length));
       if (url.pathname.startsWith("/badge/") && url.pathname.endsWith(".svg")) {
         const slug = decodeURIComponent(url.pathname.slice("/badge/".length, -".svg".length));

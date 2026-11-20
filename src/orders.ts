@@ -1,9 +1,11 @@
 // Submissions and paid orders. Every submission is a KV record `sub:<id>`;
-// paid plans go through PayPal Orders v2 (create here, capture when the buyer
-// returns to /submit/done/). Prices come from offers.json, never from the client.
+// paid plans go through Creem when it is configured, else PayPal Orders v2
+// (create here, confirm when the buyer returns to /submit/done/).
+// Prices come from offers.json, never from the client.
 import offers from "../offers.json";
+import { createCheckout, creemReady, fetchCheckout, paidOrderId, verifiedEvent, type CreemEnv } from "./creem";
 
-export interface OrdersEnv {
+export interface OrdersEnv extends CreemEnv {
   SUBS: KVNamespace;
   PAYPAL_MODE?: string; // off | sandbox | live
   PAYPAL_CLIENT_ID?: string;
@@ -20,7 +22,10 @@ interface Submission {
   email: string;
   fields: Record<string, string>;
   price_usd: number;
+  provider?: "creem" | "paypal";
   paypal_mode?: string;
+  creem_mode?: string;
+  checkout_id?: string;
   order_id?: string;
   capture_id?: string;
   paid_at?: string;
@@ -175,18 +180,9 @@ export async function submitHandler(request: Request, env: OrdersEnv, origin: st
     await save(env, s);
     return Response.json({ id: s.id, status: s.status });
   }
-  if (!paypalReady(env)) {
-    s.status = "payment_unavailable";
-    await save(env, s);
-    return Response.json({ id: s.id, status: s.status });
-  }
-  s.paypal_mode = env.PAYPAL_MODE;
-  let approve: string;
-  try {
-    approve = await createOrder(env, s, origin);
-  } catch (e) {
-    // e.g. PAYEE_ACCOUNT_RESTRICTED while PayPal reviews the merchant: keep the order and follow up by email.
-    console.error("paypal create failed", s.id, String(e).slice(0, 300));
+  const approve = (await creemCheckout(env, s, origin)) || (await paypalCheckout(env, s, origin));
+  if (!approve) {
+    // Neither provider can take the payment (not configured, or e.g. PAYEE_ACCOUNT_RESTRICTED): follow up by email.
     const pending: Submission = { ...s, status: "payment_unavailable" };
     await save(env, pending);
     return Response.json({ id: pending.id, status: pending.status });
@@ -195,12 +191,68 @@ export async function submitHandler(request: Request, env: OrdersEnv, origin: st
   return Response.json({ id: s.id, status: s.status, approve_url: approve });
 }
 
+// Each returns the checkout URL after recording the provider on `s`, or "" when that provider cannot take it.
+async function creemCheckout(env: OrdersEnv, s: Submission, origin: string): Promise<string> {
+  if (!creemReady(env, s.plan)) return "";
+  try {
+    const { url, checkoutId } = await createCheckout(env, s, origin);
+    Object.assign(s, { provider: "creem", creem_mode: env.CREEM_MODE, checkout_id: checkoutId });
+    return url;
+  } catch (e) {
+    console.error("creem checkout failed", s.id, String(e).slice(0, 300));
+    return "";
+  }
+}
+
+async function paypalCheckout(env: OrdersEnv, s: Submission, origin: string): Promise<string> {
+  if (!paypalReady(env)) return "";
+  try {
+    const url = await createOrder(env, s, origin);
+    Object.assign(s, { provider: "paypal", paypal_mode: env.PAYPAL_MODE });
+    return url;
+  } catch (e) {
+    console.error("paypal create failed", s.id, String(e).slice(0, 300));
+    return "";
+  }
+}
+
+async function markPaid(env: OrdersEnv, s: Submission, ref: string): Promise<Submission> {
+  const paid: Submission = { ...s, status: "paid", capture_id: ref, paid_at: new Date().toISOString() };
+  await save(env, paid);
+  return paid;
+}
+
+async function confirmCreem(env: OrdersEnv, s: Submission): Promise<Response> {
+  if (!s.checkout_id || s.creem_mode !== env.CREEM_MODE || !env.CREEM_API_KEY) return err("This order cannot be confirmed here.", 409);
+  const checkout = await fetchCheckout(env, s.checkout_id);
+  const ref = paidOrderId(env, checkout, s);
+  if (!ref) return Response.json({ id: s.id, plan: s.plan, status: s.status, detail: checkout?.status || "not completed" }, { status: 402 });
+  const paid = await markPaid(env, s, ref);
+  return Response.json({ id: paid.id, plan: paid.plan, status: paid.status });
+}
+
+/** Creem checkout.completed webhook. Always 200 for a valid signature so Creem stops retrying. */
+export async function creemWebhookHandler(request: Request, env: OrdersEnv): Promise<Response> {
+  if (request.method !== "POST") return err("POST only", 405);
+  const event = await verifiedEvent(env, request);
+  if (!event) return err("Bad signature.", 401);
+  if (event.eventType !== "checkout.completed") return Response.json({ ok: true });
+  const checkout = event.object;
+  const s = await load(env, String(checkout?.request_id || ""));
+  if (!s || s.status === "paid" || s.provider !== "creem") return Response.json({ ok: true });
+  const ref = paidOrderId(env, checkout, s);
+  if (ref) await markPaid(env, s, ref);
+  else console.error("creem webhook: checkout does not match order", s.id, String(checkout?.status));
+  return Response.json({ ok: true });
+}
+
 export async function captureHandler(request: Request, env: OrdersEnv): Promise<Response> {
   if (request.method !== "POST") return err("POST only", 405);
   const { id } = ((await request.json().catch(() => ({}))) || {}) as { id?: string };
   const s = await load(env, id || "");
   if (!s) return err("Unknown order.", 404);
   if (s.status === "paid") return Response.json({ id: s.id, plan: s.plan, status: s.status });
+  if (s.provider === "creem") return confirmCreem(env, s);
   if (!s.order_id || !paypalReady(env) || s.paypal_mode !== env.PAYPAL_MODE) return err("This order cannot be confirmed here.", 409);
   let { status, data } = await paypal(env, `/v2/checkout/orders/${s.order_id}/capture`, {}, `capture-${s.id}`);
   if (status === 422) ({ status, data } = await paypal(env, `/v2/checkout/orders/${s.order_id}`, null, `get-${s.id}`));
@@ -209,8 +261,7 @@ export async function captureHandler(request: Request, env: OrdersEnv): Promise<
     console.error("capture not completed", s.id, status, JSON.stringify(data).slice(0, 300));
     return Response.json({ id: s.id, plan: s.plan, status: s.status, detail: data?.details?.[0]?.issue || data?.status || "not completed" }, { status: 402 });
   }
-  const paid: Submission = { ...s, status: "paid", capture_id: captureId, paid_at: new Date().toISOString() };
-  await save(env, paid);
+  const paid = await markPaid(env, s, captureId);
   return Response.json({ id: paid.id, plan: paid.plan, status: paid.status });
 }
 

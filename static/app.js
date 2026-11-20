@@ -36,10 +36,10 @@ if (results) {
   });
 }
 
-// Submission and order forms (/submit/, /advertise/). Paid plans redirect to PayPal.
+// Submission and order forms (/submit/, /advertise/). Paid plans redirect to the payment provider's checkout.
 const MESSAGES = {
   pending: (id) => `Thanks! Your submission is in the review queue. Reference: ${id}. We reply by email, usually within 7 days.`,
-  payment_unavailable: (id) => `Received (reference ${id}). Online payment is not open yet, so we will email you a PayPal payment link within one business day. Nothing has been charged.`,
+  payment_unavailable: (id) => `Received (reference ${id}). Online payment is not open yet, so we will email you a payment link within one business day. Nothing has been charged.`,
 };
 function wireForm(formId, statusId) {
   const form = document.getElementById(formId);
@@ -56,7 +56,7 @@ function wireForm(formId, statusId) {
       const res = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) { show(body.error || "Something went wrong. Please try again."); btn.disabled = false; return; }
-      if (body.approve_url) { show("Redirecting to PayPal…"); location.href = body.approve_url; return; }
+      if (body.approve_url) { show("Redirecting to secure checkout…"); location.href = body.approve_url; return; }
       show((MESSAGES[body.status] || MESSAGES.pending)(body.id || ""));
       form.reset();
     } catch {
@@ -68,7 +68,7 @@ function wireForm(formId, statusId) {
 wireForm("submit-form", "submit-status");
 wireForm("sponsor-form", "sponsor-status");
 
-// PayPal return page: capture the order and say what happens next.
+// Checkout return page: confirm the payment and say what happens next.
 const done = document.getElementById("done-status");
 if (done) {
   const params = new URLSearchParams(location.search);
@@ -77,7 +77,7 @@ if (done) {
   if (params.get("cancel")) {
     done.textContent = `Payment cancelled. Nothing was charged. Reference: ${id}. You can submit again any time.`;
   } else {
-    const confirm = (attempt) => fetch("/api/paypal/capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })
+    const confirm = (attempt) => fetch("/api/order/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })
       .then((r) => r.json().then((b) => ({ ok: r.ok, b })))
       .then(({ ok, b }) => {
         if (ok && b.status === "paid") done.textContent = `Payment received, thank you. Reference: ${id}. ${next[b.plan] || ""}`;
