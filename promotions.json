@@ -1,4 +1,18 @@
 {
-  "sponsored": [],
-  "partners": []
+  "sponsored": [
+    {
+      "agent": "io-github-adsturbo-adsturbo",
+      "until": "2027-11-20",
+      "categories": [
+        "image-video"
+      ],
+      "home": true,
+      "order": "house"
+    }
+  ],
+  "partners": [
+    {
+      "agent": "io-github-adsturbo-adsturbo"
+    }
+  ]
 }

@@ -129,18 +129,19 @@ def main():
             continue
         seen.add(r["slug"])
         uniq.append(r)
+    promos = json.loads((ROOT / "promotions.json").read_text())
+    promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])}
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
     for r in uniq:
-        reviewed = r["source"] == "submitted"  # approved by hand, so always listed
+        reviewed = r["source"] == "submitted" or r["slug"] in promoted  # approved by hand, so always listed
         if not reviewed and (not listed(r) or per_pub[r["publisher"]["id"]] >= PER_PUBLISHER
                              or per_status[r["status"]] >= QUOTA[r["status"]]):
             continue
         per_pub[r["publisher"]["id"]] += 1
         per_status[r["status"]] += 1
         agents.append(r)
-    agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted"]
-    promos = json.loads((ROOT / "promotions.json").read_text())
+    agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted" or r["slug"] in promoted]
     offers = json.loads((ROOT / "offers.json").read_text())
     agents = badges.apply(agents, load("first_seen.json", {}), load("stars.json", {}), promos, now.strftime("%Y-%m-%d"))
     print(f"{len(uniq)} in registry, {len(agents)} listed")
