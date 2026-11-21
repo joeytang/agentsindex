@@ -34,6 +34,9 @@ def write(rel, text):
 MAX_PAGES = 9000  # Workers static assets cap is 20k files per version
 QUOTA = {"online": 5500, "auth": 3000, "local": 500}  # sign-in endpoints are often the big brands; keep room for them
 PER_PUBLISHER = 20  # a few namespaces bulk-publish thousands of near-identical servers
+# A new domain is crawled slowly and 9k thin pages at once read as bulk content: only the strongest agent pages
+# are indexable and in the sitemap, the rest are noindex,follow until the site has earned trust.
+INDEX_PAGES = 500
 SHARDS = 256
 
 
@@ -56,6 +59,18 @@ def banned(r):
     text = f"{r['title']} {r['description']}"
     m = BANNED.search(text)
     return "" if not m or ALLOWED.search(text) else m.group(0).lower()
+
+
+def limit_indexable(agents, promoted):
+    """Keeps `indexable` on the first INDEX_PAGES (agents arrive best first) plus every reviewed or sponsored one."""
+    out, left = [], INDEX_PAGES
+    for r in agents:
+        reviewed = r["source"] == "submitted" or r["slug"] in promoted
+        keep = r["indexable"] and (reviewed or left > 0)
+        if keep and not reviewed:
+            left -= 1
+        out.append({**r, "indexable": keep})
+    return out
 
 
 def listed(r):
@@ -162,7 +177,8 @@ def main():
     agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted" or r["slug"] in promoted]
     offers = json.loads((ROOT / "offers.json").read_text())
     agents = badges.apply(agents, load("first_seen.json", {}), load("stars.json", {}), promos, now.strftime("%Y-%m-%d"))
-    print(f"{len(uniq)} in registry, {len(agents)} listed")
+    agents = limit_indexable(agents, promoted)
+    print(f"{len(uniq)} in registry, {len(agents)} listed, {sum(r['indexable'] for r in agents)} indexable")
     by_cat = defaultdict(list)
     for r in agents:
         by_cat[r["category"]].append(r)
