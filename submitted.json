@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "smwoqxxq7655e6z",
+    "name": "GeoGen",
+    "url": "https://geogen.io/",
+    "description": "For an agency, GeoGen offers daily tracking across 16 engines, a white-label dashboard with the agency's logo and a workspace per client. Prioritised actions and the Copilot turn the findings into a plan. Brands that work in-house use the same platform directly, and developers can add the API, CLI or MCP server. Plans start at €20 a month billed yearly.",
+    "approved": "2026-11-21",
+    "plan": "free",
+    "category": "marketing"
+  }
+]
