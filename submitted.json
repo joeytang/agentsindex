@@ -7,5 +7,65 @@
     "approved": "2026-11-21",
     "plan": "free",
     "category": "marketing"
+  },
+  {
+    "id": "smwpzxlp82c5d59",
+    "name": "Rentalot",
+    "url": "https://rentalot.ai",
+    "description": "AI leasing assistant for leasing agents and small landlords: paste a listing to build a property page, pre-screen renters by voice or text, book showings.",
+    "approved": "2026-11-22",
+    "plan": "free",
+    "category": "real-estate"
+  },
+  {
+    "id": "smwq0eqjn6q383i",
+    "name": "OpenAny",
+    "url": "https://openany.si",
+    "mcp_url": "https://mcp.openany.si",
+    "repo": "https://github.com/openanysi/openany-mcp",
+    "description": "The B2A (business to agent) marketplace. One MCP endpoint for 3,200+ APIs (social, SEO, crypto, company, finance, legal) and 168+ AI models (GPT, Claude, Gemini, DeepSeek, Qwen, Midjourney, Veo, Kling). Browse free; pay per call.",
+    "approved": "2026-11-22",
+    "plan": "free",
+    "category": "agents"
+  },
+  {
+    "id": "smwqe9gfk6c613v",
+    "name": "XCrawl",
+    "url": "https://www.xcrawl.ai/",
+    "repo": "https://github.com/xcrawl-api/xcrawl-skills",
+    "description": "XCrawl provides a web data API to scrape pages into Markdown or JSON, crawl sites, map URLs, and run structured searches, with MCP tools for AI agents. New accounts receive 1,000 free credits with no card required.",
+    "approved": "2026-11-22",
+    "plan": "free",
+    "category": "web-search"
+  },
+  {
+    "id": "smwqmxbbd5q2d6l",
+    "name": "BatchData",
+    "url": "https://batchdata.io",
+    "mcp_url": "https://mcp.batchdata.com",
+    "repo": "https://github.com/batchdataco/batchdata-mcp-server",
+    "description": "BatchData is an API-first U.S. real estate data platform: property search, skip tracing, AVM, address verification and a hosted MCP server for AI agents.",
+    "approved": "2026-11-22",
+    "plan": "free",
+    "category": "real-estate"
+  },
+  {
+    "id": "smwqr2jr31d3q1g",
+    "name": "RestroCart catalogue MCP",
+    "url": "https://restrocart.com/",
+    "mcp_url": "https://restrocart.com/mcp",
+    "description": "Read-only, no-login MCP server for RestroCart, a New Delhi supplier of custom restaurant uniforms, aprons, chef coats, wooden menus and tableware: search products, read details and photos, prepare a quote request.",
+    "approved": "2026-11-22",
+    "plan": "free",
+    "category": "ecommerce"
+  },
+  {
+    "id": "smwr8a2qe2f1t1r",
+    "name": "ReelDance",
+    "url": "https://reeldance.ai",
+    "description": "ReelDance is an all-in-one AI creative studio that brings leading image and video models together in one browser workflow so creators can go from idea to finished visuals without juggling multiple tools. Freemium, paid plans from $19/month.",
+    "approved": "2026-11-22",
+    "plan": "free",
+    "category": "image-video"
   }
 ]

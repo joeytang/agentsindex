@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the static site into public/ from data/registry.json + data/probes.json + data/history.json."""
 import json, os, re, shutil, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -152,7 +152,8 @@ def main():
     tranco = load_tranco()
     shared = shared_parents(registry)
     submitted = [submitted_entry(x) for x in json.loads((ROOT / "submitted.json").read_text())]
-    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared) for s in registry + submitted]
+    pub_counts = Counter(publisher(s["name"])["id"] for s in registry)
+    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared, pub_counts) for s in registry + submitted]
     seen, uniq = set(), []
     for r in sorted(agents, key=lambda r: (-r["score"], r["domain_rank"] or 10**7, -len(r["tools"]), r["title"].lower())):
         if r["slug"] in seen:
@@ -239,7 +240,6 @@ def main():
     write("/robots.txt", robots(cfg))
     write("/sitemap.xml", sitemap(cfg, urls))
     files = sum(1 for _ in OUT.rglob("*") if _.is_file())
-    from collections import Counter
     print(f"{len(agents)} agents, {len(urls)} sitemap urls, {files} files; status {dict(Counter(r['status'] for r in agents))}")
     print("categories", {k: len(v) for k, v in sorted(by_cat.items(), key=lambda kv: -len(kv[1]))})
 

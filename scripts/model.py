@@ -121,7 +121,7 @@ def submitted_entry(sub):
     }
 
 
-def build_record(s, probe, hist, tranco=None, shared=frozenset()):
+def build_record(s, probe, hist, tranco=None, shared=frozenset(), pub_counts=None):
     tools = (probe or {}).get("tools") or []
     primary, tags = classify(s["name"], s.get("title", ""), s.get("description", ""), [t["name"] for t in tools])
     sub = s.get("_submitted")
@@ -160,31 +160,48 @@ def build_record(s, probe, hist, tranco=None, shared=frozenset()):
     # A submitted domain is only as good as our review, so it earns first-party credit only once we verified it.
     rec["first_party"] = first_party(rec["publisher"], rec["remotes"]) and (not sub or sub["verified"])
     rec["domain_rank"] = domain_rank(rec["publisher"], tranco, shared)
+    rec["publisher_servers"] = (pub_counts or {}).get(rec["publisher"]["id"], 1)
     rec["score"] = score(rec)
     rec["indexable"] = rec["status"] in ("online", "auth", "local") or bool(rec["repository"] or rec["website"])
     return rec
 
 
 def score(r):
-    """Evidence score 0-100. Published in /methodology; nobody can pay to change it."""
-    pts = {"online": 40, "auth": 30, "local": 18, "unknown": 5, "down": 0}.get(r["status"], 0)
-    # Sign-in endpoints hide their tools from anonymous probes; don't count that against them.
-    pts += 10 if r["status"] == "auth" else min(20, 6 * math.log2(1 + len(r["tools"])))
-    pts += 8 if r["first_party"] else 0
-    rank = r.get("domain_rank")
-    pts += 0 if not rank else 20 if rank <= 10_000 else 14 if rank <= 100_000 else 6
+    """Evidence score 0-100. Published in /methodology; nobody can pay to change it.
+    Every part is capped so the parts add up to exactly 100 and a perfect score stays rare."""
+    live = r["status"] in ("online", "auth")
+    # A sign-in endpoint that answers 401 is as alive as an open one.
+    pts = {"online": 26, "auth": 26, "local": 12, "unknown": 4, "down": 0}.get(r["status"], 0)
     if r["uptime"] is not None and r["checks"] >= 3:
         pts += 10 * r["uptime"] / 100
-    elif r["status"] in ("online", "auth"):
+    elif live:
         pts += 5
-    pts += 8 if r["repository"] else 0
-    pts += 6 if r["website"] else 0
-    pts += 6 if r["publisher"]["kind"] == "domain" else 3
+    if live and r["latency_ms"]:
+        pts += 4 * min(1, max(0, (3000 - float(r["latency_ms"])) / 2000))  # 1 s or faster earns all 4
+    tools = r["tools"]
+    # Sign-in endpoints hide their tools from anonymous probes; give them the midpoint instead.
+    if r["status"] == "auth" and not tools:
+        pts += 7
+    elif tools:
+        pts += 8 * min(1, math.log2(1 + len(tools)) / math.log2(25))  # 24 tools earn all 8
+        pts += 4 * sum(len(t.get("description") or "") >= 40 for t in tools) / len(tools)
+        pts += 2 * sum(bool(t.get("title")) for t in tools) / len(tools)
+    rank = r.get("domain_rank")
+    if rank:
+        pts += 20 * min(1, max(0, (6.3 - math.log10(rank)) / 4))  # ~top 200 earns all 20, top 1M about 1.5
+    pts += 6 if r["first_party"] else 0
+    pts += 5 if r["repository"] else 0
+    pts += 3 if r["website"] else 0
+    pts += 4 if r["publisher"]["kind"] == "domain" else 2
     if r["updated"]:
         age = (datetime.now(timezone.utc) - datetime.fromisoformat(r["updated"] + "T00:00:00+00:00")).days
-        pts += 10 if age < 60 else 6 if age < 180 else 2
-    if len(r["description"]) >= 40:
-        pts += 4
+        pts += 5 * min(1, max(0, (365 - age) / 335))  # within 30 days earns all 5, a year old earns 0
+    d = len(r["description"])
+    pts += 3 if d >= 100 else 1.5 if d >= 40 else 0
+    # Namespaces that bulk-publish hundreds of generated wrappers: we can't tell their servers apart.
+    n = r.get("publisher_servers") or 1
+    if n > 10:
+        pts -= min(8, 2 * math.log2(n / 10))
     if TEST_RE.search(r["id"].split("/")[-1].replace("-", " ").replace("_", " ") + " " + r["title"]):
         pts -= 25
-    return round(min(100, pts))
+    return max(0, round(min(100, pts)))
