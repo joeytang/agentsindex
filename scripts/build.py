@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from categories import BY_SLUG, CATEGORIES, OTHER  # noqa: E402
 from model import build_record, publisher, registrable, submitted_entry  # noqa: E402
 from pages_agent import agent_page  # noqa: E402
+from pages_best import best_index, best_page, load_best, picked_slugs  # noqa: E402
 from pages_legal import privacy, refunds, terms  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
 from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
@@ -122,6 +123,7 @@ def llms_txt(cfg, agents, by_cat):
 ## Key pages
 - [Methodology]({u}/methodology/): how listings are collected, probed and scored
 - [All categories]({u}/categories/)
+- [Best lists]({u}/best/): hand-checked official servers for databases, browser automation, web search, developer tools and project management
 - [List your agent]({u}/submit/)
 - [API and MCP]({u}/developers/)
 
@@ -161,7 +163,8 @@ def main():
         seen.add(r["slug"])
         uniq.append(r)
     promos = json.loads((ROOT / "promotions.json").read_text())
-    promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])}
+    best_lists = load_best()
+    promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])} | picked_slugs(best_lists)
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
     dropped = [f"{r['slug']} ({banned(r)})" for r in uniq if banned(r)]
@@ -199,11 +202,11 @@ def main():
     for c in CATEGORIES + [OTHER]:
         items = by_cat.get(c[0], [])
         if items:
-            write(f"/category/{c[0]}/index.html", category(cfg, c[0], items))
+            write(f"/category/{c[0]}/index.html", category(cfg, c[0], items, [b for b in best_lists if b["category"] == c[0]]))
             if len(items) >= 3:
                 urls.append((f"/category/{c[0]}/", today))
     guides = load_guides()
-    write("/index.html", home(cfg, agents, by_cat, guides))
+    write("/index.html", home(cfg, agents, by_cat, guides, best_lists))
     for key in LISTS:
         write(f"/{key}/index.html", badge_list(cfg, key, agents))
         urls.append((f"/{key}/", today))
@@ -214,6 +217,12 @@ def main():
         write(f"/guides/{g['slug']}/index.html", guide_page(cfg, g, guides))
         urls.append((f"/guides/{g['slug']}/", g["updated"]))
     write("/guides/index.html", guides_index(cfg, guides))
+    by_slug = {r["slug"]: r for r in agents}
+    for b in best_lists:
+        write(f"/best/{b['slug']}/index.html", best_page(cfg, b, by_slug, best_lists))
+        urls.append((f"/best/{b['slug']}/", b["updated"]))
+    write("/best/index.html", best_index(cfg, best_lists))
+    urls.append(("/best/", today))
     write("/reports/state-of-mcp/index.html", state_report(cfg, report_stats(registry, probes), {k: len(v) for k, v in by_cat.items()}))
     write("/advertise/index.html", advertise(cfg, offers, submit_form(offers, plan="fast_track")))
     write("/submit/done/index.html", checkout_done(cfg))

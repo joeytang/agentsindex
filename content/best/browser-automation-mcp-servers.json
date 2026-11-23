@@ -1,0 +1,67 @@
+{
+  "slug": "browser-automation-mcp-servers",
+  "category": "browser",
+  "title": "Best browser automation MCP servers",
+  "description": "Hand-checked MCP servers that let an AI agent drive a real browser: Playwright MCP, Browser Use, Browserbase, Browserless, Kernel and more, with live status from our daily probe.",
+  "updated": "2026-11-23",
+  "intro": "Two kinds of server do this job. Local ones (Playwright MCP, Browserbase's package) control a browser on your machine or through your own account; cloud ones give the agent a remote browser so nothing runs locally. All picks are published by the company that builds the browser tooling.",
+  "picks": [
+    {
+      "id": "io.github.microsoft/playwright-mcp",
+      "for": "Local browser control from your editor",
+      "why": "Microsoft's Playwright MCP, on npm as @playwright/mcp. It runs a browser on your own machine and keeps its own browser profile between sessions, so a site you log in to once stays logged in. Free and open source.",
+      "name": "Playwright MCP"
+    },
+    {
+      "id": "com.browser-use/browser-use",
+      "for": "Hand a whole web task to an agent",
+      "why": "Browser Use's hosted server answered our probe with seven tools: start a session, send it a task, read its messages, stop it and list browser profiles. You give it a goal rather than clicking step by step."
+    },
+    {
+      "id": "io.github.browserbase/mcp-server-browserbase",
+      "for": "Cloud browsers with Stagehand",
+      "why": "Browserbase's own package (@browserbasehq/mcp-server-browserbase), built on its Stagehand library. Runs locally but drives browsers in your Browserbase account.",
+      "name": "Browserbase MCP"
+    },
+    {
+      "id": "io.browserless/mcp",
+      "for": "Scraping, screenshots and PDFs",
+      "why": "The official Browserless server, available hosted and on npm. It covers automation plus screenshots and PDF rendering, which most others leave out."
+    },
+    {
+      "id": "com.onkernel/kernel-mcp-server",
+      "for": "Acting on a site on the user's behalf",
+      "why": "Kernel's hosted server: navigate, sign in, fill forms, buy and download in a cloud browser. Sign-in required."
+    },
+    {
+      "id": "lol.browser/browser",
+      "for": "Watching and taking over the agent's browser",
+      "why": "Browser.lol gives the agent a cloud browser with a live view you can watch and take over, useful when a login or CAPTCHA needs a human."
+    },
+    {
+      "id": "ai.cloudbrowser/mcp",
+      "for": "A cloud Chrome with saved sessions",
+      "why": "Answered our probe with 18 tools, including saved sessions and a remote desktop view, alongside the usual navigate, read, click and type."
+    },
+    {
+      "id": "com.microsoft/playwright-cloud-browsers",
+      "for": "Playwright at scale on Azure",
+      "why": "Microsoft's managed Playwright cloud browsers. The endpoint URL contains your Azure region and workspace, so you need an Azure Playwright workspace first; we could not probe it for that reason."
+    }
+  ],
+  "how": "We searched the official MCP Registry for browser automation servers and kept only those published under the vendor's own verified domain or GitHub organisation, dropping resellers that wrap someone else's API. Hosted endpoints are probed daily; tool counts appear only where the server lists tools without a sign-in. We did not run the local packages.",
+  "faq": [
+    {
+      "q": "Playwright MCP or a cloud browser?",
+      "a": "Playwright MCP is free and runs on your computer, which is simplest for development and testing. A cloud browser (Browser Use, Browserbase, Browserless, Kernel) suits agents that run unattended or need many browsers at once, and is billed by the provider."
+    },
+    {
+      "q": "Can these servers log in to websites?",
+      "a": "Playwright MCP keeps a local profile, so you can log in once yourself. Kernel and Browser.lol are built for signing in on the user's behalf, and Browser.lol lets you take over for steps a human must do. Respect each site's terms."
+    },
+    {
+      "q": "Why are some marked 'auth'?",
+      "a": "The endpoint answered our probe but asked for sign-in before listing tools. That is normal for servers tied to your account."
+    }
+  ]
+}

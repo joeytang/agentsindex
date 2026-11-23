@@ -1,0 +1,89 @@
+{
+  "slug": "developer-mcp-servers",
+  "category": "developer",
+  "title": "Best MCP servers for developers",
+  "description": "Hand-checked official MCP servers for coding agents: GitHub, GitLab, Sentry, Context7, Microsoft Learn, Cloudflare, Vercel, Postman, CircleCI, Buildkite, Terraform and SonarQube.",
+  "updated": "2026-11-23",
+  "intro": "What a coding agent needs most is your code host, your errors, current documentation and your deploy pipeline. These are the official servers for each, all published by the vendor. Add the ones for tools you already use; each one adds tools to every prompt, so fewer is better.",
+  "picks": [
+    {
+      "id": "io.github.github/github-mcp-server",
+      "for": "Repos, issues, pull requests and Actions",
+      "why": "GitHub's own server, hosted at api.githubcopilot.com and as a container image for running locally. Manage repositories, issues, pull requests and workflows.",
+      "name": "GitHub MCP Server"
+    },
+    {
+      "id": "com.gitlab/mcp",
+      "for": "GitLab projects and merge requests",
+      "why": "GitLab's official server, served from gitlab.com's own API. Sign-in required.",
+      "name": "GitLab"
+    },
+    {
+      "id": "io.github.getsentry/sentry-mcp",
+      "for": "Errors and debugging",
+      "why": "Sentry's server, hosted and on npm (@sentry/mcp-server): pull the error, stack trace and issue history into the agent that is fixing it."
+    },
+    {
+      "id": "io.github.upstash/context7",
+      "for": "Current library documentation",
+      "why": "Context7 answered our probe with two tools: resolve a library name, then query its up-to-date docs, which keeps the agent off outdated APIs. Hosted, on npm, and as a desktop extension."
+    },
+    {
+      "id": "com.microsoft/microsoft-learn-mcp",
+      "for": "Microsoft and Azure docs",
+      "why": "Microsoft's official Learn server, open to our probe with docs search, code sample search and page fetch. No sign-in needed."
+    },
+    {
+      "id": "com.cloudflare.mcp/mcp",
+      "for": "Cloudflare documentation",
+      "why": "Cloudflare's docs server answered our probe with documentation search and a Pages-to-Workers migration guide. Cloudflare publishes further servers for its products in the same repository.",
+      "name": "Cloudflare Docs"
+    },
+    {
+      "id": "com.vercel/vercel-mcp",
+      "for": "Vercel projects and deployments",
+      "why": "Vercel's official hosted server. Sign-in required."
+    },
+    {
+      "id": "com.postman/postman-mcp-server",
+      "for": "APIs, collections and tests in Postman",
+      "why": "Postman's server, hosted and on npm, giving the agent access to your Postman workspace."
+    },
+    {
+      "id": "com.circleci/mcp",
+      "for": "CircleCI builds",
+      "why": "CircleCI's hosted server: projects, pipelines, workflows, jobs, logs, tests and artifacts, so the agent can read why a build failed."
+    },
+    {
+      "id": "io.github.buildkite/buildkite-mcp-server",
+      "for": "Buildkite pipelines",
+      "why": "Buildkite's own server, shipped as a container image: pipelines, builds, jobs and tests."
+    },
+    {
+      "id": "io.github.hashicorp/terraform-mcp-server",
+      "for": "Terraform and HCP Terraform",
+      "why": "HashiCorp's server, as a Docker image, to write more accurate Terraform and work with HCP Terraform and Terraform Enterprise.",
+      "name": "Terraform MCP Server"
+    },
+    {
+      "id": "io.github.SonarSource/sonarqube-mcp-server",
+      "for": "Code quality and security findings",
+      "why": "SonarSource's server for SonarQube Server and Cloud, as a Docker image: bring analysis results into the assistant."
+    }
+  ],
+  "how": "We searched the official MCP Registry for developer tools and kept servers published under the vendor's own verified domain or GitHub organisation. Hosted endpoints are probed daily and their public tool lists shown; servers that ask for sign-in show as 'auth'. Container and npm packages were checked for publisher, not run.",
+  "faq": [
+    {
+      "q": "Which MCP servers should a coding agent have?",
+      "a": "Usually your code host (GitHub or GitLab), a documentation server (Context7, or the docs server for your cloud), and your error tracker (Sentry). Add CI and infrastructure servers when the agent is expected to fix builds or deploy."
+    },
+    {
+      "q": "Do I need the GitHub MCP server if my agent can run git?",
+      "a": "git covers your local clone. The GitHub server adds what lives only on GitHub: issues, pull request reviews, Actions runs and other repositories."
+    },
+    {
+      "q": "How do I add one to Claude Code, Cursor or VS Code?",
+      "a": "Each agent page shows the exact snippet for your client. See also the setup guides for Claude Code, Cursor and VS Code."
+    }
+  ]
+}

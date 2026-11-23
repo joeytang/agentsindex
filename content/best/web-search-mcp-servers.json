@@ -1,0 +1,83 @@
+{
+  "slug": "web-search-mcp-servers",
+  "category": "web-search",
+  "title": "Best web search and scraping MCP servers",
+  "description": "Hand-checked official MCP servers for web search and scraping: Exa, Brave Search, Tavily, Perplexity, Firecrawl, SerpApi, Apify, Bright Data, Oxylabs, Linkup and You.com.",
+  "updated": "2026-11-23",
+  "intro": "Search servers answer a question with ranked results or a written answer; scraping servers fetch and clean a page you already know. Most providers now do a bit of both. Every pick is the provider's own server; all of them need an API key or account from that provider.",
+  "picks": [
+    {
+      "id": "ai.exa/exa",
+      "for": "Search built for agents",
+      "why": "Exa's official hosted server answered our probe with two tools, web_search_exa and web_fetch_exa: search, then read the full page, without a separate scraper."
+    },
+    {
+      "id": "io.github.brave/brave-search-mcp-server",
+      "for": "An independent web index",
+      "why": "Brave's own package (@brave/brave-search-mcp-server). Brave runs its own index rather than reselling Google or Bing, and the server returns web, image and video results plus AI summaries."
+    },
+    {
+      "id": "io.github.tavily-ai/tavily-mcp",
+      "for": "Search plus extraction for RAG",
+      "why": "Tavily's official package (tavily-mcp). Tavily is designed to hand an LLM search results it can cite."
+    },
+    {
+      "id": "ai.perplexity/mcp-server",
+      "for": "Written answers with sources",
+      "why": "Perplexity's API server (@perplexity-ai/mcp-server): real-time search, reasoning and research through your Perplexity API key, when you want an answer rather than a list of links.",
+      "name": "Perplexity"
+    },
+    {
+      "id": "io.github.firecrawl/firecrawl-mcp-server",
+      "for": "Turning pages into clean Markdown",
+      "why": "Firecrawl's hosted endpoint answered our probe with firecrawl_scrape, firecrawl_search and firecrawl_parse; it is also on npm as firecrawl-mcp."
+    },
+    {
+      "id": "io.github.serpapi/serpapi-mcp",
+      "for": "Google and Bing results pages",
+      "why": "SerpApi's official hosted server, open to our probe with four tools. Use it when you need what a search engine actually shows, ads and rich results included."
+    },
+    {
+      "id": "com.apify/apify-mcp-server",
+      "for": "Ready-made scrapers for specific sites",
+      "why": "Apify's hosted server opens the scrapers and crawlers in the Apify Store to your agent, so you can call a maintained scraper for a site instead of writing one."
+    },
+    {
+      "id": "io.github.brightdata/brightdata-mcp",
+      "for": "Sites that block ordinary scrapers",
+      "why": "Bright Data's Web MCP package (@brightdata/mcp) searches, extracts and navigates through Bright Data's proxy network.",
+      "name": "Bright Data Web MCP"
+    },
+    {
+      "id": "io.oxylabs/oxylabs-mcp",
+      "for": "Structured scraping at scale",
+      "why": "Oxylabs' hosted server answered our probe with ten tools, including an AI crawler, a browser agent and dedicated Google and Amazon scrapers; also on PyPI as oxylabs-mcp."
+    },
+    {
+      "id": "so.linkup.mcp/linkup-mcp-server",
+      "for": "Source-backed answers",
+      "why": "Linkup's official endpoint for real-time search that returns answers with their sources."
+    },
+    {
+      "id": "io.github.youdotcom-oss/mcp",
+      "for": "Search, extraction and an agent in one key",
+      "why": "You.com's server, hosted and on npm, combining web search, content extraction and its AI agent behind one API key.",
+      "name": "You.com"
+    }
+  ],
+  "how": "We searched the official MCP Registry for search and scraping servers and kept those under the provider's own verified domain or GitHub organisation, leaving out the many resellers that wrap these same APIs. Hosted endpoints are probed daily and their public tool lists shown; local packages were checked for publisher, not run. We have not benchmarked result quality.",
+  "faq": [
+    {
+      "q": "What is the best free web search MCP server?",
+      "a": "None of these are unlimited and free; each needs the provider's API key, and many have a free tier. Check the provider's current pricing page before you choose."
+    },
+    {
+      "q": "Search API or scraper?",
+      "a": "Use a search server when the agent needs to find pages (Exa, Brave, Tavily, SerpApi, Linkup). Use a scraper when it already has the URL and needs the content (Firecrawl, Apify, Bright Data, Oxylabs). Exa, Firecrawl and You.com cover both."
+    },
+    {
+      "q": "Why is my favourite one missing?",
+      "a": "We only list the provider's own server here. Community servers for the same APIs are in the Web Search & Scraping category, ranked by evidence score."
+    }
+  ]
+}

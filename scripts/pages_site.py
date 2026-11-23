@@ -11,10 +11,11 @@ def stats(agents):
     return {"total": len(agents), "live": live, "tools": tools}
 
 
-def home(cfg, agents, by_cat, guides=()):
+def home(cfg, agents, by_cat, guides=(), best=()):
     st = stats(agents)
     new_items = sorted((r for r in agents if "new" in r.get("badges", []) and r["status"] in ("online", "auth")),
                        key=lambda r: (r["first_seen"], r["score"]), reverse=True)[:6]
+    best_links = "".join(f'<li><a href="/best/{e(b["slug"])}/">{e(b["title"])}</a></li>' for b in best)
     guide_links = "".join(f'<li><a href="/guides/{e(g["slug"])}/">{e(g["title"])}</a></li>' for g in guides)
     seen, top = set(), []
     for r in sorted((r for r in agents if r["domain_rank"]), key=lambda r: r["domain_rank"]):
@@ -41,6 +42,7 @@ def home(cfg, agents, by_cat, guides=()):
 <section><h2>Browse by what you need</h2><ul class="cats">{cats}</ul></section>
 <section><h2>Official agents from companies you know</h2><p class="muted">Endpoints published under the company's own verified domain, ordered by how widely used that domain is.</p><ul class="cards">{''.join(card(r) for r in top)}</ul></section>
 <section><h2>New this month</h2><ul class="cards">{''.join(card(r) for r in new_items)}</ul><p><a href="/new/">All new agents →</a> · <a href="/popular/">Popular →</a> · <a href="/official/">Official →</a></p></section>
+<section><h2>Hand-checked best lists</h2><ul class="links">{best_links}</ul></section>
 <section><h2>Guides</h2><ul class="links">{guide_links}</ul></section>
 <section class="pitch"><h2>Built an agent?</h2><p>Listing is free: publish to the official MCP Registry or <a href="/submit/">submit it here</a>. Need it reviewed fast or want more reach? <a href="/advertise/">Fast-track and sponsored placement</a>.</p></section>"""
     return page(cfg, "/", f"{SITE}: AI agents and MCP servers, checked and ranked", TAGLINE, body, ld=(site_ld, org_ld))
@@ -55,7 +57,7 @@ def sponsor_slot(items, where):
             f'put your agent here, clearly labeled, without touching the ranking. See pricing →</a></aside>')
 
 
-def category(cfg, slug, items):
+def category(cfg, slug, items, best=()):
     c = BY_SLUG[slug]
     path = f"/category/{slug}/"
     crumb_html, crumb_ld = breadcrumbs(cfg, [("Home", "/"), ("Categories", "/categories/"), (c[1], "")])
@@ -73,6 +75,7 @@ def category(cfg, slug, items):
 <h1>Best {e(c[1])} AI agents and MCP servers ({year})</h1>
 <p class="lede">{e(c[2])} {len(items)} listed, {live} answered our latest probe. Ranked by <a href="/methodology/#score">evidence score</a>: live status, uptime, real tools and their documentation, how widely used the publisher is, and freshness. Money cannot change this order; sponsors appear only in the labeled slot above it.</p>
 {sponsor_slot([r for r in items if slug in (r.get("sponsor") or {}).get("categories", [slug])], "in " + c[1])}
+{"".join(f'<p>Short on time? Our hand-checked shortlist: <a href="/best/{e(b["slug"])}/">{e(b["title"])}</a>.</p>' for b in best)}
 <div class="table-wrap"><table class="rank"><thead><tr><th>#</th><th>Agent</th><th>Status</th><th>Tools</th><th>Score</th></tr></thead><tbody>{rows}</tbody></table></div>
 {f'<p class="muted">Showing the top {CATEGORY_LIMIT} of {len(items)}. Use <a href="/search/">search</a> for the rest.</p>' if len(items) > CATEGORY_LIMIT else ''}"""
     title = f"Best {c[1]} MCP servers and AI agents ({year}): {len(items)} ranked"

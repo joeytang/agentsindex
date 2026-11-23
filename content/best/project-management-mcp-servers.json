@@ -1,0 +1,62 @@
+{
+  "slug": "project-management-mcp-servers",
+  "category": "project",
+  "title": "Best project management and productivity MCP servers",
+  "description": "Hand-checked official MCP servers for Jira and Confluence, Linear, Notion, monday.com, Todoist, Zapier and Make, with live status from our daily probe.",
+  "updated": "2026-11-23",
+  "intro": "These connect an agent to where your team tracks work. All are hosted by the vendor and use your own account, so the agent sees exactly what you can see. Pick the tracker you use; add Zapier or Make if you need to reach apps that have no server of their own.",
+  "picks": [
+    {
+      "id": "com.atlassian/atlassian-mcp-server",
+      "for": "Jira, Confluence and Loom",
+      "why": "Atlassian's Rovo MCP server covers Jira, Confluence, Loom and more from one endpoint: search, create and update work.",
+      "name": "Atlassian Rovo MCP Server"
+    },
+    {
+      "id": "app.linear/linear",
+      "for": "Linear issues and projects",
+      "why": "Linear's official hosted server for issues, projects and documents in your workspace."
+    },
+    {
+      "id": "com.notion/mcp",
+      "for": "Notion pages and databases",
+      "why": "Notion's official hosted server. Sign in with Notion and the agent can read and write the pages you share with it."
+    },
+    {
+      "id": "com.monday/monday.com",
+      "for": "monday.com boards",
+      "why": "monday.com's own server, published under its verified domain.",
+      "name": "monday.com"
+    },
+    {
+      "id": "net.todoist/mcp",
+      "for": "Personal tasks in Todoist",
+      "why": "Todoist's official server, for when the work to track is your own to-do list."
+    },
+    {
+      "id": "com.zapier/mcp",
+      "for": "Thousands of other apps",
+      "why": "Zapier's hosted server lets the agent run actions across 10,000+ apps or build automations with triggers, which covers tools that have no MCP server of their own."
+    },
+    {
+      "id": "com.make/mcp-server",
+      "for": "Make scenarios",
+      "why": "Make's official server, to run the scenarios you have already built in Make from an agent."
+    }
+  ],
+  "how": "We searched the official MCP Registry for task, project and workspace tools and kept servers under the vendor's own verified domain, leaving out resellers. All are hosted endpoints probed daily; 'auth' means the endpoint answered and asked for sign-in, which is expected for account-bound servers.",
+  "faq": [
+    {
+      "q": "Is there an official Asana or ClickUp MCP server?",
+      "a": "Not in the official registry at the time of this review; community servers exist. We will add official ones when they are published there."
+    },
+    {
+      "q": "Can the agent see everything in my workspace?",
+      "a": "These servers act as you, so the agent can reach what your account can. Use a scoped account or the vendor's permission settings if that is too much."
+    },
+    {
+      "q": "Zapier or a dedicated server?",
+      "a": "Prefer the vendor's own server when there is one: it exposes more of the product. Zapier and Make are for apps without one, or for multi-step automations."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "slug": "database-mcp-servers",
+  "category": "data",
+  "title": "Best database MCP servers",
+  "description": "Hand-checked official MCP servers for Postgres, MySQL, MongoDB, Redis, ClickHouse, Snowflake, DuckDB, Cloud SQL, Firestore and Airtable, with live status from our daily probe.",
+  "updated": "2026-11-23",
+  "intro": "Every pick below is published by the company that runs the database, not a third-party wrapper. Start with the one for the database you already use; the hosted ones need nothing installed, the local ones run next to your data.",
+  "picks": [
+    {
+      "id": "com.supabase/mcp",
+      "for": "Supabase projects (Postgres, auth, storage)",
+      "why": "Supabase's own server, offered both as a hosted endpoint and as an npm package. You sign in with your Supabase account, so the agent sees your projects without you pasting keys."
+    },
+    {
+      "id": "com.neon/mcp",
+      "for": "Serverless Postgres on Neon",
+      "why": "Neon's official hosted server for managing Neon projects and databases. Sign-in is required; the endpoint answered our probe with an authentication challenge, which is the expected behaviour."
+    },
+    {
+      "id": "io.github.planetscale/mcp-server",
+      "for": "PlanetScale databases and branches",
+      "why": "Published under PlanetScale's GitHub organisation. Covers databases, branches, schema, query insights and running SQL, all behind your PlanetScale sign-in."
+    },
+    {
+      "id": "io.prisma/mcp",
+      "for": "Prisma Postgres",
+      "why": "Prisma's hosted server for Prisma Postgres and Prisma Compute apps. The publisher states it does not upload your code.",
+      "name": "Prisma Postgres"
+    },
+    {
+      "id": "io.github.mongodb-js/mongodb-mcp-server",
+      "for": "MongoDB and Atlas",
+      "why": "MongoDB's own server, shipped as the mongodb-mcp-server npm package and a Docker image. It runs locally, so you point it at your own connection string.",
+      "name": "MongoDB MCP Server"
+    },
+    {
+      "id": "io.github.redis/mcp-redis",
+      "for": "Redis",
+      "why": "From the Redis GitHub organisation, on PyPI as redis-mcp-server and as a Docker image. Manage and search data in a Redis instance you run.",
+      "name": "Redis MCP Server"
+    },
+    {
+      "id": "io.github.ClickHouse/mcp-clickhouse",
+      "for": "ClickHouse clusters and chDB",
+      "why": "The official ClickHouse server (PyPI mcp-clickhouse, plus a container image) for querying and exploring clusters, including the embedded chDB engine."
+    },
+    {
+      "id": "io.github.Snowflake-Labs/mcp",
+      "for": "Snowflake",
+      "why": "Open-source server from Snowflake Labs, Snowflake's GitHub organisation for open projects, on PyPI as snowflake-labs-mcp. It is labelled OSS rather than a managed Snowflake product.",
+      "name": "Snowflake MCP (Snowflake Labs)"
+    },
+    {
+      "id": "io.github.motherduckdb/motherduck",
+      "for": "DuckDB and MotherDuck",
+      "why": "MotherDuck's hosted server: explore data and run DuckDB SQL against your MotherDuck account. A local package (mcp-server-motherduck) also exists if you would rather run DuckDB yourself."
+    },
+    {
+      "id": "com.googleapis.sqladmin/mcp",
+      "for": "Google Cloud SQL",
+      "why": "Google's own endpoint on googleapis.com. It answered our probe and lists its tools publicly: list and create instances, run SQL (including a read-only variant), users, backups and restores.",
+      "name": "Google Cloud SQL"
+    },
+    {
+      "id": "com.googleapis.firestore/mcp",
+      "for": "Google Cloud Firestore",
+      "why": "Google's Firestore endpoint, also open to our probe: documents, collections, databases and indexes.",
+      "name": "Google Cloud Firestore"
+    },
+    {
+      "id": "com.airtable/mcp",
+      "for": "Airtable bases",
+      "why": "Airtable's official hosted server, for teams whose 'database' is an Airtable base. Sign-in required."
+    }
+  ],
+  "how": "We started from the official MCP Registry, where a name like com.supabase/... can only be published by someone who proved control of supabase.com, and io.github.ClickHouse/... only by the ClickHouse GitHub organisation. For hosted endpoints, the status and tool list come from our own probe, run every day. For local packages we checked that the package is published by the vendor's organisation; we did not run them against a database.",
+  "faq": [
+    {
+      "q": "Which database MCP server should I use with Postgres?",
+      "a": "Use the server from the company that hosts your Postgres: Supabase, Neon, PlanetScale, Prisma Postgres or Google Cloud SQL each have one. For a self-hosted Postgres there is no single official server yet; check the Databases category for community options and read their permissions before connecting."
+    },
+    {
+      "q": "Hosted endpoint or local package?",
+      "a": "A hosted endpoint is a URL you add to your client and sign in to; nothing runs on your machine. A local package runs on your computer and talks to the database directly, which suits private networks. Some vendors, such as Supabase and MotherDuck, offer both."
+    },
+    {
+      "q": "Is it safe to let an agent run SQL?",
+      "a": "Give it the least access it needs: a read-only role or a read-only tool where one exists (Cloud SQL lists execute_sql_readonly), and a branch or copy instead of production where the platform supports it."
+    },
+    {
+      "q": "How often is this list checked?",
+      "a": "Status and tool counts refresh with every daily build. The picks themselves are reviewed by hand; the date at the top is the last review."
+    }
+  ]
+}

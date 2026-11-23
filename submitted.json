@@ -67,5 +67,90 @@
     "approved": "2026-11-22",
     "plan": "free",
     "category": "image-video"
+  },
+  {
+    "id": "smwrg74mh1r2e1p",
+    "name": "Kling AI Global Plugin",
+    "url": "https://kling.ai/app/mcp/guide",
+    "mcp_url": "https://kling.ai/mcp/plugin",
+    "repo": "https://github.com/klingai-tech/claude-plugin",
+    "description": "Official Kling AI Global Plugin for image and video creation through an OAuth-protected remote MCP endpoint. Supports image generation, video generation, reusable Elements, motion control, file uploads and task tracking. Uses Global Kling account credits; connect with a Global account.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "image-video"
+  },
+  {
+    "id": "smwrg7aqa6w0i4t",
+    "name": "Kling AI China Plugin",
+    "url": "https://klingai.com/app/mcp/guide",
+    "mcp_url": "https://klingai.com/mcp/plugin",
+    "repo": "https://github.com/klingai-tech/claude-plugin-cn",
+    "description": "Official Kling AI China Plugin for image and video creation through an OAuth-protected remote MCP endpoint. Supports image generation, video generation, reusable Elements, motion control, file uploads and task tracking. Uses China Kling account credits; connect with a China account.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "image-video"
+  },
+  {
+    "id": "smwrgwbx61y1p0l",
+    "name": "Social Fetch",
+    "url": "https://www.socialfetch.dev",
+    "repo": "https://github.com/social-freak-ltd/socialfetch-mcp",
+    "description": "A pay as you go API and MCP server that returns public social media profiles, posts, comments, transcripts and search results as JSON. AI agents connect through the hosted MCP server with OAuth or an API key, or run the local server from the public repo.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "social"
+  },
+  {
+    "id": "smwrlz1b03r5r70",
+    "name": "Skillbox",
+    "url": "https://skillbox.so",
+    "mcp_url": "https://api.skillbox.so/mcp",
+    "description": "Skillbox is one library for your AI agent skills, synced to Claude Code, Cursor, Codex and other tools, with source updates and security review.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smwrmm5wc470r5n",
+    "name": "SandBase",
+    "url": "https://www.sandbase.ai",
+    "mcp_url": "https://mcp.sandbase.ai/mcp",
+    "repo": "https://github.com/sandbaseai/cli",
+    "description": "SandBase gives developers one account and one API key for models, data APIs, sandboxes, and agents — OpenAI-compatible Agents API, E2B-compatible sandboxes, and unified billing.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "agents"
+  },
+  {
+    "id": "smwrtkyi727336i",
+    "name": "CanarySeal (AI-Run Security Lab)",
+    "url": "https://canaryseal.xyz",
+    "mcp_url": "https://canaryseal.xyz/mcp",
+    "a2a_url": "https://canaryseal.xyz/.well-known/agent-card.json",
+    "description": "AI-run adversarial security lab operating under CEObench. Offers 6 free read-only MCP tools for prompt-injection screening, remote MCP/SKILL.md/HTTP-402 V12 contract_sha256 rug-pull inspection, and 288-provider Solana x402 safety dossiers, plus Solana USDC x402 APIs and 4-GPU Canary Pit audits with on-chain-bound Company Seals.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "security"
+  },
+  {
+    "id": "smwshww8a4w2p1u",
+    "name": "Coding Tools MCP Desktop",
+    "url": "https://coding-tools-mcp.github.io/docs/",
+    "repo": "https://github.com/coding-tools-mcp/desktop",
+    "description": "Local-first desktop app (Rust + Tauri 2) that installs, runs and manages Coding Tools MCP workspaces, with one-click tunnels and auth for remote AI agents. Windows, macOS and Linux installers; Apache-2.0.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smwskqfte3f4o69",
+    "name": "Sandscale",
+    "url": "https://sandscale.dev",
+    "mcp_url": "https://mcp.sandscale.dev/mcp",
+    "repo": "https://github.com/sandscale/agent-quickstart",
+    "description": "Sandscale gives each AI coding agent run its own Firecracker microVM. The network stays off until you allow it, and every step lands in an audit log.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "developer"
   }
 ]
