@@ -234,7 +234,7 @@ def main():
     write("/developers/index.html", developers(cfg))
     write("/about/index.html", about(cfg))
     write("/terms/index.html", terms(cfg, offers))
-    write("/privacy/index.html", privacy(cfg))
+    write("/privacy/index.html", privacy(cfg, offers))
     write("/refunds/index.html", refunds(cfg, offers))
     write("/404.html", not_found(cfg))
     shards = defaultdict(dict)

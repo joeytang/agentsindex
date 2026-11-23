@@ -1,11 +1,12 @@
 // Submissions and paid orders. Every submission is a KV record `sub:<id>`;
-// paid plans go through Creem when it is configured, else PayPal Orders v2
-// (create here, confirm when the buyer returns to /submit/done/).
+// paid plans go through the first configured provider: Dodo Payments, Creem, then
+// PayPal Orders v2 (create here, confirm when the buyer returns to /submit/done/).
 // Prices come from offers.json, never from the client.
 import offers from "../offers.json";
 import { createCheckout, creemReady, fetchCheckout, paidOrderId, verifiedEvent, type CreemEnv } from "./creem";
+import * as dodo from "./dodo";
 
-export interface OrdersEnv extends CreemEnv {
+export interface OrdersEnv extends CreemEnv, dodo.DodoEnv {
   SUBS: KVNamespace;
   PAYPAL_MODE?: string; // off | sandbox | live
   PAYPAL_CLIENT_ID?: string;
@@ -22,7 +23,8 @@ interface Submission {
   email: string;
   fields: Record<string, string>;
   price_usd: number;
-  provider?: "creem" | "paypal";
+  provider?: "dodo" | "creem" | "paypal";
+  dodo_mode?: string;
   paypal_mode?: string;
   creem_mode?: string;
   checkout_id?: string;
@@ -180,7 +182,7 @@ export async function submitHandler(request: Request, env: OrdersEnv, origin: st
     await save(env, s);
     return Response.json({ id: s.id, status: s.status });
   }
-  const approve = (await creemCheckout(env, s, origin)) || (await paypalCheckout(env, s, origin));
+  const approve = (await dodoCheckout(env, s, origin)) || (await creemCheckout(env, s, origin)) || (await paypalCheckout(env, s, origin));
   if (!approve) {
     // Neither provider can take the payment (not configured, or e.g. PAYEE_ACCOUNT_RESTRICTED): follow up by email.
     const pending: Submission = { ...s, status: "payment_unavailable" };
@@ -192,6 +194,18 @@ export async function submitHandler(request: Request, env: OrdersEnv, origin: st
 }
 
 // Each returns the checkout URL after recording the provider on `s`, or "" when that provider cannot take it.
+async function dodoCheckout(env: OrdersEnv, s: Submission, origin: string): Promise<string> {
+  if (!dodo.dodoReady(env, s.plan)) return "";
+  try {
+    const { url, checkoutId } = await dodo.createCheckout(env, s, origin);
+    Object.assign(s, { provider: "dodo", dodo_mode: env.DODO_MODE, checkout_id: checkoutId });
+    return url;
+  } catch (e) {
+    console.error("dodo checkout failed", s.id, String(e).slice(0, 300));
+    return "";
+  }
+}
+
 async function creemCheckout(env: OrdersEnv, s: Submission, origin: string): Promise<string> {
   if (!creemReady(env, s.plan)) return "";
   try {
@@ -231,6 +245,30 @@ async function confirmCreem(env: OrdersEnv, s: Submission): Promise<Response> {
   return Response.json({ id: paid.id, plan: paid.plan, status: paid.status });
 }
 
+async function confirmDodo(env: OrdersEnv, s: Submission): Promise<Response> {
+  if (!s.checkout_id || s.dodo_mode !== env.DODO_MODE || !env.DODO_API_KEY) return err("This order cannot be confirmed here.", 409);
+  const payment = await dodo.fetchSessionPayment(env, s.checkout_id);
+  const ref = dodo.paidPaymentId(env, payment, s);
+  if (!ref) return Response.json({ id: s.id, plan: s.plan, status: s.status, detail: payment?.status || "not completed" }, { status: 402 });
+  const paid = await markPaid(env, s, ref);
+  return Response.json({ id: paid.id, plan: paid.plan, status: paid.status });
+}
+
+/** Dodo payment.succeeded webhook. Always 200 for a valid signature so Dodo stops retrying. */
+export async function dodoWebhookHandler(request: Request, env: OrdersEnv): Promise<Response> {
+  if (request.method !== "POST") return err("POST only", 405);
+  const event = await dodo.verifiedEvent(env, request);
+  if (!event) return err("Bad signature.", 401);
+  if (event.type !== "payment.succeeded") return Response.json({ ok: true });
+  const payment = event.data;
+  const s = await load(env, String(payment?.metadata?.submission || ""));
+  if (!s || s.status === "paid" || s.provider !== "dodo" || s.dodo_mode !== env.DODO_MODE) return Response.json({ ok: true });
+  const ref = dodo.paidPaymentId(env, payment, s);
+  if (ref) await markPaid(env, s, ref);
+  else console.error("dodo webhook: payment does not match order", s.id, String(payment?.status));
+  return Response.json({ ok: true });
+}
+
 /** Creem checkout.completed webhook. Always 200 for a valid signature so Creem stops retrying. */
 export async function creemWebhookHandler(request: Request, env: OrdersEnv): Promise<Response> {
   if (request.method !== "POST") return err("POST only", 405);
@@ -252,6 +290,7 @@ export async function captureHandler(request: Request, env: OrdersEnv): Promise<
   const s = await load(env, id || "");
   if (!s) return err("Unknown order.", 404);
   if (s.status === "paid") return Response.json({ id: s.id, plan: s.plan, status: s.status });
+  if (s.provider === "dodo") return confirmDodo(env, s);
   if (s.provider === "creem") return confirmCreem(env, s);
   if (!s.order_id || !paypalReady(env) || s.paypal_mode !== env.PAYPAL_MODE) return err("This order cannot be confirmed here.", 409);
   let { status, data } = await paypal(env, `/v2/checkout/orders/${s.order_id}/capture`, {}, `capture-${s.id}`);

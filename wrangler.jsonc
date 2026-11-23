@@ -19,7 +19,8 @@
   "kv_namespaces": [{ "binding": "SUBS", "id": "eb3e6923ddd7466185fbd7d4660e0654" }],
   // PAYPAL_MODE off | sandbox | live; secrets PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET.
   // CREEM_MODE off | test | live (tried before PayPal); secrets CREEM_API_KEY, CREEM_WEBHOOK_SECRET.
-  // Never deploy CREEM_MODE=test: anyone could then pay with a test card.
-  "vars": { "PAYPAL_MODE": "live", "CREEM_MODE": "off" },
+  // DODO_MODE off | test | live (tried first); secrets DODO_API_KEY, DODO_WEBHOOK_SECRET.
+  // Never deploy CREEM_MODE=test or DODO_MODE=test: anyone could then pay with a test card.
+  "vars": { "PAYPAL_MODE": "live", "CREEM_MODE": "off", "DODO_MODE": "off" },
   "observability": { "enabled": true }
 }

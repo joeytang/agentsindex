@@ -2,6 +2,16 @@
 from render import SITE, e, page
 
 UPDATED = "2026-11-20"
+PAYPAL_TERMS = "Payments are handled by our payment provider (currently PayPal); we never see your card details. Taxes may be added where required."
+DODO_TERMS = ("Orders are processed by Dodo Payments, our reseller and merchant of record, which charges your card, adds any sales tax or VAT "
+              "and issues the invoice; its buyer terms also apply. We never see your card details.")
+PAYPAL_PRIVACY = "Payments are processed by PayPal under its own privacy policy."
+DODO_PRIVACY = "Payments are processed by Dodo Payments, our merchant of record, under its own privacy policy; it shares the order status and your email with us."
+
+
+def dodo_live(offers):
+    """True once checkout runs through Dodo Payments (live product ids are in offers.json)."""
+    return all(offers[p].get("dodo", {}).get("live") for p in ("fast_track", "sponsor"))
 
 
 def contact_link(cfg):
@@ -21,7 +31,7 @@ def terms(cfg, offers):
 <h2>Paid services</h2>
 <ul><li><strong>{e(ft['name'])}, ${ft['usd']} (one-time):</strong> {e(ft['summary'])} It buys review speed, not approval, ranking or score. A declined submission is refunded in full. Outbound links on a paid listing carry rel="sponsored", as search engines require.</li>
 <li><strong>{e(sp['name'])}, ${sp['usd']} for {sp['days']} days (one-time, does not renew):</strong> {e(sp['summary'])} It does not change any score or ranking. We may decline a sponsor whose agent breaks these terms, in which case we refund.</li>
-<li>Prices are in US dollars. Payments are handled by our payment provider (currently PayPal); we never see your card details. Taxes may be added where required.</li>
+<li>Prices are in US dollars. {DODO_TERMS if dodo_live(offers) else PAYPAL_TERMS}</li>
 <li>Refunds follow our <a href="/refunds/">refund policy</a>.</li></ul>
 <h2>Submissions</h2>
 <p>When you submit or claim an agent, you confirm that you may do so and that the information is accurate. You let us publish the name, URLs, description and tool list on the site and in the API. Your email stays private.</p>
@@ -32,7 +42,7 @@ def terms(cfg, offers):
     return page(cfg, "/terms/", f"Terms of service | {SITE}", f"Terms for using {SITE} and its paid listing services.", body)
 
 
-def privacy(cfg):
+def privacy(cfg, offers):
     body = f"""<h1>Privacy policy</h1>
 <p class="muted">Last updated {UPDATED}.</p>
 <h2>What we collect</h2>
@@ -42,7 +52,7 @@ def privacy(cfg):
 <h2>How we use it</h2>
 <p>To review submissions, deliver paid services, answer you and keep the site secure. Public listing fields are published; your email is not.</p>
 <h2>Where it is stored</h2>
-<p>Submission records are stored with Cloudflare. Payments are processed by PayPal under its own privacy policy.</p>
+<p>Submission records are stored with Cloudflare. {DODO_PRIVACY if dodo_live(offers) else PAYPAL_PRIVACY}</p>
 <h2>Your choices</h2>
 <p>Email {contact_link(cfg)} to see, correct or delete your data, or to remove a listing you own. We keep order records as long as tax and accounting rules require.</p>
 <h2>Agents we list</h2>

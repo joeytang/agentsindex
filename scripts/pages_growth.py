@@ -196,7 +196,7 @@ def advertise(cfg, offers, form_html):
 <label>Your email<input name="email" type="email" required maxlength="200"></label>
 <input class="hp" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="plan" value="sponsor">
-<button class="btn" type="submit">Continue to PayPal (${sp['usd']})</button>
+<button class="btn" type="submit">Continue to checkout (${sp['usd']})</button>
 <p id="sponsor-status" class="notice" hidden></p></form>
 <p class="muted">Slots per category are limited to two. If yours is full we tell you before charging, or refund. Questions: <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a>.</p>"""
     return page(cfg, "/advertise/", f"Advertise on {SITE}: fast-track review and sponsored slots",

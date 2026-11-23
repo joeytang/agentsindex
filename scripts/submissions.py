@@ -10,7 +10,7 @@
 approve: a listing goes into submitted.json (built on the next daily run);
          a sponsorship goes into promotions.json for offers.json's number of days.
          --paid-manually: a payment_unavailable order that was paid through a PayPal invoice or link.
-decline: a paid order still has to be refunded in PayPal; the capture id is printed.
+decline: a paid order still has to be refunded in its provider's dashboard (Dodo, Creem or PayPal); the payment id is printed.
 Emails stay in KV and are never written to the repo.
 """
 import json, subprocess, sys
@@ -111,7 +111,9 @@ def decline(sub_id, reason):
     put({**rec, "review": "declined", "reason": reason, "reviewed_at": datetime.now(timezone.utc).isoformat()})
     print(f"Declined. Email {rec['email']}: {reason}")
     if rec["status"] == "paid":
-        print(f"REFUND ${rec['price_usd']} in PayPal ({rec.get('paypal_mode')}), capture {rec.get('capture_id')}")
+        provider = rec.get("provider", "paypal")
+        mode = rec.get(f"{provider}_mode")
+        print(f"REFUND ${rec['price_usd']} in {provider} ({mode}), payment/capture {rec.get('capture_id')}")
 
 
 def main(argv):
