@@ -31,6 +31,8 @@ const SITE = "Agents Index";
 const CANONICAL_HOST = "agentsindex.org";
 // Search Console ownership file; served here because the assets layer would 307 it to a path without .html.
 const GOOGLE_VERIFICATION = "google3f267dface197e92.html";
+// Public half of the key that publishes org.agentsindex/* to the official MCP Registry (private key: ~/.config/agentsindex/).
+const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=W8E171RdOK0VLmcWDWXh5OetgQV4ihbslHBj0pCvLZI=";
 const MAX_LIMIT = 50;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600" };
 
@@ -216,6 +218,9 @@ export default {
     }
     if (url.pathname === `/${GOOGLE_VERIFICATION}`) {
       return new Response(`google-site-verification: ${GOOGLE_VERIFICATION}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
+    if (url.pathname === "/.well-known/mcp-registry-auth") {
+      return new Response(MCP_REGISTRY_AUTH, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
