@@ -117,7 +117,8 @@ def submitted_entry(sub):
         "remotes": remotes,
         "_registry": {"publishedAt": sub["approved"], "updatedAt": sub.get("updated") or sub["approved"]},
         "_submitted": {"approved": sub["approved"], "category": sub.get("category"),
-                       "a2a_url": sub.get("a2a_url", ""), "verified": bool(sub.get("verified"))},
+                       "a2a_url": sub.get("a2a_url", ""), "verified": bool(sub.get("verified")),
+                       **({"tags": sub["tags"]} if "tags" in sub else {})},
     }
 
 
@@ -127,6 +128,9 @@ def build_record(s, probe, hist, tranco=None, shared=frozenset(), pub_counts=Non
     sub = s.get("_submitted")
     if sub and sub.get("category"):
         primary = sub["category"]
+    if sub and "tags" in sub:  # set by hand at review, e.g. when the publisher corrects them
+        tags = sub["tags"]
+    tags = [t for t in tags if t != primary]
     reg = s.get("_registry", {})
     repo = (s.get("repository") or {}).get("url") or ""
     status = (probe or {}).get("status") or ("local" if s.get("packages") else "unknown")

@@ -40,7 +40,7 @@ CATEGORIES = [
     ("travel", "Travel, Maps & Places", "Maps, routes, flights, hotels and local places.",
      "travel* flight* hotel* map* geocod* route* location* places airbnb trip*"),
     ("health", "Health & Life Sciences", "Medical, clinical, fitness and biology data.",
-     "health* medical clinic* patient* fhir drug* pharma* biolog* gene* protein* fitness nutrition"),
+     "health* medical clinic* patient* fhir drug* pharma* biolog* gene genes genetic* genom* protein* fitness nutrition"),
     ("legal", "Legal & Compliance", "Contracts, regulations, compliance and policy.",
      "legal law* contract* compliance regulat* court* patent* gdpr policy"),
     ("hr", "HR & Recruiting", "Hiring, candidates, payroll and people ops.",

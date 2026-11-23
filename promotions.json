@@ -13,6 +13,12 @@
   "partners": [
     {
       "agent": "io-github-adsturbo-adsturbo"
+    },
+    {
+      "agent": "ai-kling-kling-ai-global-plugin"
+    },
+    {
+      "agent": "com-klingai-kling-ai-china-plugin"
     }
   ]
 }

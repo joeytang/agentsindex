@@ -77,7 +77,10 @@
     "description": "Official Kling AI Global Plugin for image and video creation through an OAuth-protected remote MCP endpoint. Supports image generation, video generation, reusable Elements, motion control, file uploads and task tracking. Uses Global Kling account credits; connect with a Global account.",
     "approved": "2026-11-23",
     "plan": "free",
-    "category": "image-video"
+    "category": "image-video",
+    "verified": true,
+    "tags": [],
+    "updated": "2026-11-23"
   },
   {
     "id": "smwrg7aqa6w0i4t",
@@ -88,7 +91,10 @@
     "description": "Official Kling AI China Plugin for image and video creation through an OAuth-protected remote MCP endpoint. Supports image generation, video generation, reusable Elements, motion control, file uploads and task tracking. Uses China Kling account credits; connect with a China account.",
     "approved": "2026-11-23",
     "plan": "free",
-    "category": "image-video"
+    "category": "image-video",
+    "verified": true,
+    "tags": [],
+    "updated": "2026-11-23"
   },
   {
     "id": "smwrgwbx61y1p0l",
@@ -152,5 +158,37 @@
     "approved": "2026-11-23",
     "plan": "free",
     "category": "developer"
+  },
+  {
+    "id": "smwsuzuq53m2o4f",
+    "name": "Foreclosure Data Hub MCP",
+    "url": "https://www.foreclosuredatahub.com/mcp",
+    "mcp_url": "https://www.foreclosuredatahub.com/api/mcp",
+    "repo": "https://github.com/foreclosuredatahub/foreclosuredatahub-mcp",
+    "description": "Search and count U.S. foreclosure filings, trustee and sheriff auctions, tax sales, tax delinquency, and bank-owned properties. The hosted MCP server requires an eligible Foreclosure Data Hub API key.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "real-estate"
+  },
+  {
+    "id": "smwt4w33o0c4h6w",
+    "name": "SalesTouch",
+    "url": "https://www.salestouch.io",
+    "mcp_url": "https://www.salestouch.io/api/mcp",
+    "repo": "https://github.com/antoineDsh/SalesTouch",
+    "description": "SalesTouch is the remote LinkedIn MCP that gives Claude, Codex, and other MCP-compatible AI agents the tools to find relevant prospects, research profiles and companies, start contextual conversations, and keep replies and follow-ups moving. You stay in control through scoped OAuth permissions, approvals for sensitive actions, daily limits, human-paced queues, cooldowns, and activity visibility.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smwtc3gz8420e52",
+    "name": "HY4 verification services",
+    "url": "https://hy4-verifier-services.surge.sh",
+    "a2a_url": "https://hy4-verifier-services.surge.sh/agent-card.json",
+    "description": "Public-source verification catalog with live Base-USDC x402 routes, an A2A card, machine-readable service descriptions, free preview tools and a ReceiptDesk receipt verifier. Fixed published prices, no account or KYC.",
+    "approved": "2026-11-23",
+    "plan": "free",
+    "category": "data"
   }
 ]
