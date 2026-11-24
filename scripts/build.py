@@ -62,11 +62,15 @@ def banned(r):
     return "" if not m or ALLOWED.search(text) else m.group(0).lower()
 
 
-def limit_indexable(agents, promoted):
-    """Keeps `indexable` on the first INDEX_PAGES (agents arrive best first) plus every reviewed or sponsored one."""
+def limit_indexable(agents, promoted, in_search=frozenset()):
+    """Keeps `indexable` on the first INDEX_PAGES (agents arrive best first) plus every reviewed or sponsored one.
+    Pages Google already shows in search (data/search_pages.json) always stay indexable."""
     out, left = [], INDEX_PAGES
     for r in agents:
         reviewed = r["source"] == "submitted" or r["slug"] in promoted
+        if r["slug"] in in_search:
+            out.append({**r, "indexable": True})
+            continue
         keep = r["indexable"] and (reviewed or left > 0)
         if keep and not reviewed:
             left -= 1
@@ -165,23 +169,24 @@ def main():
     promos = json.loads((ROOT / "promotions.json").read_text())
     best_lists = load_best()
     promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])} | picked_slugs(best_lists)
+    in_search = set(load("search_pages.json", {}))
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
     dropped = [f"{r['slug']} ({banned(r)})" for r in uniq if banned(r)]
     uniq = [r for r in uniq if not banned(r)]
     print(f"content policy: {len(dropped)} not listed: {', '.join(dropped)}")
     for r in uniq:
-        reviewed = r["source"] == "submitted" or r["slug"] in promoted  # approved by hand, so always listed
+        reviewed = r["source"] == "submitted" or r["slug"] in promoted or r["slug"] in in_search  # always listed
         if not reviewed and (not listed(r) or per_pub[r["publisher"]["id"]] >= PER_PUBLISHER
                              or per_status[r["status"]] >= QUOTA[r["status"]]):
             continue
         per_pub[r["publisher"]["id"]] += 1
         per_status[r["status"]] += 1
         agents.append(r)
-    agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted" or r["slug"] in promoted]
+    agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted" or r["slug"] in promoted or r["slug"] in in_search]
     offers = json.loads((ROOT / "offers.json").read_text())
     agents = badges.apply(agents, load("first_seen.json", {}), load("stars.json", {}), promos, now.strftime("%Y-%m-%d"))
-    agents = limit_indexable(agents, promoted)
+    agents = limit_indexable(agents, promoted, in_search)
     print(f"{len(uniq)} in registry, {len(agents)} listed, {sum(r['indexable'] for r in agents)} indexable")
     by_cat = defaultdict(list)
     for r in agents:

@@ -23,6 +23,7 @@ python3 scripts/fetch_registry.py || { echo "fetch failed"; exit 1; }
 python3 scripts/probe.py || { echo "probe failed"; exit 1; }
 # First-seen dates and GitHub stars feed the New / Popular badges; a failure keeps yesterday's data.
 ( set -a; . ~/.config/freellm/github.env; set +a; python3 scripts/signals.py ) || echo "signals failed, keeping old data"
+"$HOME/.local/bin/uv" run -q --with google-auth --with requests python3 scripts/search_pages.py || echo "search pages refresh failed, keeping old list"
 python3 scripts/build.py || { echo "build failed"; exit 1; }
 npx wrangler deploy || { echo "deploy failed"; exit 1; }
 # New sitemap URLs to IndexNow (Bing etc.); history in ~/seo-reports/agentsindex/indexnow.json.
