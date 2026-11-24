@@ -33,6 +33,9 @@ const CANONICAL_HOST = "agentsindex.org";
 const GOOGLE_VERIFICATION = "google3f267dface197e92.html";
 // Public half of the key that publishes org.agentsindex/* to the official MCP Registry (private key: ~/.config/agentsindex/).
 const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=W8E171RdOK0VLmcWDWXh5OetgQV4ihbslHBj0pCvLZI=";
+// Glama connector claim (thcbnu account; same token as freellm-mcp). Glama rechecks it, so keep it published.
+const GLAMA_PATHS = ["/.well-known/glama.json", "/mcp/.well-known/glama.json"];
+const GLAMA_CLAIM = { $schema: "https://glama.ai/mcp/schemas/connector.json", claim: "glama_claim_hXVq_1u6qVbYcF_o_TUNVHxkB_eQImWm" };
 const MAX_LIMIT = 50;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600" };
 
@@ -222,6 +225,7 @@ export default {
     if (url.pathname === "/.well-known/mcp-registry-auth") {
       return new Response(MCP_REGISTRY_AUTH, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
+    if (GLAMA_PATHS.includes(url.pathname)) return Response.json(GLAMA_CLAIM);
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
       if (url.pathname === "/api/submit") return await submitHandler(request, env, url.origin);
