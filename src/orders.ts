@@ -11,6 +11,7 @@ export interface OrdersEnv extends CreemEnv, dodo.DodoEnv {
   PAYPAL_MODE?: string; // off | sandbox | live
   PAYPAL_CLIENT_ID?: string;
   PAYPAL_CLIENT_SECRET?: string;
+  PAID_FEED_TOKEN?: string; // secret: the owner's payment watcher reads /api/admin/paid with it
 }
 
 type Plan = "free" | "fast_track" | "sponsor";
@@ -232,10 +233,33 @@ async function paypalCheckout(env: OrdersEnv, s: Submission, origin: string): Pr
   }
 }
 
+const PAID_INDEX_TTL_S = 180 * 24 * 3600;
+
 async function markPaid(env: OrdersEnv, s: Submission, ref: string): Promise<Submission> {
   const paid: Submission = { ...s, status: "paid", capture_id: ref, paid_at: new Date().toISOString() };
   await save(env, paid);
+  // One index key per payment, so the owner's watcher can list payments without scanning every submission.
+  const meta = { id: paid.id, plan: paid.plan, usd: paid.price_usd, provider: paid.provider || "", name: (paid.fields.name || paid.fields.agent || "").slice(0, 80) };
+  await env.SUBS.put(`paid:${paid.paid_at}:${paid.id}`, "1", { metadata: meta, expirationTtl: PAID_INDEX_TTL_S });
   return paid;
+}
+
+/** GET /api/admin/paid: payments recorded by markPaid, newest last. Bearer PAID_FEED_TOKEN; no emails. */
+export async function paidFeedHandler(request: Request, env: OrdersEnv): Promise<Response> {
+  const token = env.PAID_FEED_TOKEN || "";
+  const got = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token || got.length !== token.length) return err("Not found", 404);
+  let diff = 0;
+  for (let i = 0; i < token.length; i++) diff |= token.charCodeAt(i) ^ got.charCodeAt(i);
+  if (diff) return err("Not found", 404);
+  const keys: { name: string; metadata?: unknown }[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await env.SUBS.list({ prefix: "paid:", cursor });
+    keys.push(...page.keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return Response.json({ payments: keys.map((k) => ({ key: k.name, paid_at: k.name.split(":").slice(1, -1).join(":"), ...(k.metadata as object) })) });
 }
 
 async function confirmCreem(env: OrdersEnv, s: Submission): Promise<Response> {

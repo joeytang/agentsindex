@@ -2,7 +2,7 @@
 // the JSON API and a stateless MCP endpoint (Streamable HTTP, JSON responses)
 // so agents can search the index without crawling it.
 
-import { captureHandler, creemWebhookHandler, dodoWebhookHandler, statusHandler, submitHandler, upgradeHandler, type OrdersEnv } from "./orders";
+import { captureHandler, creemWebhookHandler, dodoWebhookHandler, paidFeedHandler, statusHandler, submitHandler, upgradeHandler, type OrdersEnv } from "./orders";
 import { badgeSvg } from "./badge";
 
 interface Env extends OrdersEnv {
@@ -232,6 +232,7 @@ export default {
       if (url.pathname === "/api/paypal/capture" || url.pathname === "/api/order/confirm") return await captureHandler(request, env);
       if (url.pathname === "/api/dodo/webhook") return await dodoWebhookHandler(request, env);
       if (url.pathname === "/api/creem/webhook") return await creemWebhookHandler(request, env);
+      if (url.pathname === "/api/admin/paid") return await paidFeedHandler(request, env);
       if (url.pathname.startsWith("/api/submission/")) {
         const [id, action] = url.pathname.slice("/api/submission/".length).split("/");
         if (action === "upgrade") return await upgradeHandler(request, env, id, url.origin);
