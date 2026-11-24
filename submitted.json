@@ -190,5 +190,26 @@
     "approved": "2026-11-23",
     "plan": "free",
     "category": "data"
+  },
+  {
+    "id": "smwtfdokn173b6w",
+    "name": "HumanCalls",
+    "url": "https://humancalls.ai",
+    "mcp_url": "https://humancalls.ai/mcp",
+    "repo": "https://github.com/Hire-Overseas/humancalls-mcp",
+    "description": "A trained person phones a US or Canadian business for your AI agent and returns typed answers, a summary, the recording and a transcript. $1 per connected minute, 10 free minutes.",
+    "approved": "2026-11-24",
+    "plan": "free",
+    "category": "communication"
+  },
+  {
+    "id": "smwtz5gcg106067",
+    "name": "ValuEdge Stock Screener",
+    "url": "https://valuedge.app/connect/stock-screener-mcp",
+    "mcp_url": "https://valuedge.app/mcp/screener",
+    "description": "Screen up to 60 NYSE/NASDAQ candidates by valuation and fundamentals and get up to 12 results for further research. This read-only ValuEdge connector requires ValuEdge OAuth to run a screen, follows account limits, and does not place trades.",
+    "approved": "2026-11-24",
+    "plan": "free",
+    "category": "finance"
   }
 ]
