@@ -142,7 +142,7 @@ def submit_form(offers, plan="free"):
 <label>Your email (we reply here; never shown)<input name="email" type="email" required maxlength="200"></label>
 <input class="hp" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
 <fieldset class="form"><legend><strong>Review</strong></legend>
-<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in turn, usually within 7 days.</span></label>
+<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in our weekly Monday batch, within 7 days.</span></label>
 <label class="opt"><input type="radio" name="plan" value="fast_track" {'checked' if plan == 'fast_track' else ''}> <span><strong>Fast-track, ${ft['usd']}</strong>: {e(ft['summary'])} Same checks as free; paying does not guarantee approval (declined = refunded).</span></label>
 </fieldset>
 <button class="btn" type="submit">Submit</button>

@@ -103,6 +103,8 @@ def approve(sub_id, category, verified, paid_manually=False):
         save_json("submitted.json", current + [listing])
         print(f"Listed {listing['name']}; live after the next build.")
     put({**rec, "review": "approved", "reviewed_at": datetime.now(timezone.utc).isoformat()})
+    if rec.get("upgrade_of"):  # the free submission it fast-tracked leaves the queue
+        put({**get(rec["upgrade_of"]), "review": "merged", "reviewed_at": datetime.now(timezone.utc).isoformat()})
     print(f"Tell {rec['email']} it is approved.")
 
 

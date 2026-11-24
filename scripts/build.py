@@ -13,6 +13,7 @@ from pages_best import best_index, best_page, load_best, picked_slugs  # noqa: E
 from pages_legal import privacy, refunds, terms  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
 from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
+from pages_queue import queue_stats, status_page  # noqa: E402
 import badges  # noqa: E402
 from render import SITE, TAGLINE  # noqa: E402
 
@@ -231,6 +232,8 @@ def main():
     write("/reports/state-of-mcp/index.html", state_report(cfg, report_stats(registry, probes), {k: len(v) for k, v in by_cat.items()}))
     write("/advertise/index.html", advertise(cfg, offers, submit_form(offers, plan="fast_track")))
     write("/submit/done/index.html", checkout_done(cfg))
+    write("/submit/status/index.html", status_page(cfg, offers))
+    write("/data/queue.json", json.dumps(queue_stats(registry, offers)))
     urls += [("/guides/", today), ("/reports/state-of-mcp/", today), ("/advertise/", "")]
     write("/categories/index.html", categories_index(cfg, by_cat))
     write("/search/index.html", search_page(cfg))

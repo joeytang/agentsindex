@@ -31,6 +31,8 @@ interface Submission {
   order_id?: string;
   capture_id?: string;
   paid_at?: string;
+  review?: "approved" | "declined" | "merged"; // set by scripts/submissions.py
+  upgrade_of?: string; // the free submission this fast-track order upgrades
 }
 
 const PLANS: Plan[] = ["free", "fast_track", "sponsor"];
@@ -307,5 +309,22 @@ export async function captureHandler(request: Request, env: OrdersEnv): Promise<
 export async function statusHandler(env: OrdersEnv, id: string): Promise<Response> {
   const s = await load(env, id);
   if (!s) return err("Unknown order.", 404);
-  return Response.json({ id: s.id, plan: s.plan, status: s.status });
+  return Response.json({ id: s.id, plan: s.plan, status: s.status, created: s.created, review: s.review || "open", name: s.fields.name || "" });
+}
+
+// Fast-track an open free submission: a new fast_track order carrying the same fields, paid through the usual checkout.
+export async function upgradeHandler(request: Request, env: OrdersEnv, id: string, origin: string): Promise<Response> {
+  if (request.method !== "POST") return err("POST only", 405);
+  const free = await load(env, id);
+  if (!free) return err("Unknown submission.", 404);
+  if (free.plan !== "free" || free.review) return err("Only a free submission that is still in the queue can be fast-tracked.", 409);
+  if (await rateLimited(env, request)) return err("Too many attempts from this address. Try again in an hour.", 429);
+  const s: Submission = {
+    id: newId(), plan: "fast_track", status: "awaiting_payment", created: new Date().toISOString(),
+    email: free.email, fields: free.fields, price_usd: PAID.fast_track.usd, upgrade_of: free.id,
+  };
+  const approve = (await dodoCheckout(env, s, origin)) || (await creemCheckout(env, s, origin)) || (await paypalCheckout(env, s, origin));
+  if (!approve) return err("Online payment is not open yet. Your free submission stays in the queue.", 503);
+  await save(env, s);
+  return Response.json({ id: s.id, status: s.status, approve_url: approve });
 }
