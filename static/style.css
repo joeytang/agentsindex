@@ -6,7 +6,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .top{border-bottom:1px solid var(--line);background:var(--card)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
-.brand{font-weight:700;font-size:18px;color:var(--ink);letter-spacing:-.01em}.mark{color:var(--accent)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--ink);letter-spacing:-.01em}.mark{display:block}
 nav a{margin-left:18px;color:var(--mute);font-size:15px}nav a.cta{color:var(--accent);font-weight:600}
 main{padding:28px 0 56px}
 h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.02em;margin:.2em 0 .4em}

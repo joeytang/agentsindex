@@ -31,7 +31,7 @@ def home(cfg, agents, by_cat, guides=(), best=()):
                "potentialAction": {"@type": "SearchAction", "target": cfg["site_url"] + "/search/?q={query}",
                                    "query-input": "required name=query"}}
     org_ld = {"@context": "https://schema.org", "@type": "Organization", "name": SITE, "url": cfg["site_url"] + "/",
-              "logo": cfg["site_url"] + "/favicon.svg"}
+              "logo": cfg["site_url"] + "/icon-512.png"}
     body = f"""<section class="hero">
 <h1>Find an AI agent that can do the job.</h1>
 <p class="lede">{st['total']:,} agents and MCP servers from the official registry. We connect to every remote one ourselves, list its real tools, and show whether it is up right now.</p>

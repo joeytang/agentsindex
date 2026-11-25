@@ -29,14 +29,16 @@ def page(cfg, path, title, description, body, ld=(), noindex=False):
 <link rel="canonical" href="{e(url)}">{robots}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description[:300])}">
-<meta property="og:url" content="{e(url)}"><meta name="twitter:card" content="summary">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{cfg['site_url']}/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css?v={cfg['build_id']}">
 <link rel="alternate" type="text/plain" title="LLM guide" href="/llms.txt">
 {''.join(jsonld(x) for x in ld)}
 </head><body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/"><span class="mark" aria-hidden="true">◆</span> {SITE}</a>
+<a class="brand" href="/"><img class="mark" src="/favicon.svg" width="26" height="26" alt=""> {SITE}</a>
 <nav><a href="/categories/">Categories</a><a href="/new/">New</a><a href="/popular/">Popular</a><a href="/guides/">Guides</a><a href="/developers/">API &amp; MCP</a><a class="cta" href="/submit/">List your agent</a></nav>
 </div></header>
 <main class="wrap">{body}</main>
