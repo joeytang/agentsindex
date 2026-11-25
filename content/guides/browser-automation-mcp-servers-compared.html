@@ -1,0 +1,59 @@
+<!-- {"slug": "browser-automation-mcp-servers-compared", "title": "Browser Use vs Cloudbrowser vs Playwright MCP: Browser Automation Servers Compared", "description": "We probed the official browser automation MCP servers. Browser Use hands a goal to an agent; Cloudbrowser gives the model clicks and keystrokes. Where Playwright MCP, Browserbase, Browserless and Kernel fit.", "query": "browser automation mcp server", "updated": "2026-11-25", "faq": [{"q": "What is the difference between Browser Use MCP and Playwright MCP?", "a": "Browser Use's hosted server takes a task in plain language and runs it with its own agent in a cloud browser; your model starts the session and polls for the result. Playwright MCP is listed in the official registry as an npm package, @playwright/mcp, that you run yourself. We probed Browser Use's hosted server; we have not run the Playwright package, so we have not seen its tools."}, {"q": "Which browser MCP servers can I add by URL without installing anything?", "a": "Of the official servers we track, Browser Use (https://api.browser-use.com/v3/mcp), Cloudbrowser (https://mcp.cloudbrowser.ai), Browserless (https://mcp.browserless.io/mcp), Kernel (https://mcp.onkernel.com/mcp) and Browser.lol (https://api.browser.lol/mcp) are hosted. All of them answered our daily probe in our window; Browserless, Kernel and Browser.lol ask you to sign in before they list tools."}, {"q": "Do these servers need an account?", "a": "Browser Use's tool descriptions refer to an authenticated project and Cloudbrowser's to a connected CloudBrowser account; Browserless, Kernel and Browser.lol ask you to sign in before they list tools. Our probe listed the tools of Browser Use and Cloudbrowser without signing in, but we did not call any tool."}, {"q": "Can an agent use a site I am logged in to?", "a": "Browser Use lists cloud browser profiles that, in its own tool description, store persistent authentication such as cookies. Cloudbrowser has saved sessions you can resume. Only use these for accounts you own or are allowed to automate."}]} -->
+<p>Browser automation MCP servers come in two designs. Some hand your model the browser: it navigates, reads the page, clicks and types, one tool call per step. Others hand the whole job to an agent of their own: your model describes the goal, then waits for the result. On 2026-11-24 our probe connected to the official hosted servers and read their tool lists. <strong>Cloudbrowser</strong> listed <strong>18</strong> step-by-step tools. <strong>Browser Use</strong> listed <strong>7</strong> tools, all for running and following agent sessions. This page compares the two designs and places the other official servers, using only what we saw on the wire or in their registry entries.</p>
+
+<h2>How we compared them</h2>
+<p>Every listing on Agents Index is probed daily. For a hosted server, the probe sends the MCP <code>initialize</code> request to the endpoint in the provider's official registry entry, then asks for <code>tools/list</code>. We record whether it answered, the name and version it reported, and its tools. We did not call any tool, start a browser or install a package, so this page says nothing about reliability on real sites, speed or price.</p>
+
+<h2>Side-by-side</h2>
+<table>
+<thead><tr><th></th><th>Browser Use</th><th>Cloudbrowser</th><th>Playwright MCP</th></tr></thead>
+<tbody>
+<tr><td>Where it runs</td><td>Hosted: <code>https://api.browser-use.com/v3/mcp</code></td><td>Hosted: <code>https://mcp.cloudbrowser.ai</code></td><td>On your machine: npm <code>@playwright/mcp</code></td></tr>
+<tr><td>Design</td><td>Give a task to Browser Use's agent</td><td>Your model drives the browser step by step</td><td>Package you run yourself; not probed</td></tr>
+<tr><td>Version reported</td><td>3.0.0 (<code>browser-use-v3-agent</code>)</td><td>0.1.17</td><td>Not probed</td></tr>
+<tr><td>Tools we saw</td><td>7</td><td>18</td><td>Not probed</td></tr>
+<tr><td>Multi-turn work</td><td><code>send_task</code> to an idle keep-alive session</td><td>Keep a browser open and connect to it again</td><td>Not probed</td></tr>
+<tr><td>Staying signed in</td><td>Cloud browser profiles (<code>list_browser_profiles</code>)</td><td>Saved sessions (<code>resume_saved_session</code>)</td><td>Not probed</td></tr>
+<tr><td>Let a human look or take over</td><td>A live URL, per the <code>get_session</code> description</td><td>Remote desktop (<code>start_remote_desktop</code>)</td><td>Not probed</td></tr>
+<tr><td>Screenshots</td><td>No tool for it in the list</td><td><code>take_screenshot</code></td><td>Not probed</td></tr>
+</tbody>
+</table>
+
+<h2>Browser Use: describe the goal, poll for the result</h2>
+<p><a href="/agents/com-browser-use-browser-use/">Browser Use's server</a> reports itself as a "session-based agent with sandbox execution, workspaces, and keep-alive support". Its seven tools are <code>run_session</code>, <code>send_task</code>, <code>get_session</code>, <code>get_session_messages</code>, <code>stop_session</code>, <code>list_sessions</code> and <code>list_browser_profiles</code>. Your model never clicks anything. It starts a session with a task, then calls <code>get_session</code> repeatedly until the status says the task is done. <code>send_task</code> continues in the same session, and <code>stop_session</code> can stop just the current task and leave the session idle for the next one. <code>list_sessions</code> includes cost information, per its description.</p>
+<p>By design this keeps your model's context small: it sees a goal and a result, not every page along the way. The trade-off is control. If the job goes wrong halfway, your model learns about it from the agent's messages rather than from the page.</p>
+
+<h2>Cloudbrowser: every click is a tool call</h2>
+<p><a href="/agents/ai-cloudbrowser-mcp/">Cloudbrowser's server</a> listed 18 tools in four groups:</p>
+<ul>
+<li><strong>Browsers:</strong> <code>open_browser</code>, <code>close_browser</code>, <code>get_browsers</code>, <code>connect_to_browser</code>, <code>disconnect_browser</code>, <code>get_connected_browsers</code>.</li>
+<li><strong>Page actions:</strong> <code>navigate_to_url</code>, <code>get_page_content</code>, <code>get_elements</code>, <code>click_element</code>, <code>type_text</code>, <code>take_screenshot</code>.</li>
+<li><strong>Saved sessions:</strong> <code>get_saved_sessions</code>, <code>resume_saved_session</code>, <code>remove_saved_session</code>.</li>
+<li><strong>Watching:</strong> <code>start_remote_desktop</code>, <code>stop_remote_desktop</code>, and <code>browser_workspace</code>, which shows active browsers and saved sessions beside the conversation.</li>
+</ul>
+<p>Your model sees each page and decides each step, which is what you want when the path is not predictable or you need to check the page before acting. Several tool descriptions tell the model to act only on sites and accounts the user owns or is allowed to use. A browser keeps running after <code>disconnect_browser</code>; <code>close_browser</code> stops it.</p>
+
+<h2>The other official servers</h2>
+<ul>
+<li><strong><a href="/agents/io-github-microsoft-playwright-mcp/">Playwright MCP</a></strong> (<code>@playwright/mcp</code>) and <strong><a href="/agents/io-github-browserbase-mcp-server-browserbase/">Browserbase</a></strong> (<code>@browserbasehq/mcp-server-browserbase</code>) are listed in the official registry as packages you run yourself. Our probe does not install packages, so we have not seen their tools.</li>
+<li><strong><a href="/agents/io-browserless-mcp/">Browserless</a></strong> (<code>https://mcp.browserless.io/mcp</code>, also npm <code>@browserless.io/mcp</code>), <strong><a href="/agents/com-onkernel-kernel-mcp-server/">Kernel</a></strong> (<code>https://mcp.onkernel.com/mcp</code>) and <strong><a href="/agents/lol-browser-browser/">Browser.lol</a></strong> (<code>https://api.browser.lol/mcp</code>) are hosted and answered every probe in our window, but ask you to sign in before they list tools.</li>
+<li><strong><a href="/agents/com-microsoft-playwright-cloud-browsers/">Microsoft Playwright cloud browsers</a></strong> has an endpoint template that contains your Azure region and workspace id, so there is no single URL we could probe.</li>
+</ul>
+<p>See <a href="/best/browser-automation-mcp-servers/">the best browser automation MCP servers</a> for the hand-checked list with what each one is best at.</p>
+
+<h2>Which design to choose</h2>
+<table>
+<thead><tr><th>You want...</th><th>Choose</th></tr></thead>
+<tbody>
+<tr><td>To hand off a whole web task and get the result back</td><td>An agent-style server such as Browser Use</td></tr>
+<tr><td>Your model to see each page and decide each step</td><td>A step-by-step server such as Cloudbrowser</td></tr>
+<tr><td>A person to watch or take over when a login or CAPTCHA appears</td><td>Cloudbrowser's remote desktop</td></tr>
+</tbody>
+</table>
+<p>Add a hosted server by pasting its endpoint into your client: see our guides for <a href="/guides/add-custom-connector-to-claude/">Claude</a>, <a href="/guides/add-mcp-server-to-claude-code/">Claude Code</a>, <a href="/guides/add-mcp-server-to-cursor/">Cursor</a> and <a href="/guides/add-mcp-server-to-vs-code/">VS Code</a>. Before letting an agent act on real accounts, read our <a href="/guides/mcp-server-security-checklist/">MCP server security checklist</a>. Each agent page shows the latest probe result and tool list, updated daily, and you can leave a review there if you have used the server.</p>
+
+<h2>Sources</h2>
+<ul>
+<li>Agents Index probe results of 2026-11-24 for each hosted server (<code>initialize</code> and <code>tools/list</code> against the endpoint in the official registry entry), shown on each agent page. Quoted phrases come from the servers' own tool and server descriptions.</li>
+<li><a href="https://registry.modelcontextprotocol.io/">Official MCP Registry</a> entries: com.browser-use/browser-use, ai.cloudbrowser/mcp, io.github.microsoft/playwright-mcp, io.github.browserbase/mcp-server-browserbase, io.browserless/mcp, com.onkernel/kernel-mcp-server, lol.browser/browser, com.microsoft/playwright-cloud-browsers.</li>
+</ul>

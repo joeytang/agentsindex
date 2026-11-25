@@ -153,7 +153,7 @@ def agent_page(cfg, r, related):
 <div class="cols"><div class="main">
 {tools_block(r)}
 <section id="connect"><h2>Connect it</h2>{snippets or '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'}</section>
-{reviews_block(r)}
+{reviews_block(cfg, r)}
 <section><h2>Questions</h2>{faq_html}</section>
 </div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a> · <a href="/advertise/">Sponsor it</a>.</p>{embed_block(cfg, r, review_badge_snippet(cfg, r))}</aside></div>
 {f'<section><h2>Similar in {e(cat[1])}</h2><ul class="cards">{rel}</ul></section>' if rel else ''}

@@ -164,6 +164,11 @@ if (reviewForm) {
     document.getElementById("review-who").textContent = `Signed in as ${c.given_name || c.name || "a Google user"}. Your review will show your first name and last initial.`;
     submitBtn.disabled = false;
   };
+  // Google's script reads data-callback once when it loads, so it must load after the callback exists.
+  const gsi = document.createElement("script");
+  gsi.src = "https://accounts.google.com/gsi/client";
+  gsi.async = true;
+  document.head.appendChild(gsi);
   reviewForm.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     if (!credential) { show("Sign in with Google first."); return; }
@@ -175,7 +180,7 @@ if (reviewForm) {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) { show(body.error || "Something went wrong. Please try again."); submitBtn.disabled = false; return; }
       reviewForm.reset();
-      show(`Thanks, ${body.name}. We check every review before it appears, so yours will show up on the agent's page once it has been checked.`);
+      show(`Thanks, ${String(body.name).replace(/\.$/, "")}. We check every review before it appears, so yours will show up on the agent's page once it has been checked.`);
     } catch {
       show("Network error. Please try again.");
       submitBtn.disabled = false;

@@ -1,5 +1,7 @@
 """User reviews: approved ones live in reviews.json (written by scripts/reviews.py), the form at /review/.
 Reviews sit beside the evidence score and never change it or the rank."""
+from urllib.parse import quote
+
 from render import SITE, e, page
 
 GOOGLE_CLIENT_ID = "850186126676-4bb1nru8tp8reggeet9nfa6kv0ahpf2t.apps.googleusercontent.com"  # same as src/reviews.ts
@@ -24,22 +26,28 @@ def stars(n):
     return f'<span class="stars" aria-label="{n} out of 5 stars">{"★" * n}{"☆" * (5 - n)}</span>'
 
 
-def review_item(rv):
+def review_item(cfg, r, rv):
     labels = [lbl for lbl, on in (("Invited by the publisher", rv.get("invited")), ("Received an incentive", rv.get("incentive"))) if on]
     tags = "".join(f' · <span class="tag">{e(x)}</span>' for x in labels)
     use = f'<p class="muted">Uses it for: {e(rv["use_case"])}</p>' if rv.get("use_case") else ""
     reply = f'<blockquote class="reply"><strong>Publisher reply:</strong> {e(rv["reply"]["text"])}</blockquote>' if rv.get("reply") else ""
     return (f'<li class="review"><div>{stars(rv["rating"])} <strong>{e(rv.get("title") or "")}</strong></div>'
-            f'<p>{e(rv["body"])}</p>{use}<p class="muted">{e(rv["name"])} · {e(rv["date"])}{tags}</p>{reply}</li>')
+            f'<p>{e(rv["body"])}</p>{use}<p class="muted">{e(rv["name"])} · {e(rv["date"])}{tags} · <a href="{e(report_href(cfg, r, rv))}">Report</a></p>{reply}</li>')
 
 
-def reviews_block(r):
+def report_href(cfg, r, rv):
+    subject = f"Report review {rv['id']} of {r['slug']}"
+    body = f"Review {rv['id']} on {cfg['site_url']}/agents/{r['slug']}/#reviews\n\nWhat is wrong with it:\n"
+    return f"mailto:{cfg['contact_email']}?subject={quote(subject)}&body={quote(body)}"
+
+
+def reviews_block(cfg, r):
     write = f'<a class="btn ghost" href="/review/?agent={e(r["slug"])}">Write a review</a>'
     if not r.get("rating"):
         return (f'<section id="reviews"><h2>Reviews</h2><p>No reviews yet. Have you used {e(r["title"])}? '
                 f'Tell other developers how it went; you sign in with Google and it takes two minutes.</p><p>{write}</p></section>')
     rt = r["rating"]
-    items = "".join(review_item(rv) for rv in r["reviews"])
+    items = "".join(review_item(cfg, r, rv) for rv in r["reviews"])
     return (f'<section id="reviews"><h2>Reviews</h2><p>{stars(rt["avg"])} <strong>{rt["avg"]}</strong> out of 5 from '
             f'{rt["count"]} review{"s" if rt["count"] != 1 else ""}. Reviews are from users signed in with Google, checked before they appear, '
             f'and kept separate from the <a href="/methodology/#score">evidence score</a>.</p><ul class="reviews">{items}</ul><p>{write}</p></section>')
@@ -67,8 +75,7 @@ def review_page(cfg):
     rating = "".join(f'<label class="opt"><input type="radio" name="rating" value="{n}" required> <span>{stars(n)} {n}</span></label>' for n in range(5, 0, -1))
     body = f"""<h1>Review <a id="review-agent" href="/">this agent</a></h1>
 <p class="lede">Tell other developers what it was like to use. One review per Google account per agent; you can come back and update it.</p>
-<script src="https://accounts.google.com/gsi/client" async></script>
-<div id="g_id_onload" data-client_id="{GOOGLE_CLIENT_ID}" data-callback="onGoogleSignIn" data-auto_prompt="false" data-itp_support="true"></div>
+<div id="g_id_onload" data-client_id="{GOOGLE_CLIENT_ID}" data-callback="onGoogleSignIn" data-auto_prompt="true" data-cancel_on_tap_outside="false" data-itp_support="true" data-use_fedcm_for_prompt="true"></div>
 <p><strong>1. Sign in with Google</strong> so we know each review comes from a real person. We show your first name and last initial, never your email.</p>
 <div class="g_id_signin" data-type="standard" data-text="signin_with" data-shape="pill"></div><p id="review-who" class="muted"></p>
 <form id="review-form" class="form"><input type="hidden" name="agent"><input type="hidden" name="invite">
