@@ -38,7 +38,7 @@ def page(cfg, path, title, description, body, ld=(), noindex=False):
 {''.join(jsonld(x) for x in ld)}
 </head><body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/"><img class="mark" src="/favicon.svg" width="26" height="26" alt=""> {SITE}</a>
+<a class="brand" href="/"><picture><source srcset="/mark-dark.svg" media="(prefers-color-scheme: dark)"><img class="mark" src="/favicon.svg" width="26" height="26" alt=""></picture> {SITE}</a>
 <nav><a href="/categories/">Categories</a><a href="/new/">New</a><a href="/popular/">Popular</a><a href="/guides/">Guides</a><a href="/developers/">API &amp; MCP</a><a class="cta" href="/submit/">List your agent</a></nav>
 </div></header>
 <main class="wrap">{body}</main>
