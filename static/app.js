@@ -38,7 +38,7 @@ if (results) {
 
 // Submission and order forms (/submit/, /advertise/). Paid plans redirect to the payment provider's checkout.
 const MESSAGES = {
-  pending: (id) => `Thanks! Your submission is in the review queue (reference ${id}). Free submissions are reviewed in our weekly batch and we reply by email.`,
+  pending: (id) => `Thanks! Your submission is in the review queue (reference ${id}). Free submissions are reviewed in the order received, with no promised date; we reply by email.`,
   payment_unavailable: (id) => `Received (reference ${id}). Online payment is not open yet, so we will email you a payment link within one business day. Nothing has been charged.`,
 };
 function wireForm(formId, statusId) {
@@ -92,17 +92,10 @@ if (done) {
   }
 }
 
-// Submission status page: real queue numbers from /data/queue.json and the next weekly batch date.
+// Submission status page: real queue numbers from /data/queue.json. Free reviews have no promised date.
 const queue = document.getElementById("queue-status");
 if (queue) {
   const id = new URLSearchParams(location.search).get("id") || "";
-  const nextBatch = (q) => {
-    const d = new Date();
-    let days = (q.batch_weekday + 1 - d.getUTCDay() + 7) % 7; // JS getUTCDay: Sunday = 0; batch_weekday uses Monday = 0
-    if (days === 0 && d.getUTCHours() >= q.batch_utc_hour) days = 7;
-    d.setUTCDate(d.getUTCDate() + days);
-    return d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
-  };
   const line = (strong, rest) => { const p = document.createElement("p"); const b = document.createElement("strong"); b.textContent = strong; p.append(b, " ", rest); return p; };
   Promise.all([
     fetch(`/api/submission/${encodeURIComponent(id)}`).then((r) => r.json().then((b) => ({ ok: r.ok, b }))),
@@ -113,12 +106,12 @@ if (queue) {
     if (b.review === "approved") { queue.append(line("Approved.", "Your page goes live on the next daily refresh.")); return; }
     if (b.review === "declined") { queue.append(line("Reviewed.", "We could not list it this time; the reason is in our email.")); return; }
     if (b.review === "merged" || b.plan !== "free") {
-      queue.append(line("Fast-track.", b.status === "paid" ? "Paid; we review it within 1 business day." : "Waiting for payment to complete."));
+      queue.append(line("Fast-track.", b.status === "paid" ? "Paid; we review it within 1 business day, then it spends 7 days in the Sponsored slot." : "Waiting for payment to complete."));
       return;
     }
     queue.append(
       line("Review queue this week:", `${q.week_new.toLocaleString("en-US")} new and updated servers from the official MCP Registry, plus direct submissions.`),
-      line("Next free review batch:", `${nextBatch(q)}. Free submissions are reviewed once a week, in order.`),
+      line("Free review:", "in the order received. We do not promise a date; we email you when it is done."),
     );
     if (!q.fast_track_open) return;
     const box = document.getElementById("queue-upgrade");

@@ -50,7 +50,9 @@ def home(cfg, agents, by_cat, guides=(), best=()):
 
 def sponsor_slot(items, where):
     """Labeled paid slot, kept outside the ranking. Empty slot advertises itself."""
-    paid = [r for r in items if "sponsored" in r.get("badges", [])][:2]
+    # Paying sponsors before our own house slot; at most three.
+    paid = sorted((r for r in items if "sponsored" in r.get("badges", [])),
+                  key=lambda r: r["sponsor"].get("order") == "house")[:3]
     if paid:
         return f'<section class="sponsor-row"><h2>Sponsored</h2><ul class="cards">{"".join(card(r) for r in paid)}</ul></section>'
     return (f'<aside class="sponsor-row"><a class="sponsor-empty" href="/advertise/">Sponsored slot available {e(where)}: '
@@ -115,7 +117,7 @@ def methodology(cfg):
 <h2 id="policy">What we don't list</h2>
 <p>Agents for sexual or adult content, and face-swap, deepfake or other tools that alter real people's faces, are not listed, whatever their score. Tools that detect or moderate such content are welcome.</p>
 <h2 id="neutrality">Neutrality</h2>
-<p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (it only makes us look sooner; the listing still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank.</p>
+<p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (we look sooner and the listing spends 7 days in the Sponsored slot; it still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank.</p>
 <h2 id="badges">Badges</h2>
 <ul><li><strong>Official</strong>: the endpoint is on the publisher's own registry-verified domain, and that domain is not a shared hosting platform.</li>
 <li><strong>Popular</strong>: the source repository has 500 or more GitHub stars, or the publisher's domain is in the Tranco top 10,000.</li>
@@ -142,7 +144,7 @@ def submit_form(offers, plan="free"):
 <label>Your email (we reply here; never shown)<input name="email" type="email" required maxlength="200"></label>
 <input class="hp" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
 <fieldset class="form"><legend><strong>Review</strong></legend>
-<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in our weekly Monday batch, within 7 days.</span></label>
+<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in the order received, with no promised date.</span></label>
 <label class="opt"><input type="radio" name="plan" value="fast_track" {'checked' if plan == 'fast_track' else ''}> <span><strong>Fast-track, ${ft['usd']}</strong>: {e(ft['summary'])} Same checks as free; paying does not guarantee approval (declined = refunded).</span></label>
 </fieldset>
 <button class="btn" type="submit">Submit</button>

@@ -182,7 +182,7 @@ def advertise(cfg, offers, form_html):
     body = f"""<h1>Advertise and fast-track</h1>
 <p class="lede">{SITE} is read by developers choosing an agent and by AI assistants answering "which agent can do X". The ranking stays evidence-only, so it keeps meaning something. Here is what you can buy, and what you can't.</p>
 <ul class="plans">
-<li><h3>Free listing</h3><div class="price">$0</div><p>Publish to the MCP Registry or <a href="/submit/">submit</a>. Reviewed in turn, usually within 7 days.</p></li>
+<li><h3>Free listing</h3><div class="price">$0</div><p>Publish to the MCP Registry or <a href="/submit/">submit</a>. Reviewed in the order received. We do not promise a date: the queue moves only as fast as we can check each one by hand.</p></li>
 <li><h3>{e(ft['name'])}</h3><div class="price">${ft['usd']}</div><p>{e(ft['summary'])} Declined submissions are refunded. Links on a fast-tracked page are marked <code>rel="sponsored"</code>.</p><p><a class="btn" href="#order">Order</a></p></li>
 <li><h3>{e(sp['name'])}</h3><div class="price">${sp['usd']}<small> / {sp["days"]} days</small></div><p>{e(sp['summary'])} Labeled "Sponsored", link marked <code>rel="sponsored"</code>.</p><p><a class="btn" href="#sponsor">Order</a></p></li>
 <li><h3>Partner</h3><div class="price">Free</div><p>Claim your listing and add our README badge. You get the Partner badge on your page and in every list.</p><p><a href="/submit/#claim">Claim</a></p></li>

@@ -29,7 +29,7 @@ def terms(cfg, offers):
 <li>We may edit, re-categorize or remove any listing, for example if it is broken, misleading, unsafe or unlawful.</li>
 <li>You may read and cite the site and the JSON API, with a link back. Do not overload the site or the API.</li></ul>
 <h2>Paid services</h2>
-<ul><li><strong>{e(ft['name'])}, ${ft['usd']} (one-time):</strong> {e(ft['summary'])} It buys review speed, not approval, ranking or score. A declined submission is refunded in full. Outbound links on a paid listing carry rel="sponsored", as search engines require.</li>
+<ul><li><strong>{e(ft['name'])}, ${ft['usd']} (one-time):</strong> {e(ft['summary'])} It buys review speed and the 7-day Sponsored slot, not approval, ranking or score. A declined submission is refunded in full. Outbound links on a paid listing carry rel="sponsored", as search engines require.</li>
 <li><strong>{e(sp['name'])}, ${sp['usd']} for {sp['days']} days (one-time, does not renew):</strong> {e(sp['summary'])} It does not change any score or ranking. We may decline a sponsor whose agent breaks these terms, in which case we refund.</li>
 <li>Prices are in US dollars. {DODO_TERMS if dodo_live(offers) else PAYPAL_TERMS}</li>
 <li>Refunds follow our <a href="/refunds/">refund policy</a>.</li></ul>

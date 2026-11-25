@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from categories import BY_SLUG  # noqa: E402
+from model import slugify, submitted_entry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMESPACE = "eb3e6923ddd7466185fbd7d4660e0654"
@@ -77,6 +78,15 @@ def agent_slug(value):
     return parts[parts.index("agents") + 1] if "agents" in parts[:-1] else parts[-1]
 
 
+def feature(sub_id, listing, days):
+    entry = {"agent": slugify(submitted_entry(listing)["name"]), "until": (date.today() + timedelta(days=days)).isoformat(),
+             "categories": [listing["category"]] if listing.get("category") else [], "home": True, "order": sub_id}
+    promos = load_json("promotions.json")
+    kept = [p for p in promos["sponsored"] if p.get("order") != sub_id]
+    save_json("promotions.json", {**promos, "sponsored": kept + [entry]})
+    print(f"Sponsored slot for {entry['agent']} until {entry['until']}")
+
+
 def approve(sub_id, category, verified, paid_manually=False):
     rec = get(sub_id)
     if paid_manually and rec["status"] == "payment_unavailable":
@@ -102,6 +112,8 @@ def approve(sub_id, category, verified, paid_manually=False):
         current = [x for x in load_json("submitted.json") if x["id"] != sub_id]
         save_json("submitted.json", current + [listing])
         print(f"Listed {listing['name']}; live after the next build.")
+        if rec["plan"] == "fast_track":  # fast-track includes a short run in the Sponsored slot
+            feature(sub_id, listing, load_json("offers.json")["fast_track"]["featured_days"])
     put({**rec, "review": "approved", "reviewed_at": datetime.now(timezone.utc).isoformat()})
     if rec.get("upgrade_of"):  # the free submission it fast-tracked leaves the queue
         put({**get(rec["upgrade_of"]), "review": "merged", "reviewed_at": datetime.now(timezone.utc).isoformat()})
