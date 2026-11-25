@@ -1,0 +1,71 @@
+{
+  "slug": "payments-mcp-servers",
+  "category": "finance",
+  "title": "Best payments MCP servers",
+  "description": "Hand-checked official MCP servers for Stripe, PayPal, Paddle, Checkout.com, GoCardless and Dodo Payments, with live status from our daily probe.",
+  "updated": "2026-11-25",
+  "intro": "These let an agent work with the payment provider you already use: look up customers and payments, create payment links or invoices, issue refunds and read billing data. Every pick is published by the provider itself, so the agent acts with your own account and the provider's permissions. Start with read-only or test-mode keys, and add write access only when you are sure what the agent should be allowed to do with real money.",
+  "picks": [
+    {
+      "id": "com.stripe/mcp",
+      "for": "Stripe accounts",
+      "why": "Stripe's official hosted server: customers, products, prices, payment links, invoices, refunds and searches over the Stripe API and docs.",
+      "name": "Stripe MCP"
+    },
+    {
+      "id": "com.paypal.mcp/mcp",
+      "for": "PayPal business accounts",
+      "why": "PayPal's own hosted server for invoices, orders, refunds, subscriptions and transaction reports.",
+      "name": "PayPal MCP"
+    },
+    {
+      "id": "io.github.paypal/paypal-mcp-server",
+      "for": "Running PayPal locally",
+      "why": "The same PayPal tools as a package you run on your own machine (npm @paypal/mcp), for when you prefer to keep credentials local.",
+      "name": "PayPal MCP (local)"
+    },
+    {
+      "id": "com.paddle/mcp",
+      "for": "Paddle Billing",
+      "why": "Paddle's official server for pricing, subscriptions, transactions, revenue reports and webhooks. A separate sandbox endpoint is listed too, for safe testing.",
+      "name": "Paddle MCP"
+    },
+    {
+      "id": "io.github.checkout/mcp",
+      "for": "Checkout.com merchants",
+      "why": "Checkout.com's server combines search over its docs and API reference with tools to manage payments, refunds and payment links.",
+      "name": "Checkout.com MCP"
+    },
+    {
+      "id": "com.gocardless/gc-mcp",
+      "for": "Direct debit with GoCardless",
+      "why": "GoCardless's official server for mandates, payments, subscriptions, refunds and payouts.",
+      "name": "GoCardless MCP"
+    },
+    {
+      "id": "io.github.dodopayments/dodopayments-api",
+      "for": "Dodo Payments merchants",
+      "why": "Dodo Payments' hosted server covers payments, subscriptions, customers, products, refunds, license keys and usage billing.",
+      "name": "Dodo Payments API"
+    }
+  ],
+  "how": "We searched the official MCP Registry for payment, billing and checkout tools and kept servers published by the payment provider itself, checked by their endpoint domain or official GitHub organisation; third-party wrappers are left out. All hosted endpoints are probed daily; 'auth' means the endpoint answered and asked for credentials, which is expected for servers bound to a merchant account.",
+  "faq": [
+    {
+      "q": "Can an agent move real money through these servers?",
+      "a": "Yes, if the key or account you connect allows it: tools such as refunds, payouts or payment links act on live funds. Use a test-mode or sandbox key while you try a server, and give the live connection only the permissions the agent needs."
+    },
+    {
+      "q": "Is there an official Square, Adyen or Razorpay MCP server?",
+      "a": "Not in the official MCP Registry as of this update. Community servers for some of them may appear in the full Finance & Payments category; check who publishes them before connecting a merchant account."
+    },
+    {
+      "q": "Which one should I pick?",
+      "a": "The one for the provider you already take payments with. These servers do not process payments on their own; they work with an existing merchant account."
+    },
+    {
+      "q": "Do these servers cost anything?",
+      "a": "The servers are offered by the providers at no extra charge. Normal transaction fees for your payment account still apply to anything the agent does."
+    }
+  ]
+}
