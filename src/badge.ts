@@ -9,10 +9,22 @@ const STATUS: Record<string, [string, string]> = {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const width = (s: string) => Math.round(s.length * 6.4 + 14);
 
-export function badgeSvg(rec: { status: string; tools: unknown[] } | null): Response {
+type BadgeRecord = { status: string; tools: unknown[]; rating?: { avg: number; count: number } | null };
+
+/** style "reviews": "★ 4.6 · 12 reviews", or an invitation to write the first one. */
+function rightSide(rec: BadgeRecord | null, style: string): [string, string] {
+  if (!rec) return ["Not listed", "#999"];
+  if (style === "reviews") {
+    const r = rec.rating;
+    return r && r.count ? [`★ ${r.avg.toFixed(1)} · ${r.count} review${r.count === 1 ? "" : "s"}`, "#b7791f"] : ["Write a review", "#2b6cb0"];
+  }
+  const [label, color] = STATUS[rec.status] || ["Listed", "#555"];
+  return [rec.tools?.length ? `${label} · ${rec.tools.length} tools` : label, color];
+}
+
+export function badgeSvg(rec: BadgeRecord | null, style = "status"): Response {
   const left = "Agents Index";
-  const [label, color] = rec ? STATUS[rec.status] || ["Listed", "#555"] : ["Not listed", "#999"];
-  const right = rec && rec.tools?.length ? `${label} · ${rec.tools.length} tools` : label;
+  const [right, color] = rightSide(rec, style);
   const lw = width(left), rw = width(right), w = lw + rw;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="${esc(left)}: ${esc(right)}">
 <title>${esc(left)}: ${esc(right)}</title><clipPath id="r"><rect width="${w}" height="20" rx="3"/></clipPath>

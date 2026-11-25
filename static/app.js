@@ -134,3 +134,51 @@ if (queue) {
     });
   }).catch(() => (queue.textContent = "Connection problem. Please reload the page."));
 }
+
+// Review form (/review/?agent=<slug>[&invite=<code>]): Google sign-in, then POST /api/review.
+// Reviews are published after moderation; the Google token is sent once and never stored here.
+const reviewForm = document.getElementById("review-form");
+if (reviewForm) {
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("agent") || "";
+  const say = document.getElementById("review-status");
+  const submitBtn = reviewForm.querySelector("button[type=submit]");
+  const show = (text) => { say.hidden = false; say.textContent = text; };
+  let credential = "";
+  reviewForm.elements.agent.value = slug;
+  reviewForm.elements.invite.value = params.get("invite") || "";
+  fetch(`/api/agent/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).then((a) => {
+    const link = document.getElementById("review-agent");
+    if (!a) { link.textContent = "an agent"; show("We could not find that agent. Open the review link from its page on Agents Index."); return; }
+    link.textContent = a.title;
+    link.href = `/agents/${encodeURIComponent(slug)}/`;
+    document.title = `Review ${a.title} | Agents Index`;
+  }).catch(() => {});
+  const claimsOf = (jwt) => {
+    const part = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), (c) => c.charCodeAt(0))));
+  };
+  window.onGoogleSignIn = (resp) => {
+    credential = resp.credential;
+    const c = claimsOf(credential);
+    document.getElementById("review-who").textContent = `Signed in as ${c.given_name || c.name || "a Google user"}. Your review will show your first name and last initial.`;
+    submitBtn.disabled = false;
+  };
+  reviewForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (!credential) { show("Sign in with Google first."); return; }
+    submitBtn.disabled = true;
+    show("Sending…");
+    try {
+      const data = { ...Object.fromEntries(new FormData(reviewForm).entries()), credential };
+      const res = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { show(body.error || "Something went wrong. Please try again."); submitBtn.disabled = false; return; }
+      reviewForm.reset();
+      show(`Thanks, ${body.name}. We check every review before it appears, so yours will show up on the agent's page once it has been checked.`);
+    } catch {
+      show("Network error. Please try again.");
+      submitBtn.disabled = false;
+    }
+  });
+}

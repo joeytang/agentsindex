@@ -117,7 +117,7 @@ def methodology(cfg):
 <h2 id="policy">What we don't list</h2>
 <p>Agents for sexual or adult content, and face-swap, deepfake or other tools that alter real people's faces, are not listed, whatever their score. Tools that detect or moderate such content are welcome.</p>
 <h2 id="neutrality">Neutrality</h2>
-<p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (we look sooner and the listing spends 7 days in the Sponsored slot; it still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank.</p>
+<p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (we look sooner and the listing spends 7 days in the Sponsored slot; it still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank. User reviews are shown separately on each agent page and do not change them either.</p>
 <h2 id="badges">Badges</h2>
 <ul><li><strong>Official</strong>: the endpoint is on the publisher's own registry-verified domain, and that domain is not a shared hosting platform.</li>
 <li><strong>Popular</strong>: the source repository has 500 or more GitHub stars, or the publisher's domain is in the Tranco top 10,000.</li>
@@ -162,6 +162,7 @@ def submit(cfg, offers):
 {submit_form(offers)}
 <h2 id="claim">Claim or correct a listing</h2>
 <p>Use the form above with the same name, or email <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a> from an address at the domain in your registry name (or link us to the repository that proves you own it). Tell us the category and anything wrong on the page. Publishers who claim their listing and add our README badge get the Partner badge.</p>
+<p>Once your listing is claimed we send you a review invite link to share with your users; reviews that come through it are labeled "Invited by the publisher". You can also reply to reviews of your agent. <a href="/review/#publishers">How reviews work</a>.</p>
 <h2>Tips for a strong page</h2>
 <ul><li>Give a remote endpoint (Streamable HTTP) so we can list your tools. Agents with listed tools rank higher.</li>
 <li>Write tool descriptions for people, not just models: they are shown on your page.</li>

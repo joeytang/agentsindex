@@ -7,6 +7,7 @@ from categories import BY_SLUG
 from render import badges, STATUS_LABEL, badge, breadcrumbs, card, e, page
 
 MAX_TOOLS_SHOWN = 40
+from pages_reviews import rating_ld, review_badge_snippet, reviews_block
 
 
 def connect_snippets(r):
@@ -111,12 +112,14 @@ def facts(r):
     return '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v) + "</dl>"
 
 
-def embed_block(cfg, r):
+def embed_block(cfg, r, reviews_md):
     u = cfg["site_url"]
     md = f"[![Listed on Agents Index]({u}/badge/{r['slug']}.svg)]({u}/agents/{r['slug']}/)"
     return (f'<div class="embed"><h3>Add the badge to your README</h3><img src="/badge/{e(r["slug"])}.svg" alt="Agents Index badge" height="20" loading="lazy">'
             f'<div class="snip"><button class="copy" type="button">Copy</button><pre><code>{e(md)}</code></pre></div>'
-            f'<p class="muted">Shows live status. Publishers who add it and claim the listing get the Partner badge.</p></div>')
+            f'<p class="muted">Shows live status. Publishers who add it and claim the listing get the Partner badge.</p>'
+            f'<h3>Or ask your users for reviews</h3><img src="/badge/{e(r["slug"])}.svg?style=reviews" alt="Agents Index reviews badge" height="20" loading="lazy">'
+            f'<div class="snip"><button class="copy" type="button">Copy</button><pre><code>{e(reviews_md)}</code></pre></div></div>')
 
 
 def agent_page(cfg, r, related):
@@ -136,7 +139,7 @@ def agent_page(cfg, r, related):
               "url": cfg["site_url"] + path, "softwareVersion": r["version"], "dateModified": r["updated"] or None,
               "publisher": {"@type": "Organization", "name": r["publisher"]["label"], "url": r["publisher"]["url"]},
               "sameAs": [u for u in (r["website"], r["repository"]) if u] or None,
-              "featureList": [x["name"] for x in r["tools"][:30]] or None}
+              "featureList": [x["name"] for x in r["tools"][:30]] or None, **rating_ld(r)}
     app_ld = {k: v for k, v in app_ld.items() if v}
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
@@ -150,8 +153,9 @@ def agent_page(cfg, r, related):
 <div class="cols"><div class="main">
 {tools_block(r)}
 <section id="connect"><h2>Connect it</h2>{snippets or '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'}</section>
+{reviews_block(r)}
 <section><h2>Questions</h2>{faq_html}</section>
-</div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a> · <a href="/advertise/">Sponsor it</a>.</p>{embed_block(cfg, r)}</aside></div>
+</div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a> · <a href="/advertise/">Sponsor it</a>.</p>{embed_block(cfg, r, review_badge_snippet(cfg, r))}</aside></div>
 {f'<section><h2>Similar in {e(cat[1])}</h2><ul class="cards">{rel}</ul></section>' if rel else ''}
 </article>"""
     return page(cfg, path, title, desc, body, ld=(app_ld, faq_ld, crumb_ld), noindex=not r["indexable"])

@@ -69,3 +69,7 @@ details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointe
 .form .opt{display:flex;gap:8px;align-items:flex-start;font-weight:400}.form .hp{position:absolute;left:-9999px}
 .notice{padding:12px 14px;border-radius:10px;background:var(--code)}
 .prose{max-width:760px}.prose pre{overflow:auto}.prose table{border-collapse:collapse}.prose td,.prose th{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.stars{color:#b7791f;letter-spacing:1px}.reviews{list-style:none;padding:0;display:grid;gap:14px}
+.review{padding:12px 14px;border:1px solid var(--line);border-radius:10px}.review p{margin:6px 0}
+.review .tag{padding:1px 6px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+.reply{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line);background:var(--code)}

@@ -78,7 +78,7 @@ function validate(plan: Plan, f: Record<string, string>): string | null {
   return null;
 }
 
-async function rateLimited(env: OrdersEnv, request: Request): Promise<boolean> {
+export async function rateLimited(env: OrdersEnv, request: Request): Promise<boolean> {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const key = `rl:${ip}:${new Date().toISOString().slice(0, 13)}`;
   const n = Number((await env.SUBS.get(key)) || 0);

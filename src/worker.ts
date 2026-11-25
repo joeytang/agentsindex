@@ -4,8 +4,9 @@
 
 import { captureHandler, creemWebhookHandler, dodoWebhookHandler, paidFeedHandler, statusHandler, submitHandler, upgradeHandler, type OrdersEnv } from "./orders";
 import { badgeSvg } from "./badge";
+import { reviewHandler, type ReviewsEnv } from "./reviews";
 
-interface Env extends OrdersEnv {
+interface Env extends OrdersEnv, ReviewsEnv {
   ASSETS: Fetcher;
 }
 
@@ -24,7 +25,7 @@ interface Entry {
   kw: string;
 }
 
-type BadgeRecord = { status: string; tools: unknown[] };
+type BadgeRecord = { status: string; tools: unknown[]; rating?: { avg: number; count: number } | null };
 
 const SITE = "Agents Index";
 // www and the old workers.dev address redirect here; API and MCP calls keep working on any host.
@@ -233,6 +234,9 @@ export default {
       if (url.pathname === "/api/dodo/webhook") return await dodoWebhookHandler(request, env);
       if (url.pathname === "/api/creem/webhook") return await creemWebhookHandler(request, env);
       if (url.pathname === "/api/admin/paid") return await paidFeedHandler(request, env);
+      if (url.pathname === "/api/review") {
+        return await reviewHandler(request, env, async (slug) => (await agentRecord(env, url.origin, slug)) as { slug: string; website?: string } | null);
+      }
       if (url.pathname.startsWith("/api/submission/")) {
         const [id, action] = url.pathname.slice("/api/submission/".length).split("/");
         if (action === "upgrade") return await upgradeHandler(request, env, id, url.origin);
@@ -240,7 +244,7 @@ export default {
       }
       if (url.pathname.startsWith("/badge/") && url.pathname.endsWith(".svg")) {
         const slug = decodeURIComponent(url.pathname.slice("/badge/".length, -".svg".length));
-        return badgeSvg((await agentRecord(env, url.origin, slug)) as BadgeRecord | null);
+        return badgeSvg((await agentRecord(env, url.origin, slug)) as BadgeRecord | null, url.searchParams.get("style") || "status");
       }
       if (url.pathname.startsWith("/api/")) return await api(url, env);
     } catch (e) {

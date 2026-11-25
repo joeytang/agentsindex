@@ -14,6 +14,7 @@ from pages_legal import privacy, refunds, terms  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
 from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
 from pages_queue import queue_stats, status_page  # noqa: E402
+from pages_reviews import attach as attach_reviews, review_page  # noqa: E402
 import badges  # noqa: E402
 from render import SITE, TAGLINE  # noqa: E402
 
@@ -188,6 +189,7 @@ def main():
     offers = json.loads((ROOT / "offers.json").read_text())
     agents = badges.apply(agents, load("first_seen.json", {}), load("stars.json", {}), promos, now.strftime("%Y-%m-%d"))
     agents = limit_indexable(agents, promoted, in_search)
+    agents = attach_reviews(agents, json.loads((ROOT / "reviews.json").read_text()) if (ROOT / "reviews.json").exists() else [])
     print(f"{len(uniq)} in registry, {len(agents)} listed, {sum(r['indexable'] for r in agents)} indexable")
     by_cat = defaultdict(list)
     for r in agents:
@@ -237,6 +239,7 @@ def main():
     urls += [("/guides/", today), ("/reports/state-of-mcp/", today), ("/advertise/", "")]
     write("/categories/index.html", categories_index(cfg, by_cat))
     write("/search/index.html", search_page(cfg))
+    write("/review/index.html", review_page(cfg))
     write("/methodology/index.html", methodology(cfg))
     write("/submit/index.html", submit(cfg, offers))
     write("/developers/index.html", developers(cfg))

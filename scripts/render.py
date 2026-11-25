@@ -15,7 +15,7 @@ def e(s):
 
 
 def jsonld(obj):
-    return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")}</script>'
+    return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")}</script>'
 
 
 def page(cfg, path, title, description, body, ld=(), noindex=False):
