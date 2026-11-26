@@ -74,10 +74,21 @@ def faq(r):
 def tools_block(r):
     if not r["tools"]:
         return ""
-    rows = "".join(f'<li><code>{e(x["name"])}</code>{" <span class=ro>read-only</span>" if x.get("read_only") else ""}'
-                   f'<span>{e(x["description"][:220])}</span></li>' for x in r["tools"][:MAX_TOOLS_SHOWN])
+    en = (r.get("i18n") or {}).get("tools", {})
+    rows = "".join(f'<li><div><code>{e(x["name"])}</code>{" <span class=ro>read-only</span>" if x.get("read_only") else ""}</div>'
+                   f'<span>{e(x["description"][:220])}{tool_translation(en.get(x["name"]))}</span></li>' for x in r["tools"][:MAX_TOOLS_SHOWN])
     more = f'<p class="muted">…and {len(r["tools"]) - MAX_TOOLS_SHOWN} more.</p>' if len(r["tools"]) > MAX_TOOLS_SHOWN else ""
-    return f'<section><h2>What it can do: {len(r["tools"])} tools</h2><ul class="tools">{rows}</ul>{more}</section>'
+    note = '<p class="muted">The server describes its tools in another language; the English lines are our translation.</p>' if en else ""
+    return f'<section><h2>What it can do: {len(r["tools"])} tools</h2>{note}<ul class="tools">{rows}</ul>{more}</section>'
+
+
+def tool_translation(text):
+    return f'<span class="tr" lang="en">{e(text[:260])}</span>' if text else ""
+
+
+def second_lede(r):
+    d = (r.get("i18n") or {}).get("description")
+    return f'<p class="lede alt" lang="{e(d["lang"])}">{e(d["text"])}</p>' if d else ""
 
 
 def outbound_rel(r):
@@ -147,7 +158,7 @@ def agent_page(cfg, r, related):
     body = f"""{crumb_html}
 <article class="agent">
 <header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}{badges(r)}
-<p class="lede">{e(r['description'])}</p>
+<p class="lede">{e(r['description'])}</p>{second_lede(r)}
 <p class="actions">{f'<a class="btn" href="{e(visit)}" rel="{outbound_rel(r)}">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
 </header>
 <div class="cols"><div class="main">

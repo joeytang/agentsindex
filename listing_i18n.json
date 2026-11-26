@@ -1,0 +1,40 @@
+{
+  "_note": "Second-language text for listings. 'tools' holds English translations of tool descriptions a server reports in another language; the original stays on the page. 'description' adds the summary in another language.",
+  "io-github-adsturbo-adsturbo": {
+    "description": {"lang": "zh", "text": "AI 广告素材：复刻参考广告、AI 数字人口播、视频生成与延长、视频翻译、去水印、超分、换脸，以及电商产品图和海报。"},
+    "tools": {
+      "ad_clone_analyze": "Ad clone: analyze a reference ad",
+      "ad_clone_generate": "Ad clone: generate a new ad from the analysis",
+      "ai_actor_list": "List the built-in AI actors",
+      "ai_actor_perform": "Have an actor perform a script (built-in actor or your own Persona). `actor_id` can be a built-in actor ID or a custom Persona's `actor_id`; both share the same parameters and async task response.",
+      "ai_actor_say": "Generate speech with a built-in actor's voice",
+      "batch_get_work_status": "Check the status of several async tasks at once",
+      "get_persona_status": "Check a Persona's status",
+      "get_work_status": "Check the status of an async task",
+      "image_create": "Generate or edit an image. Each call makes exactly 1 image. Async by default: returns a `workspace_id` (`status=pending`, `result_type=image`); poll `work/status` for `result_url`. With `sync_mod=true` it waits and returns the image URL directly.",
+      "image_cutout": "Remove an image's background",
+      "image_ecommerce": "E-commerce product photo",
+      "image_enhance": "Enhance an image",
+      "image_magic_eraser": "AI object removal from an image",
+      "image_poster": "Promotional poster",
+      "persona_create": "Create a custom Persona",
+      "persona_delete": "Delete a custom Persona",
+      "persona_list": "List the actors (Personas) you created, paginated",
+      "video_analyze": "Break a video down shot by shot",
+      "video_character_swap": "Swap a face or character in a video",
+      "video_edit": "Edit a video. Only the `seedance-2.0` model is supported. Give exactly one source: `workspace_id` or `video_url`. `mask_url` is not supported yet; leave it empty.",
+      "video_enhance_v2": "Enhance a video",
+      "video_extend": "Extend a video by N seconds at the end. Only the `seedance-2.0` model is supported. Give exactly one source: `workspace_id` (internal) or `video_url` (external). `duration` is the added length: an 8 s video with duration=4 becomes 12 s.",
+      "video_generate": "Generate a video (text-to-video, image-to-video, first and last frame, multiple reference media). Async; poll `/openapi/v1/work/status` for status and result (no webhook yet). `model` is required; each model has its own duration, ratio, resolution and reference limits.",
+      "video_inpaint": "Remove watermarks from a video",
+      "video_lip_sync": "Lip-sync a video to new audio",
+      "video_magic_eraser": "AI object removal from a video",
+      "video_motion_control": "Motion control: drive a character with a reference video's movement",
+      "video_subtitle": "Add subtitles to a video",
+      "video_translate": "Translate a video",
+      "video_upscale": "Upscale a video",
+      "fetch_video_from_link": "Resolve a video link from a social platform into a usable video file",
+      "create_ad_from_product_url": "Make an ad from a product page URL"
+    }
+  }
+}
