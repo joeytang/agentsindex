@@ -211,5 +211,189 @@
     "approved": "2026-11-24",
     "plan": "free",
     "category": "finance"
+  },
+  {
+    "id": "smwuhgdnn243j0r",
+    "name": "FairValid",
+    "url": "https://fairvalid.com/en/help/mcp",
+    "mcp_url": "https://mcp.fairvalid.com/mcp",
+    "repo": "https://github.com/moonlitnayeem/fairvalid-ai",
+    "description": "Official hosted MCP connector for user-authorized email verification, job results, credit balance and FairMatch verified work-contact search; uses Streamable HTTP with OAuth or a scoped API key, a FairValid account and workspace credits (300 shared free monthly; valid/invalid 1, unknown/catch-all 0 net, new FairMatch contact 4). Hosted service is proprietary and public integration/skills MIT; already in the official registry as io.github.moonlitnayeem/fairvalid but absent from your current catal",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smwuhy0z2721i32",
+    "name": "GramClaw — Telegram MCP",
+    "url": "https://gramclaw.com/en/telegram-mcp",
+    "mcp_url": "https://gramclaw.com/api/mcp",
+    "repo": "https://github.com/mar820/gramclaw-mcp",
+    "description": "Hosted Telegram MCP for AI agents. Search chats and propose messages, campaigns and CRM changes from connected accounts; every remote MCP write waits for one-click approval in GramClaw. The public GitHub repo contains metadata and setup documentation, not server source.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "communication"
+  },
+  {
+    "id": "smwuld3tc4g3g1t",
+    "name": "SoftSync AI",
+    "url": "https://softsync.ai/agents",
+    "mcp_url": "https://api.softsync.ai/mcp/softsync",
+    "description": "SoftSync is an AI-native CRM that gives companies AI employees. It learns how a business sells and follows up, then automates sales tasks across email, meetings, records and workflows.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smwuvvrhr11300f",
+    "name": "BotSee",
+    "url": "https://botsee.io/docs",
+    "mcp_url": "https://botsee.io/mcp",
+    "description": "Agent-callable AI-market measurement harness: repeat buyer questions with fixed provider/context choices; inspect competitor mentions, cited sources and raw answers. OAuth MCP/API access; paid credits, state-changing tools and one answer per question/model (not repeat-sample averages); results need not match consumer UIs. Hosted service; public client is separate. Official icon: https://botsee.io/botsee/favicon.svg",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "marketing"
+  },
+  {
+    "id": "smwuwzv1u0a602b",
+    "name": "TableThis",
+    "url": "https://www.tablethis.ai/docs",
+    "mcp_url": "https://app.tablethis.ai/mcp",
+    "description": "Shared persistent typed records and Markdown for AI-built internal apps and team knowledge; hosted OAuth MCP with scoped access and audited immediate writes or proposed changes, not universal human approval. Currently free with resource limits (100 MB to start). Official image: https://www.tablethis.ai/images/logo-c39ed0804ac9b212eb3dce23b696a9f2.svg?vsn=d Explainer: https://www.tablethis.ai/videos/evil-master-plan-4331a9767097dafe4b56ae440b5c2a86.mp4?vsn=d",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "data"
+  },
+  {
+    "id": "smwuwzw5z3p3l4n",
+    "name": "Tessamonials",
+    "url": "https://tessamonials.com/docs/mcp",
+    "mcp_url": "https://tessamonials.com/mcp",
+    "description": "Contextual voice/text customer interviews for feedback and written testimonials; OAuth MCP separates preparing invitations, sending and publication. Saved testimonials default approved; participants can unapprove or withdraw. Free: 15 lifetime interviews/company; paid plans and Pro public pages. Official image: https://tessamonials.com/images/favicon-48.png?v=2 Explainer: https://tessamonials.com/videos/tessamonials-explainer.mp4?v=15",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "research"
+  },
+  {
+    "id": "smwv4jlob0q193m",
+    "name": "Kinovi",
+    "url": "https://kinovi.ai",
+    "mcp_url": "https://kinovi.ai/api/mcp",
+    "description": "One API for video, image, and audio models. Pay-as-you-go credits, clear model IDs and rates, docs with examples. Affordable pricing; same balance in Studio if you need it.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "image-video"
+  },
+  {
+    "id": "smwvlsf6y0z6l2i",
+    "name": "Store MCP",
+    "url": "https://store-mcp.com",
+    "mcp_url": "https://store-mcp.com/mcp",
+    "description": "Review store orders, products and inventory from an AI assistant. Merchants choose stores and permissions, start read-only, and approve sensitive actions in their browser.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "ecommerce"
+  },
+  {
+    "id": "smwvyrci44r3s62",
+    "name": "ContextBolt SEO",
+    "url": "https://contextbolt.com/seo/",
+    "mcp_url": "https://seo.contextbolt.app/mcp",
+    "description": "Hosted MCP server that returns live keyword, ranking, backlink and AI-visibility data inside Claude, Cursor and Codex.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "marketing"
+  },
+  {
+    "id": "smwvyre4d03045f",
+    "name": "Context Board",
+    "url": "https://contextbolt.com/board/",
+    "mcp_url": "https://board.contextbolt.com/mcp",
+    "description": "Context Board is the AI workspace you share with your agents. Claude, ChatGPT, Codex and Cursor work on the same boards.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "productivity"
+  },
+  {
+    "id": "smww9s9mi3j3751",
+    "name": "TaskBullet Hub — Human Phone Calls API",
+    "url": "https://taskbullet.com/hub",
+    "mcp_url": "https://taskbullet.com/api/mcp",
+    "repo": "https://github.com/GriffMurder/taskbullet-mcp-server",
+    "description": "Through the TaskBullet MCP server, an AI agent can place a real phone call that a real person makes. The agent supplies the questions and gets structured answers plus wrap-up notes back. $2.50 for the first minute, then $1/min.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "communication"
+  },
+  {
+    "id": "smwwdiec10d4v1k",
+    "name": "iGaming Operators",
+    "url": "https://igamingoperators.com",
+    "mcp_url": "https://app.igamingoperators.com/api/mcp",
+    "description": "iGaming Operators is a B2B market-intelligence platform that maps online gambling operators, their licences, grey-market activity and key decision-makers. Teams use it for prospecting, compliance research and market analysis. It also ships a remote MCP connector so Claude and ChatGPT can query the data directly.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "research"
+  },
+  {
+    "id": "smwwuprfb2f361t",
+    "name": "Winly MCP",
+    "url": "https://getwinly.ai/mcp/",
+    "mcp_url": "https://app.sbccrm.com/bld/api/mcp",
+    "description": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent. Winly is the AI-Powered CRM for Social Selling Teams, built on Meta's official API, with a free plan.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smwwvpcx23q6q1o",
+    "name": "Alishahi Insurance",
+    "url": "https://alishahiinsurance.com/ai-assistants",
+    "mcp_url": "https://alishahiinsurance.com/mcp",
+    "description": "Remote MCP server from an independent US insurance broker. An assistant can list coverages, collect quote-request details and send them to the broker, and look up property and casualty insurers by state, NAIC number, or line of business.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "finance"
+  },
+  {
+    "id": "smwwwoj1z162z01",
+    "name": "Studio Referrals",
+    "url": "https://studio-referrals.t6y11a.workers.dev/",
+    "mcp_url": "https://studio-referrals.t6y11a.workers.dev/mcp",
+    "description": "Filter previously observed Los Angeles yoga classes by date, party size, per-person budget and format through MCP or HTTP JSON. Recheck availability with the studio; booking and payment stay with the studio, and listings are not partnerships.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "travel"
+  },
+  {
+    "id": "smwwxo92e0v255t",
+    "name": "Skyvern",
+    "url": "https://www.skyvern.com",
+    "repo": "https://github.com/Skyvern-AI/skyvern",
+    "description": "Open-source AI agent that logs in, fills forms, and downloads files on any website.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "browser"
+  },
+  {
+    "id": "smwwxq9go424f2p",
+    "name": "Nexscope",
+    "url": "https://www.nexscope.ai/?co-from=agentsindex",
+    "mcp_url": "https://api.nexscope.ai/mcp",
+    "repo": "https://github.com/nexscope-ai/nexscope-ecommerce-skills",
+    "description": "Nexscope is an ecommerce data MCP and API for Amazon and other public marketplaces: product, keyword, competitor and trend research that agents can call. It also includes AI tools for product images, ad creatives and UGC-style videos.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "ecommerce"
+  },
+  {
+    "id": "smwwyzs34031g5r",
+    "name": "The Letter Pilot",
+    "url": "https://theletterpilot.com/mcp",
+    "mcp_url": "https://theletterpilot.com/api/mcp",
+    "description": "Estimate USPS First-Class, Certified, or Priority Mail for one U.S. letter from your MCP client. Estimates require no sign-in. Supported clients can request a setup link for an unpaid mailing draft, which customers can review and pay for on The Letter Pilot.",
+    "approved": "2026-11-26",
+    "plan": "free",
+    "category": "communication"
   }
 ]
