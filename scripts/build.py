@@ -94,6 +94,17 @@ def shared_parents(registry, limit=20):
     return frozenset(k for k, v in subs.items() if len(v) > limit)
 
 
+def merge_submitted(registry, submitted):
+    """Approved submissions whose name is already in the registry replace that entry, keeping its packages,
+    remotes and dates where the submission leaves them empty; otherwise both share a slug and the registry
+    copy wins the dedupe, then falls outside the quotas."""
+    by_name = {s["name"]: s for s in registry}
+    merged = [{**by_name[e["name"]], **{k: v for k, v in e.items() if v and k != "_registry"}} if e["name"] in by_name else e
+              for e in submitted]
+    names = {e["name"] for e in submitted}
+    return [s for s in registry if s["name"] not in names], merged
+
+
 def load_tranco():
     """Tranco top-1M (https://tranco-list.eu), refreshed by daily.sh. Maps domain -> rank."""
     p = DATA / "top-1m.csv"
@@ -161,7 +172,8 @@ def main():
     shared = shared_parents(registry)
     submitted = [submitted_entry(x) for x in json.loads((ROOT / "submitted.json").read_text())]
     pub_counts = Counter(publisher(s["name"])["id"] for s in registry)
-    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared, pub_counts) for s in registry + submitted]
+    rest, submitted = merge_submitted(registry, submitted)
+    agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared, pub_counts) for s in rest + submitted]
     seen, uniq = set(), []
     for r in sorted(agents, key=lambda r: (-r["score"], r["domain_rank"] or 10**7, -len(r["tools"]), r["title"].lower())):
         if r["slug"] in seen:
