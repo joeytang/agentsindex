@@ -452,16 +452,6 @@
     "registry_name": "io.github.idev9101-max/atlasdata-agent-tools"
   },
   {
-    "id": "smwxu84gp6f3r4s",
-    "name": "Suparagent",
-    "url": "https://suparagent.ai/",
-    "repo": "https://github.com/Anil-matcha/suparagent",
-    "description": "Open-source AI coworker workspace for creating named agents with memory, tools, routines, delegation and human approval controls. It supports desktop, self-hosted and hosted deployment.",
-    "approved": "2026-11-27",
-    "plan": "free",
-    "category": "agents"
-  },
-  {
     "id": "smwxug31p27075l",
     "name": "Bumblebeez",
     "url": "https://bumblebeez.ai/docs",
