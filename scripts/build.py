@@ -245,7 +245,7 @@ def main():
         urls.append((f"/best/{b['slug']}/", b["updated"]))
     write("/best/index.html", best_index(cfg, best_lists))
     urls.append(("/best/", today))
-    write("/reports/state-of-mcp/index.html", state_report(cfg, report_stats(registry, probes), {k: len(v) for k, v in by_cat.items()}))
+    write("/reports/state-of-mcp/index.html", state_report(cfg, report_stats(registry, probes, hist, load("first_seen.json", {})), {k: len(v) for k, v in by_cat.items()}))
     write("/advertise/index.html", advertise(cfg, offers, submit_form(offers, plan="fast_track")))
     write("/submit/done/index.html", checkout_done(cfg))
     write("/submit/status/index.html", status_page(cfg, offers))

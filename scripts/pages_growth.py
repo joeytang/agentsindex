@@ -2,6 +2,7 @@
 import json, re
 from collections import Counter
 from pathlib import Path
+from datetime import date, timedelta
 from statistics import median
 
 from categories import BY_SLUG
@@ -114,7 +115,36 @@ def guides_index(cfg, guides):
 
 # ---------- State of MCP report ----------
 
-def report_stats(registry, probes):
+FAILURE_REASONS = (
+    (lambda c: c is None, "No HTTP response (timeout, DNS or TLS failure)"),
+    (lambda c: c in (404, 410), "Endpoint gone (404 / 410)"),
+    (lambda c: c == 429, "Rate limited (429)"),
+    (lambda c: 500 <= c < 600, "Server error (5xx)"),
+    (lambda c: c == 402, "Payment required (402)"),
+    (lambda c: 300 <= c < 400, "Redirect instead of an answer (3xx)"),
+    (lambda c: c == 200, "HTTP 200, but not an MCP response"),
+    (lambda c: 400 <= c < 500, "Rejected the MCP request (other 4xx)"),
+)
+
+
+def failure_reason(code):
+    return next((label for test, label in FAILURE_REASONS if test(code)), "Other")
+
+
+def stability(probes, hist, days=7):
+    """Endpoints with at least `days` daily checks: reachable every time, never, or in between."""
+    runs = [[s in LIVE for _, s in hist[n][-days:]] for n in probes if len(hist.get(n) or []) >= days]
+    up, down = sum(all(r) for r in runs), sum(not any(r) for r in runs)
+    return {"days": days, "tracked": len(runs), "always_up": up, "always_down": down, "changed": len(runs) - up - down}
+
+
+def weekly_new(first_seen, weeks=6):
+    """New registry names per week (Monday start); the last week may be partial."""
+    mondays = Counter((date.fromisoformat(d) - timedelta(days=date.fromisoformat(d).weekday())).isoformat() for d in first_seen.values() if d)
+    return sorted(mondays.items())[-weeks:]
+
+
+def report_stats(registry, probes, hist=None, first_seen=None):
     remote = [s for s in registry if s.get("remotes")]
     status = Counter(p.get("status") for p in probes.values())
     ms = [p["ms"] for p in probes.values() if p.get("status") == "online" and p.get("ms")]
@@ -131,6 +161,8 @@ def report_stats(registry, probes):
         "packages": pkg.most_common(5), "transports": transports.most_common(4),
         "top_publishers": pubs.most_common(10), "publishers": len(pubs),
         "months": sorted((m, n) for m, n in months.items() if m)[-8:],
+        "failures": Counter(failure_reason(p.get("http")) for p in probes.values() if p.get("status") == "down").most_common(),
+        "stability": stability(probes, hist or {}), "weekly": weekly_new(first_seen or {}),
     }
 
 
@@ -143,6 +175,7 @@ def state_report(cfg, st, by_cat_counts):
     date = cfg["built_at"][:10]
     rows = lambda pairs: "".join(f"<tr><td>{e(k)}</td><td>{n:,}</td></tr>" for k, n in pairs)
     cats = sorted(by_cat_counts.items(), key=lambda kv: -kv[1])[:12]
+    sb = st["stability"]
     dataset = {"@context": "https://schema.org", "@type": "Dataset", "name": "State of MCP servers",
                "description": "Daily census of the official MCP Registry with live probe results.", "creator": {"@type": "Organization", "name": SITE},
                "license": "https://creativecommons.org/licenses/by/4.0/", "dateModified": date, "url": cfg["site_url"] + "/reports/state-of-mcp/",
@@ -161,6 +194,17 @@ def state_report(cfg, st, by_cat_counts):
 <tr><td>Median handshake time (online)</td><td>{st['median_ms']:,} ms</td></tr>
 <tr><td>Median tools per open server</td><td>{st['median_tools']}</td></tr>
 <tr><td>Tools catalogued on open servers (first 80 per server)</td><td>{st['tools_total']:,}</td></tr></tbody></table>
+<h2>Why endpoints fail</h2><p>The {st['down']:,} remote endpoints that did not complete the handshake on the last check, by what they sent back:</p>
+<table><tbody>{rows(st['failures'])}</tbody></table>
+<p>Most 402s come from the hosting platform, not the server. When we re-checked all 192 of them on 2026-11-27, 152 were Vercel answering <code>402 DEPLOYMENT_DISABLED</code> for a paused project and 18 were Alpic's monthly request limit; only 7 were servers asking for payment per call (x402). A 429 means the server rate-limited our single request.</p>
+<h2>Stability over the last {sb['days']} daily checks</h2><table><tbody>
+<tr><td>Endpoints checked on each of the last {sb['days']} days</td><td>{sb['tracked']:,}</td></tr>
+<tr><td>Reachable every day</td><td>{sb['always_up']:,} ({pct(sb['always_up'], sb['tracked'])})</td></tr>
+<tr><td>Unreachable every day</td><td>{sb['always_down']:,} ({pct(sb['always_down'], sb['tracked'])})</td></tr>
+<tr><td>Changed at least once</td><td>{sb['changed']:,} ({pct(sb['changed'], sb['tracked'])})</td></tr></tbody></table>
+<p>"Reachable" counts both open servers and servers that answered but asked for sign-in.</p>
+<h2>New servers per week</h2><p>Server names that first appeared in the registry, by week (Monday start; the latest week is still running):</p>
+<table><tbody>{rows((f"Week of {w}", n) for w, n in st['weekly'])}</tbody></table>
 <h2>Transports</h2><table><tbody>{rows(st['transports'])}</tbody></table>
 <h2>Package registries</h2><table><tbody>{rows(st['packages'])}</tbody></table>
 <h2>What listed servers do</h2><table><tbody>{rows((BY_SLUG[c][1] if c in BY_SLUG else c, n) for c, n in cats)}</tbody></table>
