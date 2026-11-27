@@ -4,12 +4,13 @@
   python3 scripts/submissions.py                 # open items: paid first, then free, oldest first
   python3 scripts/submissions.py all             # every record
   python3 scripts/submissions.py show <id>
-  python3 scripts/submissions.py approve <id> [--category <slug>] [--verified] [--paid-manually]
+  python3 scripts/submissions.py approve <id> [--category <slug>] [--verified] [--paid-manually] [--registry-name <name>]
   python3 scripts/submissions.py decline <id> "<reason>"
 
 approve: a listing goes into submitted.json (built on the next daily run);
          a sponsorship goes into promotions.json for offers.json's number of days.
          --paid-manually: a payment_unavailable order that was paid through a PayPal invoice or link.
+         --registry-name: the server is already in data/registry.json under this name; the listing merges into it.
 decline: a paid order still has to be refunded in its provider's dashboard (Dodo, Creem or PayPal); the payment id is printed.
 Emails stay in KV and are never written to the repo.
 """
@@ -87,7 +88,9 @@ def feature(sub_id, listing, days):
     print(f"Sponsored slot for {entry['agent']} until {entry['until']}")
 
 
-def approve(sub_id, category, verified, paid_manually=False):
+def approve(sub_id, category, verified, paid_manually=False, registry_name=None):
+    if registry_name and registry_name not in {s["name"] for s in load_json("data/registry.json")}:
+        sys.exit(f"{registry_name} is not in data/registry.json")
     rec = get(sub_id)
     if paid_manually and rec["status"] == "payment_unavailable":
         rec = {**rec, "status": "paid", "paid_at": datetime.now(timezone.utc).isoformat(), "capture_id": "manual"}
@@ -108,7 +111,8 @@ def approve(sub_id, category, verified, paid_manually=False):
     else:
         listing = {"id": sub_id, **{k: f[k] for k in PUBLIC_FIELDS if f.get(k)}, "approved": today,
                    "plan": rec["plan"], **({"category": category or f["category"]} if category or f.get("category") else {}),
-                   **({"verified": True} if verified else {})}
+                   **({"verified": True} if verified else {}),
+                   **({"registry_name": registry_name} if registry_name else {})}
         current = [x for x in load_json("submitted.json") if x["id"] != sub_id]
         save_json("submitted.json", current + [listing])
         print(f"Listed {listing['name']}; live after the next build.")
@@ -139,7 +143,8 @@ def main(argv):
         print(json.dumps(rec, ensure_ascii=False, indent=2))
     elif cmd == "approve" and len(argv) >= 2:
         category = argv[argv.index("--category") + 1] if "--category" in argv else None
-        approve(argv[1], category, "--verified" in argv, "--paid-manually" in argv)
+        registry_name = argv[argv.index("--registry-name") + 1] if "--registry-name" in argv else None
+        approve(argv[1], category, "--verified" in argv, "--paid-manually" in argv, registry_name)
     elif cmd == "decline" and len(argv) == 3:
         decline(argv[1], argv[2])
     else:

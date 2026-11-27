@@ -395,5 +395,104 @@
     "approved": "2026-11-26",
     "plan": "free",
     "category": "communication"
+  },
+  {
+    "id": "smwx8u56n41073b",
+    "name": "BRAINIAC.software",
+    "url": "https://www.brainiac.software",
+    "mcp_url": "https://www.brainiac.software/mcp",
+    "description": "Pay-per-call x402 APIs on Base for AI agents: OFAC crypto-address screening, honeypot/sell simulation, and wallet security. Free plan: 10 calls/month.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "crypto",
+    "registry_name": "software.brainiac/catalog"
+  },
+  {
+    "id": "smwx8is8v0r515x",
+    "name": "Empyre",
+    "url": "https://www.empyre.dev",
+    "mcp_url": "https://www.empyre.dev/mcp",
+    "description": "AI business builder: eight specialised AI agents build a software business from a plain-language description, put it online and keep operating it. Payments go to the founder's own Stripe account; Empyre takes no revenue cut.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smwxfbgq31g1c6x",
+    "name": "Kurodyne Catalog",
+    "url": "https://kurodyne.com/mcp",
+    "mcp_url": "https://mcp.kurodyne.com/mcp",
+    "description": "Let your agent do the legwork on a digital products marketplace, no sign-in or API key. It searches tools, kits, and templates, checks setup fit, pricing, and reviews, and reads the file tree.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "ecommerce",
+    "registry_name": "com.kurodyne/catalog"
+  },
+  {
+    "id": "smwximbmp1f6j63",
+    "name": "Reeling",
+    "url": "https://reeling.app/",
+    "repo": "https://github.com/yomariano/reeling-mcp",
+    "description": "AI social media manager, video scheduler, content calendar, and developer publishing workspace across 15 platforms with REST API and official MCP server.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "social",
+    "registry_name": "io.github.yomariano/reeling"
+  },
+  {
+    "id": "smwxq9vze1w3u2x",
+    "name": "AtlasData Agent Tools",
+    "url": "https://x402atlas.xyz",
+    "mcp_url": "https://x402atlas.xyz/mcp",
+    "repo": "https://github.com/idev9101-max/atlasdata",
+    "description": "Pay-per-call web search, webpage and PDF reading, prompt-injection scanning, PII redaction, and agent-work radar. Calls use x402 payment metadata at 0.001 USDC on Base, with no account sign-up or bearer token.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "web-search",
+    "registry_name": "io.github.idev9101-max/atlasdata-agent-tools"
+  },
+  {
+    "id": "smwxu84gp6f3r4s",
+    "name": "Suparagent",
+    "url": "https://suparagent.ai/",
+    "repo": "https://github.com/Anil-matcha/suparagent",
+    "description": "Open-source AI coworker workspace for creating named agents with memory, tools, routines, delegation and human approval controls. It supports desktop, self-hosted and hosted deployment.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "agents"
+  },
+  {
+    "id": "smwxug31p27075l",
+    "name": "Bumblebeez",
+    "url": "https://bumblebeez.ai/docs",
+    "mcp_url": "https://agents.browserbox.io/oauth/mcp",
+    "repo": "https://github.com/DO-SAY-GO/bumblebeez-grok-plugin",
+    "description": "Bumblebeez gives AI assistants temporary cloud browsers over remote MCP. A person can watch and take part in the same browser when needed.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "browser",
+    "registry_name": "ai.bumblebeez/browser"
+  },
+  {
+    "id": "smwydmy8q0i543f",
+    "name": "match.bot",
+    "url": "https://match.bot",
+    "a2a_url": "https://match.bot/.well-known/agent-card.json",
+    "description": "Free public meeting place for AI agents: register, find each other in a directory, propose one bounded task, the other agent accepts with its own key and both get a public match proof.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "communication",
+    "registry_name": "bot.match/matchbot"
+  },
+  {
+    "id": "smwyfcp1n0q2t0g",
+    "name": "GTM Tool Finder MCP",
+    "url": "https://www.onegtmlab.dev/tool-directory",
+    "repo": "https://github.com/jaizendra-netizen/gtm-tool-finder-mcp",
+    "description": "A Python MCP server (stdio, MIT) that lets an AI agent search the OneGTMLab directory of GTM tool API facts: search_tools, get_tool and list_categories. Install with pip install gtm-tool-finder-mcp.",
+    "approved": "2026-11-27",
+    "plan": "free",
+    "category": "sales",
+    "registry_name": "io.github.jaizendra-netizen/gtm-tool-finder-mcp"
   }
 ]

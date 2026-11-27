@@ -109,7 +109,8 @@ def submitted_entry(sub):
     host = sub["url"].split("/")[2].split(":")[0].lower().removeprefix("www.")
     remotes = [{"type": "streamable-http", "url": sub["mcp_url"]}] if sub.get("mcp_url") else []
     return {
-        "name": f'{".".join(reversed(host.split(".")))}/{slugify(sub["name"])}',
+        # registry_name: set at review when the same server is already in the registry, so the two merge
+        "name": sub.get("registry_name") or f'{".".join(reversed(host.split(".")))}/{slugify(sub["name"])}',
         "title": sub["name"],
         "description": sub["description"],
         "websiteUrl": sub["url"],
