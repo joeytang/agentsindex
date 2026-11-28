@@ -343,7 +343,8 @@
     "description": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent. Winly is the AI-Powered CRM for Social Selling Teams, built on Meta's official API, with a free plan.",
     "approved": "2026-11-26",
     "plan": "free",
-    "category": "sales"
+    "category": "sales",
+    "verified": true
   },
   {
     "id": "smwwvpcx23q6q1o",
