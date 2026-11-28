@@ -1,0 +1,67 @@
+{
+  "slug": "design-mcp-servers",
+  "category": "design",
+  "title": "Best design MCP servers",
+  "description": "Hand-checked official MCP servers for Figma, Canva, Miro, Whimsical, Webflow, Wixel and tldraw, with live status from our daily probe.",
+  "updated": "2026-11-28",
+  "intro": "These connect an agent to the design tool your team already works in: read design context from Figma, create and export Canva designs, draw diagrams on a Miro board or a Whimsical canvas, or edit a Webflow site. Every pick is published by the tool's own company, so the agent works with your account and the access you grant it. Most of them sign you in with OAuth, so you connect once from your MCP client and approve access in the browser.",
+  "picks": [
+    {
+      "id": "com.figma.mcp/mcp",
+      "for": "Figma files",
+      "why": "Figma's official hosted server brings design context from your Figma files into the AI workflow; Figma publishes a setup guide in its figma/mcp-server-guide repository.",
+      "name": "Figma MCP"
+    },
+    {
+      "id": "com.canva.mcp/mcp",
+      "for": "Canva designs",
+      "why": "Canva's own hosted server lets an agent create, search, edit and export designs and assets in your Canva account.",
+      "name": "Canva MCP"
+    },
+    {
+      "id": "io.github.miroapp/mcp-server",
+      "for": "Miro boards",
+      "why": "Miro's official server, published under its miroapp GitHub organisation: context to code, and creating diagrams, docs and data tables on a board.",
+      "name": "Miro MCP"
+    },
+    {
+      "id": "com.whimsical/mcp",
+      "for": "Flowcharts, mind maps and wireframes",
+      "why": "Whimsical's hosted server creates and edits flowcharts, mind maps, wireframes and docs, and searches your workspace.",
+      "name": "Whimsical MCP"
+    },
+    {
+      "id": "com.webflow/mcp",
+      "for": "Webflow sites",
+      "why": "Webflow's official hosted server for designing and managing Webflow sites; the source is in the webflow/mcp-server repository.",
+      "name": "Webflow MCP"
+    },
+    {
+      "id": "com.wix/wixel",
+      "for": "Images, logos, decks and short videos",
+      "why": "Wixel, the AI design studio by Wix, creates images, logos, slide decks, videos and documents from your agent.",
+      "name": "Wixel by Wix"
+    },
+    {
+      "id": "io.github.tldraw/tldraw",
+      "for": "An open canvas for sketches and diagrams",
+      "why": "tldraw's server gives the agent an interactive canvas for diagramming and drawing. It is the only pick here that answers without sign-in: our probe lists tools such as search, exec and save_checkpoint.",
+      "name": "tldraw"
+    }
+  ],
+  "how": "We searched the official MCP Registry for design, whiteboard and site-builder tools and kept servers published by the tool's own company, checked by their endpoint domain (mcp.figma.com, mcp.canva.com, mcp.whimsical.com, mcp.webflow.com, mcp.wix.com) or official GitHub organisation (miroapp, tldraw); third-party wrappers are left out. All hosted endpoints are probed daily; 'auth' means the endpoint answered and asked for credentials, which is expected for servers bound to your account.",
+  "faq": [
+    {
+      "q": "Why do most of these show 'sign-in required'?",
+      "a": "They act on your own files and boards, so the endpoint asks the client to sign in (OAuth) before it lists tools. That is the expected answer for an account-bound server, not an outage. tldraw is the exception and answers without sign-in."
+    },
+    {
+      "q": "Is there an official Adobe, Framer, Penpot or Sketch MCP server?",
+      "a": "Not in the official MCP Registry as of this update. Community servers for some of them may appear in the full Design & UI category; check who publishes them before connecting your account."
+    },
+    {
+      "q": "Which one should I pick?",
+      "a": "The one for the tool your designs already live in. These servers work on top of an existing account; they do not replace the design tool itself."
+    }
+  ]
+}

@@ -124,8 +124,9 @@ def compact(r):
             "kw": " ".join(t["name"] for t in r["tools"][:12])}
 
 
-def llms_txt(cfg, agents, by_cat):
+def llms_txt(cfg, agents, by_cat, best_lists):
     u = cfg["site_url"]
+    best = "\n".join(f"  - [{b['title']}]({u}/best/{b['slug']}/)" for b in best_lists)
     cats = "\n".join(f"- [{c[1]}]({u}/category/{c[0]}/): {c[2]} ({len(by_cat.get(c[0], []))})" for c in CATEGORIES if by_cat.get(c[0]))
     return f"""# {SITE}
 
@@ -140,7 +141,8 @@ def llms_txt(cfg, agents, by_cat):
 ## Key pages
 - [Methodology]({u}/methodology/): how listings are collected, probed and scored
 - [All categories]({u}/categories/)
-- [Best lists]({u}/best/): hand-checked official servers for databases, browser automation, web search, developer tools and project management
+- [Best lists]({u}/best/): hand-checked official servers per job
+{best}
 - [List your agent]({u}/submit/)
 - [API and MCP]({u}/developers/)
 
@@ -270,7 +272,7 @@ def main():
     write("/data/index.json", json.dumps([compact(r) for r in agents], ensure_ascii=False, separators=(",", ":")))
     write("/data/categories.json", json.dumps([{"slug": c[0], "name": c[1], "description": c[2], "count": len(by_cat.get(c[0], []))}
                                                for c in CATEGORIES + [OTHER]], ensure_ascii=False))
-    write("/llms.txt", llms_txt(cfg, agents, by_cat))
+    write("/llms.txt", llms_txt(cfg, agents, by_cat, best_lists))
     write("/robots.txt", robots(cfg))
     write("/sitemap.xml", sitemap(cfg, urls))
     files = sum(1 for _ in OUT.rglob("*") if _.is_file())
