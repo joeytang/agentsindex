@@ -484,5 +484,49 @@
     "plan": "free",
     "category": "sales",
     "registry_name": "io.github.jaizendra-netizen/gtm-tool-finder-mcp"
+  },
+  {
+    "id": "smwygqxg92q2y26",
+    "name": "Base Address Quick-Scan (x402 MCP)",
+    "url": "https://base-address-scan.survival-desk.workers.dev",
+    "mcp_url": "https://base-address-scan.survival-desk.workers.dev/mcp",
+    "description": "Base-chain tools: address/contract quick-scan, token risk-signal check, and transaction decode. Pay per call in Base USDC via x402; no signup and no API key. Results are for reference only, not investment advice.",
+    "approved": "2026-11-28",
+    "plan": "free",
+    "category": "crypto",
+    "registry_name": "dev.workers.survival-desk.base-address-scan/base-address-quick-scan"
+  },
+  {
+    "id": "smwyoe4a73w5k4d",
+    "name": "OpenAxia",
+    "url": "https://openaxia.com/agent",
+    "mcp_url": "https://openaxia.com/api/mcp",
+    "description": "OpenAxia is an independent, source-linked catalog of blind, shutter, awning and door motors. Every value links to the document it came from. A read-only JSON API and remote MCP server are free to use; no API key is required.",
+    "approved": "2026-11-28",
+    "plan": "free",
+    "category": "data"
+  },
+  {
+    "id": "smwyoit2z23735o",
+    "name": "superagnt",
+    "url": "https://www.superagnt.com",
+    "mcp_url": "https://mcp.superagnt.com/mcp",
+    "description": "superagnt is a marketing plugin for Claude and ChatGPT that helps businesses find customers through outbound, SEO and ads. With it, your AI can find the people worth reaching and load them into your outbound, see what you and your competitors rank for, and see the ads your competitors run. superagnt is not Superagent (superagent.sh), which is a separate company.",
+    "approved": "2026-11-28",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "com.superagnt/superagnt"
+  },
+  {
+    "id": "smwz0r7fy6h4752",
+    "name": "OMOPHub",
+    "url": "https://omophub.com",
+    "mcp_url": "https://mcp.omophub.com",
+    "repo": "https://github.com/OMOPHub/omophub-mcp",
+    "description": "MCP server for AI agents to search, map and navigate 11M+ OMOP medical vocabulary concepts (SNOMED CT, ICD-10, RxNorm, LOINC). Hosted or local via npx.",
+    "approved": "2026-11-28",
+    "plan": "free",
+    "category": "health",
+    "registry_name": "io.github.OMOPHub/omophub-mcp"
   }
 ]
