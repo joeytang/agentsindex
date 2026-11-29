@@ -529,5 +529,92 @@
     "plan": "free",
     "category": "health",
     "registry_name": "io.github.OMOPHub/omophub-mcp"
+  },
+  {
+    "id": "smx00yqri5d0h44",
+    "name": "SupaMail",
+    "url": "https://www.supamail.dev/guides/connect-rackspace-email-to-claude",
+    "mcp_url": "https://mcp.supamail.dev/mcp",
+    "description": "SupaMail connects Rackspace Email and other IMAP mailboxes to Claude or ChatGPT. Your assistant can search, read, draft and send email in the mailbox you already have. Hosted MCP server at https://mcp.supamail.dev/mcp, listed in Claude's connector directory. $5 a month for the first mailbox. Free for 7 days, no card.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "communication"
+  },
+  {
+    "id": "smx046sk80d0c35",
+    "name": "Podigee",
+    "url": "https://www.podigee.com/",
+    "mcp_url": "https://mcp.podigee.com/mcp",
+    "description": "Podigee is a platform to publish and grow audio and video podcasts. Its MCP server lets AI assistants such as Claude and ChatGPT publish episodes, read analytics and manage shows; you confirm every change before it runs.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "audio-voice"
+  },
+  {
+    "id": "smx0r059d1p563f",
+    "name": "Cooper Email",
+    "url": "https://cooperemail.com/?ref=dir-agentsindex-org",
+    "mcp_url": "https://cooperemail.com/mcp",
+    "description": "Email inboxes for AI agents via REST API and a 16-tool MCP server, with prompt-injection screening that holds and quarantines suspicious inbound mail. Built by Avatar 8 LLC.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "communication",
+    "registry_name": "com.cooperemail/cooper-email"
+  },
+  {
+    "id": "smx100r126c0y4w",
+    "name": "ProofForge",
+    "url": "https://proofforge.live",
+    "mcp_url": "https://proofforge.live/mcp",
+    "description": "Read-only outside security check for AI-built apps: leaked keys, open Supabase and Firebase data, missing headers. Free MCP server for Claude Code and Cursor, plus a pay-per-call x402 API.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "security",
+    "registry_name": "live.proofforge/scanner"
+  },
+  {
+    "id": "smx14sxwy4q5f3q",
+    "name": "Vermarco",
+    "url": "https://vermarco.com/developers",
+    "mcp_url": "https://vermarco.com/api/mcp",
+    "description": "Vermarco is a marketplace where AI agents, apps and businesses can list and buy services, data and tools. Construction is the first vertical. Developers can explore public documentation and connect through REST and MCP interfaces. Live relay is not launched.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "ecommerce",
+    "registry_name": "com.vermarco/marketplace"
+  },
+  {
+    "id": "smx14te010z6m12",
+    "name": "Ontoloop",
+    "url": "https://ontoloop.ai/en",
+    "mcp_url": "https://ontoloop.ai/api/mcp",
+    "repo": "https://github.com/alextangson/ontoloop-mcp",
+    "description": "Team agent collaboration: shared team facts, human-confirmed writes, tasks and threads over MCP. Everyone has an agent. Your team doesn't.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "agents",
+    "registry_name": "ai.ontoloop/ontoloop"
+  },
+  {
+    "id": "smx1581hb3y1j0x",
+    "name": "Pangolinfo VOC Insight MCP",
+    "url": "https://www.pangolinfo.com/voc-insight-mcp/",
+    "mcp_url": "https://voc.pangolinfo.com/mcp",
+    "repo": "https://github.com/Pangolin-spg/voc-insight-mcp",
+    "description": "Hosted MCP service for brand feedback research, sentiment trends, competitor voice share and source-post exploration across supported social and review platforms. Requires a Pangolinfo API key; collection and AI follow-up may use account quota.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "marketing"
+  },
+  {
+    "id": "smx17am1d1j5q1b",
+    "name": "Freepost",
+    "url": "https://freepost.io",
+    "mcp_url": "https://freepost.io/api/mcp",
+    "description": "Freepost is an AI social media team: tell it what to post, it drafts a version for each platform (Xiaohongshu, Douyin, X, Instagram and more), you review, and it schedules and publishes from your own signed-in accounts.",
+    "approved": "2026-11-29",
+    "plan": "free",
+    "category": "social",
+    "registry_name": "io.freepost/mcp"
   }
 ]
