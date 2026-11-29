@@ -4,6 +4,7 @@ from pathlib import Path
 
 from categories import BY_SLUG
 from model import slugify
+from pages_site import sponsor_slot
 from render import SITE, badge, breadcrumbs, e, page
 
 BEST_DIR = Path(__file__).resolve().parent.parent / "content" / "best"
@@ -52,15 +53,18 @@ def best_page(cfg, b, by_slug, lists):
 <p class="muted">{e(r['publisher']['label'])} · {connect_kind(r)}{f" · {len(r['tools'])} tools" if r['tools'] else ''} · Score {r['score']} · <a href="/agents/{e(r['slug'])}/">Setup and details →</a></p></section>"""
                     for i, (p, r) in enumerate(picks))
     cat = BY_SLUG.get(b["category"])
+    # Same paid slot as the category page, above the list and outside it.
+    sponsors = [r for r in by_slug.values() if b["category"] in (r.get("sponsor") or {}).get("categories", [])]
     more = f'<p>Want the full ranking, community servers included? See <a href="/category/{e(cat[0])}/">all {e(cat[1])} servers</a>.</p>' if cat else ""
     faq = "".join(f"<h3>{e(q['q'])}</h3><p>{e(q['a'])}</p>" for q in b.get("faq", []))
     others = "".join(f'<li><a href="/best/{e(o["slug"])}/">{e(o["title"])}</a></li>' for o in lists if o["slug"] != b["slug"])
     body = f"""{crumb_html}<article class="prose"><h1>{e(b['title'])} ({year})</h1>
 <p class="muted">Reviewed by hand {e(b['updated'])} · status refreshed {e(cfg['built_at'])}</p>
 <p class="lede">{e(b['intro'])}</p>
+{sponsor_slot(sponsors, "on this list")}
 <div class="table-wrap"><table class="rank"><thead><tr><th>#</th><th>Server</th><th>Best for</th><th>How to connect</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>
 {items}
-<h2>How we picked</h2><p>{e(b['how'])} No one paid to be on this list. Scores follow our <a href="/methodology/#score">methodology</a>.</p>
+<h2>How we picked</h2><p>{e(b['how'])} No one paid to be on this list; sponsors appear only in the labeled slot above it. Scores follow our <a href="/methodology/#score">methodology</a>.</p>
 {more}
 {f'<h2>FAQ</h2>{faq}' if faq else ''}</article>
 <section><h2>More best lists</h2><ul class="links">{others}</ul></section>"""
