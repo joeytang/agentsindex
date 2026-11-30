@@ -12,7 +12,8 @@
   ],
   "partners": [
     {
-      "agent": "io-github-adsturbo-adsturbo"
+      "agent": "io-github-adsturbo-adsturbo",
+      "link": "https://adsturbo.ai/?channel=thc_dir_agentsindex"
     },
     {
       "agent": "ai-kling-kling-ai-global-plugin"

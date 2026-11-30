@@ -205,7 +205,9 @@ def main():
     agents = limit_indexable(agents, promoted, in_search)
     agents = attach_reviews(agents, json.loads((ROOT / "reviews.json").read_text()) if (ROOT / "reviews.json").exists() else [])
     i18n = json.loads((ROOT / "listing_i18n.json").read_text())
-    agents = [{**r, "i18n": i18n.get(r["slug"])} for r in agents]
+    # A partner may ask for a tracking link to their site; only the href changes, the shown URL stays plain.
+    links = {p["agent"]: p["link"] for p in promos.get("partners", []) if p.get("link")}
+    agents = [{**r, "i18n": i18n.get(r["slug"]), "visit_url": links.get(r["slug"]) or r["website"]} for r in agents]
     print(f"{len(uniq)} in registry, {len(agents)} listed, {sum(r['indexable'] for r in agents)} indexable")
     by_cat = defaultdict(list)
     for r in agents:

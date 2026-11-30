@@ -114,7 +114,7 @@ def facts(r):
             ("Connection", "Remote endpoint" if r["kind"] == "remote" else "Local package" if r["kind"] == "local" else ""),
             ("Version", e(r["version"])),
             ("Last updated", e(r["updated"])),
-            ("Website", f'<a href="{e(r["website"])}" rel="{rel}">{e(r["website"])}</a>' if r["website"] else ""),
+            ("Website", f'<a href="{e(r.get("visit_url") or r["website"])}" rel="{rel}">{e(r["website"])}</a>' if r["website"] else ""),
             ("Source", f'<a href="{e(r["repository"])}" rel="{rel}">{e(r["repository"])}</a>' if r["repository"] else ""),
             ("A2A agent card", f'<a href="{e(r["submitted"]["a2a_url"])}" rel="{rel}">{e(r["submitted"]["a2a_url"])}</a>'
              if r["submitted"].get("a2a_url") else ""),
@@ -154,7 +154,7 @@ def agent_page(cfg, r, related):
     app_ld = {k: v for k, v in app_ld.items() if v}
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
-    visit = r["website"] or r["repository"] or r["publisher"]["url"]
+    visit = r.get("visit_url") or r["website"] or r["repository"] or r["publisher"]["url"]
     body = f"""{crumb_html}
 <article class="agent">
 <header class="agent-h"><h1>{e(r['title'])}</h1>{badge(r['status'])}{badges(r)}
