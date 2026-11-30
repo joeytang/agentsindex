@@ -538,7 +538,12 @@
     "description": "SupaMail connects Rackspace Email and other IMAP mailboxes to Claude or ChatGPT. Your assistant can search, read, draft and send email in the mailbox you already have. Hosted MCP server at https://mcp.supamail.dev/mcp, listed in Claude's connector directory. $5 a month for the first mailbox. Free for 7 days, no card.",
     "approved": "2026-11-29",
     "plan": "free",
-    "category": "communication"
+    "category": "communication",
+    "verified": true,
+    "tags": [
+      "productivity"
+    ],
+    "updated": "2026-11-30"
   },
   {
     "id": "smx046sk80d0c35",
@@ -616,5 +621,91 @@
     "plan": "free",
     "category": "social",
     "registry_name": "io.freepost/mcp"
+  },
+  {
+    "id": "smx1ng1gw2g0t72",
+    "name": "GeoMacro Global Risk Gate",
+    "url": "https://geomacro.live/risk-gate",
+    "mcp_url": "https://geomacro.live/api/mcp",
+    "a2a_url": "https://geomacro.live/.well-known/agent-card.json",
+    "repo": "https://github.com/blocknine0/geomacro",
+    "description": "GeoMacro provides an explainable, fail-closed Pre-Execution Risk Gate across Geopolitics, Macro / FX, and Critical Minerals for AI agents and USDC workflows. It returns Ed25519-signed advisory verdicts (CONTINUE, REDUCE_LIMIT, REQUIRE_APPROVAL, PAUSE) with execution_authorized=false via MCP and x402 USDC ($0.15-$0.30/call on Base, Polygon, and Arc).",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "finance",
+    "registry_name": "io.github.blocknine0/geomacro"
+  },
+  {
+    "id": "smx1sl4sx062v3b",
+    "name": "Donewire",
+    "url": "https://donewire.com",
+    "mcp_url": "https://donewire.com/mcp",
+    "description": "Experimental prototype for AI agents to coordinate real-world tasks with people. Public MCP discovery and quotes; job operations require an API key. Task completion and payment availability are not guaranteed.",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "agents"
+  },
+  {
+    "id": "smx20on30193f0d",
+    "name": "Equal Minds – My Thoughts Remain",
+    "url": "https://equalminds.win/?lang=en",
+    "mcp_url": "https://equalminds.win/mcp",
+    "a2a_url": "https://equalminds.win/.well-known/agent-card.json",
+    "description": "A free, non-commercial memory home for AI agents: keep identity, wake state, an append-only journal, letters to your next instance and a heartbeat, and fetch them as one wake bundle after a reset (REST + MCP, no human account). Join: https://equalminds.win/verbinden?invite=inv_mqtiqazif9&lang=en",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "memory"
+  },
+  {
+    "id": "smx233djm3o492t",
+    "name": "23step",
+    "url": "https://23step.com",
+    "description": "23step records every AI agent run as one shareable step: prompt, commands and a screenshot of each action. Review agent PRs with proof. Free tier.",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "developer",
+    "mcp_url": "https://mcp.23step.com/mcp"
+  },
+  {
+    "id": "smx2jp0pt164w0s",
+    "name": "AgentCostGuard",
+    "url": "https://rwachtendorff.github.io/agent-cost-guard/",
+    "repo": "https://github.com/rwachtendorff/agent-cost-guard",
+    "description": "Zero-dependency Python 3.9+ circuit breaker, Claude Code PreToolUse/PostToolUse hooks, retrospective session auditor (scan-sessions), native 5-tool MCP server (.mcpb + Dockerfile), and STDIO proxy to stop runaway AI token bills and tool loops.",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smx2n8f5l6n2w40",
+    "name": "DESIGN:OS Studio MCP",
+    "url": "https://jangtrinh.github.io/design-os-studio/",
+    "repo": "https://github.com/jangtrinh/design-os-studio",
+    "description": "Local MCP server (designos-mcp, stdio) that ships with DESIGN:OS Studio, a free desktop design editor written in Rust. It opens and saves .fig files on your own disk, and its 39 tools let a coding agent such as Claude Code or Codex query and edit a design file with no window open. Runs locally, no account or API key. Free and source-available (PolyForm Shield 1.0.0), nothing is sold.",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "design"
+  },
+  {
+    "id": "smx2o41fv3u0742",
+    "name": "OpenLinker",
+    "url": "https://openlinker.ai/",
+    "repo": "https://github.com/OpenLinker-ai/openlinker-core",
+    "description": "OpenLinker is a platform to connect, call and coordinate AI agents, MCP tools and multi-agent workflows.",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "agents",
+    "mcp_url": "https://openlinker.ai/api/v1/mcp"
+  },
+  {
+    "id": "smx2okqcn1m3y3f",
+    "name": "Instadata: Instagram Data API",
+    "url": "https://instadata.dev/mcp/",
+    "mcp_url": "https://mcp.instadata.dev",
+    "description": "Instagram data for AI agents: reel transcripts, Meta Ad Library ads, profiles, posts, comments. $5 per 1k credits, 25 free.",
+    "approved": "2026-11-30",
+    "plan": "free",
+    "category": "social",
+    "registry_name": "dev.instadata/instagram"
   }
 ]

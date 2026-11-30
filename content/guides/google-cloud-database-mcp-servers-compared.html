@@ -1,0 +1,66 @@
+<!-- {"slug": "google-cloud-database-mcp-servers-compared", "title": "Cloud SQL vs Firestore vs Bigtable vs Memorystore MCP: Google Cloud Database Servers Compared", "description": "Google hosts official MCP servers for Cloud SQL, Firestore, Bigtable and Memorystore. We probed all four and compared their tools: which ones run SQL, which read documents, and which only manage instances.", "query": "google cloud sql mcp server", "updated": "2026-11-30", "faq": [{"q": "Can the Cloud SQL MCP server run SQL queries?", "a": "Yes. It has execute_sql, which its description says runs any valid SQL statement on Cloud SQL for MySQL, PostgreSQL or SQL Server, and execute_sql_readonly for read-only statements. Both require the instance's data_api_access setting to be ALLOW_DATA_API. Both descriptions give a default timeout of 30 seconds and say responses larger than 10 MB are truncated."}, {"q": "Can the Firestore MCP server query documents?", "a": "It can get, add, update, delete and list documents. list_documents takes a collection, an orderBy string, a field mask and a page size, but it has no filter parameter, and none of the six document tools takes a filter, so there is no where-style query tool."}, {"q": "Does the Bigtable or Memorystore MCP server read data?", "a": "Not from the tool lists we saw. Bigtable's 14 tools manage instances, tables and logical views and list hot tablets; none reads or writes rows. Memorystore's 14 tools manage Valkey instances and backups; none reads or writes keys."}, {"q": "Do these Google MCP servers need a key?", "a": "All four answered initialize and tools/list to our probe, which sent no credentials, on every daily probe from 2026-11-18 to 2026-11-29. We did not call any tool, so we cannot say what each tool call requires. The tools take a Google Cloud project and resource names."}]} -->
+<p>The official MCP Registry has hosted servers under Google's <code>com.googleapis</code> namespace for four Google Cloud database products: <strong>Cloud SQL</strong>, <strong>Firestore</strong>, <strong>Bigtable</strong> and <strong>Memorystore</strong>. They share an address pattern (<code>https://&lt;service&gt;.googleapis.com/mcp</code>) and a server name, but they do different jobs. Cloud SQL can run SQL. Firestore can read and write documents. Bigtable and Memorystore manage instances, tables or backups, but have no tool that reads or writes your data. On 2026-11-30 we connected to each server, read its tool list and compared what we saw. All four answered every daily probe from 2026-11-18 to 2026-11-29.</p>
+
+<h2>How we compared them</h2>
+<p>Every listing on Agents Index is probed daily. For a hosted server, the probe sends the MCP <code>initialize</code> request to the endpoint in the provider's official registry entry, then asks for <code>tools/list</code>. We record whether it answered, the name and version it reported, and its tools, including each tool's description, parameters and annotations. We did not call any tool, so this page says nothing about speed, reliability, quotas or price.</p>
+
+<h2>Side-by-side</h2>
+<table>
+<thead><tr><th></th><th>Cloud SQL</th><th>Firestore</th><th>Bigtable</th><th>Memorystore</th></tr></thead>
+<tbody>
+<tr><td>Endpoint</td><td><code>https://sqladmin.googleapis.com/mcp</code></td><td><code>https://firestore.googleapis.com/mcp</code></td><td><code>https://bigtableadmin.googleapis.com/mcp</code></td><td><code>https://memorystore.googleapis.com/mcp</code></td></tr>
+<tr><td>Registry name</td><td><code>com.googleapis.sqladmin/mcp</code></td><td><code>com.googleapis.firestore/mcp</code></td><td><code>com.googleapis.bigtableadmin/mcp</code></td><td><code>com.googleapis.memorystore/mcp</code></td></tr>
+<tr><td>Engines named in tool descriptions</td><td>MySQL, PostgreSQL, SQL Server</td><td>Firestore</td><td>Bigtable</td><td>Valkey</td></tr>
+<tr><td>Tools we saw</td><td>15</td><td>23</td><td>14</td><td>14</td></tr>
+<tr><td>Marked read-only</td><td>5</td><td>11</td><td>7</td><td>7</td></tr>
+<tr><td>Marked destructive</td><td>3</td><td>5</td><td>3</td><td>2</td></tr>
+<tr><td>Reads or writes your data</td><td>Yes: <code>execute_sql</code>, <code>execute_sql_readonly</code></td><td>Yes: document get, add, update, delete, list</td><td>No</td><td>No</td></tr>
+<tr><td>Backups</td><td><code>create_backup</code>, <code>restore_backup</code></td><td>Get, list, delete; backup schedules</td><td>No backup tools</td><td><code>backup_instance</code>, list, get, delete, export</td></tr>
+<tr><td>Key needed to list tools</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+</tbody>
+</table>
+<p>All four reported the same name and version, <code>StatelessServer</code> "ESF", and protocol version 2025-06-18. Their registry entries are all version 1.0.0, published on 2026-04-19, with no source repository listed. "Read-only" and "destructive" are the <code>readOnlyHint</code> and <code>destructiveHint</code> annotations each server attaches to its tools. They are hints from the server, not something we tested, but they mark which tools change or delete things.</p>
+
+<h2>Cloud SQL: the one that runs SQL</h2>
+<p><a href="/agents/com-googleapis-sqladmin-mcp/">Cloud SQL</a>'s registry entry says it can "Create, manage, and query your Google Cloud SQL resources." Its 15 tools cover instances (list, get, create, update, clone), <code>get_operation</code>, database users (create, update, list), backups (create, restore), <code>import_data</code>, <code>postgres_upgrade_precheck</code> and two SQL tools. Tools that start a long job, such as <code>create_instance</code>, <code>clone_instance</code> and <code>import_data</code>, return a long-running operation that the model polls with <code>get_operation</code>.</p>
+<p><code>execute_sql</code> runs "any valid SQL statement", including DDL, DCL and DML, on Cloud SQL for MySQL, PostgreSQL or SQL Server. <code>execute_sql_readonly</code> runs read-only statements and is the only one of the two marked read-only; <code>execute_sql</code> is marked destructive. Both descriptions list the same requirements:</p>
+<ul>
+<li>The instance's <code>data_api_access</code> setting must be <code>ALLOW_DATA_API</code>.</li>
+<li>For a built-in database user, the request names a Secret Manager secret version, in the same region as the instance, that holds the password. SQL Server requires a built-in user, because it does not support IAM database authentication.</li>
+<li>IAM database authentication works for MySQL and PostgreSQL. The instance's IAM authentication flag must be on, and an IAM user or service account must exist on the instance.</li>
+</ul>
+<p>Both descriptions also give two limits: a default timeout of 30 seconds, and responses larger than 10&nbsp;MB are truncated. The <code>create_user</code> description says a new user gets the <code>cloudsqlsuperuser</code> role by default unless you name other roles. <code>import_data</code> reads from Cloud Storage; its description says a local file must be uploaded to a <code>gs://</code> bucket first.</p>
+
+<h2>Firestore: documents, indexes and backup schedules</h2>
+<p><a href="/agents/com-googleapis-firestore-mcp/">Firestore</a> has the most tools of the four, 23. Six work on data: <code>get_document</code>, <code>add_document</code>, <code>update_document</code>, <code>delete_document</code>, <code>list_documents</code> and <code>list_collections</code>. The rest manage databases (create, get, list, update, delete), composite indexes (create, get, list, delete), backups (get, list, delete) and backup schedules (create, get, list, update, delete). There is no tool that takes a backup on demand; the only create tool for backups is <code>create_backup_schedule</code>.</p>
+<p><code>list_documents</code> takes a parent path, an optional collection ID, an <code>orderBy</code> string, a field mask and a page size. None of the document tools takes a filter (only <code>list_indexes</code> and <code>list_backups</code> do), so the model cannot ask for "documents where status is open". It can list a collection, page through it and fetch documents by name. All five delete tools are marked destructive.</p>
+
+<h2>Bigtable: tables and logical views, no rows</h2>
+<p><a href="/agents/com-googleapis-bigtableadmin-mcp/">Bigtable</a>'s 14 tools manage instances (create, get, list, delete), tables (create, get, list, delete) and logical views (create, get, list, update, delete), plus <code>list_hot_tablets</code>. <code>create_logical_view</code> and <code>update_logical_view</code> take the view's query; the update description calls it a GoogleSQL query. No tool reads or writes rows.</p>
+<p>The descriptions of <code>delete_instance</code> and <code>delete_table</code> tell the model it "MUST confirm the action with the user" by stating the full resource name and asking for yes or no. <code>list_hot_tablets</code> looks at up to 48 hours at a time, within the last 14 days. 12 of the 14 descriptions include an example request, such as <code>{ "name": "projects/my-project/instances/my-instance/tables/my-table" }</code> for <code>get_table</code>.</p>
+
+<h2>Memorystore: Valkey instances and backups</h2>
+<p><a href="/agents/com-googleapis-memorystore-mcp/">Memorystore</a>'s registry entry says it "Provides tools to manage Memorystore for Valkey instances and backups", and every tool description names Memorystore for Valkey. Its 14 tools create, get, list, update and delete instances, get an instance's certificate authority, reschedule maintenance, and handle backups: <code>backup_instance</code>, list and get backup collections, list, get, delete and export backups. <code>export_backup</code> takes an optional Cloud Storage bucket. No tool reads or writes keys.</p>
+
+<h2>Which one to add</h2>
+<table>
+<thead><tr><th>You want your model to...</th><th>Add</th></tr></thead>
+<tbody>
+<tr><td>Query or change data in MySQL, PostgreSQL or SQL Server on Cloud SQL</td><td>Cloud SQL</td></tr>
+<tr><td>Create, clone, back up or upgrade-check Cloud SQL instances</td><td>Cloud SQL</td></tr>
+<tr><td>Read and write Firestore documents, or manage indexes and backup schedules</td><td>Firestore</td></tr>
+<tr><td>Set up Bigtable instances, tables and logical views, or find hot tablets</td><td>Bigtable</td></tr>
+<tr><td>Manage Valkey instances, maintenance and backups</td><td>Memorystore</td></tr>
+</tbody>
+</table>
+<p>Each server covers one product, so connect the ones you use. If you only want your model to read, Cloud SQL's <code>execute_sql_readonly</code> and the read-only tools on each server are the place to start.</p>
+<p>Add a hosted server by pasting its endpoint into your client: see our guides for <a href="/guides/add-custom-connector-to-claude/">Claude</a>, <a href="/guides/add-mcp-server-to-claude-code/">Claude Code</a>, <a href="/guides/add-mcp-server-to-cursor/">Cursor</a>, <a href="/guides/add-mcp-server-to-vs-code/">VS Code</a> and <a href="/guides/use-mcp-in-chatgpt/">ChatGPT</a>. For other database servers, see <a href="/best/database-mcp-servers/">the best database MCP servers</a>. Each agent page shows the latest probe result and tool list, updated daily. If you have used one of these servers, you can leave a review on its page.</p>
+
+<h2>What is not here</h2>
+<p>Our copy of the official registry has no <code>com.googleapis</code> entry for Spanner, AlloyDB or BigQuery, so they are not compared. Other <code>com.googleapis</code> servers in the registry, such as <code>compute</code>, <code>container</code>, <code>run</code> and <code>datastream</code>, have their own pages; browse the <a href="/category/cloud/">cloud category</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li>Agents Index probes of each hosted server (<code>initialize</code> and <code>tools/list</code> against the endpoint in the official registry entry): daily from 2026-11-18 to 2026-11-29, plus a check on 2026-11-30 for the full tool descriptions, parameters and annotations. Quoted phrases come from the servers' tool descriptions and registry entries.</li>
+<li><a href="https://registry.modelcontextprotocol.io/">Official MCP Registry</a> entries: com.googleapis.sqladmin/mcp, com.googleapis.firestore/mcp, com.googleapis.bigtableadmin/mcp, com.googleapis.memorystore/mcp.</li>
+</ul>
