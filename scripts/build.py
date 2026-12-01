@@ -84,23 +84,22 @@ def listed(r):
     return r["status"] in ("online", "auth") or (r["status"] == "local" and bool(r["repository"]))
 
 
-HOLD_DAYS = 3  # new free listings wait this long before they go live; Fast-track and sponsored ones do not
+HOLD_DAYS = 3  # new registry servers wait this long before they go live
+SUBMISSION_HOLD_DAYS = 30  # free submissions wait about a month after approval; Fast-track and sponsored ones do not
 HOLD_FROM = "2026-12-02"  # only entries that appeared from this day wait, so nothing already published disappears
 
 
 def held_names(registry, submitted_raw, first_seen, today):
     """Registry names that are too new to publish: registry servers by first-seen date, free submissions by approval date."""
-    cutoff = (date.fromisoformat(today) - timedelta(days=HOLD_DAYS)).isoformat()
-
-    def new(day):
-        return bool(day) and HOLD_FROM <= day > cutoff
+    def new(day, days=HOLD_DAYS):
+        return bool(day) and HOLD_FROM <= day > (date.fromisoformat(today) - timedelta(days=days)).isoformat()
 
     seen = {s["name"]: first_seen.get(s["name"]) or (s.get("_registry", {}).get("publishedAt") or "")[:10] for s in registry}
     held = {name for name, day in seen.items() if new(day)}
     for x in submitted_raw:
         name = submitted_entry(x)["name"]
         already_public = name in seen and not new(seen[name])
-        wait = x.get("plan", "free") == "free" and new(x["approved"]) and not already_public
+        wait = x.get("plan", "free") == "free" and new(x["approved"], SUBMISSION_HOLD_DAYS) and not already_public
         held = held | {name} if wait else held - {name}
     return held
 
@@ -211,7 +210,7 @@ def main():
     held = held_names(registry, submitted_raw, load("first_seen.json", {}), now.strftime("%Y-%m-%d"))
     waiting = [r for r in uniq if r["id"] in held and r["slug"] not in promoted | in_search]
     uniq = [r for r in uniq if r not in waiting]
-    print(f"held {len(waiting)} new listings for {HOLD_DAYS} days")
+    print(f"held {len(waiting)} new listings (registry {HOLD_DAYS} days, free submissions {SUBMISSION_HOLD_DAYS})")
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
     dropped = [f"{r['slug']} ({banned(r)})" for r in uniq if banned(r)]

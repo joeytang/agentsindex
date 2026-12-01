@@ -103,7 +103,7 @@ def methodology(cfg):
     body = f"""<h1>Methodology</h1>
 <p class="lede">{SITE} is meant to be a source you can cite. That only works if every number on a page can be traced to something we observed. This page says exactly what we observe.</p>
 <h2 id="sources">Where listings come from</h2>
-<p>We read the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a> every day and keep the latest active version of each server. The registry checks that a publisher controls the domain or GitHub account in the server's name before it accepts a listing, so every publisher shown here has passed that check. Deprecated or deleted entries drop out on the next refresh. New servers, and free submissions once approved, go live 3 days after they first appear; Fast-track and sponsored listings skip that wait. The wait never changes a score or a rank.</p>
+<p>We read the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a> every day and keep the latest active version of each server. The registry checks that a publisher controls the domain or GitHub account in the server's name before it accepts a listing, so every publisher shown here has passed that check. Deprecated or deleted entries drop out on the next refresh. New registry servers go live a few days after they first appear. Our review queue is long right now, so an approved free submission can take up to a month to go live. Fast-track and sponsored listings skip that wait. The wait never changes a score or a rank.</p>
 <p>We list servers that answered our probe, plus local packages with public source code. To keep the index useful, we show at most 20 servers per publisher, choosing their highest-scoring ones.</p>
 <h2 id="probe">How we check status</h2>
 <p>For each remote endpoint our probe sends the standard MCP <code>initialize</code> request and then <code>tools/list</code>. It never calls a tool. Results:</p>
@@ -144,7 +144,7 @@ def submit_form(offers, plan="free"):
 <label>Your email (we reply here; never shown)<input name="email" type="email" required maxlength="200"></label>
 <input class="hp" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
 <fieldset class="form"><legend><strong>Review</strong></legend>
-<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in the order received, with no promised date; once approved, live 3 days later.</span></label>
+<label class="opt"><input type="radio" name="plan" value="free" {'checked' if plan == 'free' else ''}> <span><strong>Free</strong>: reviewed in the order received. The queue is long right now, so a free listing can take up to a month to go live.</span></label>
 <label class="opt"><input type="radio" name="plan" value="fast_track" {'checked' if plan == 'fast_track' else ''}> <span><strong>Fast-track, ${ft['usd']}</strong>: {e(ft['summary'])} Same checks as free; paying does not guarantee approval (declined = refunded).</span></label>
 </fieldset>
 <button class="btn" type="submit">Submit</button>
@@ -156,7 +156,7 @@ def submit(cfg, offers):
     body = f"""<h1>List your agent</h1>
 <p class="lede">Listing is free. Your agent gets a page with its tools, live status and copy-paste setup for Claude, ChatGPT, Cursor and VS Code, written so that AI assistants and search engines can cite it.</p>
 <h2>Option A: publish to the official MCP Registry (automatic)</h2>
-<p>We read the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a> every day. Publish there and your page appears 3 days after the server first shows up in the registry, no form needed. <a href="/submit/">Fast-track</a> puts it live on the next daily refresh. Step by step: <a href="/guides/publish-mcp-server-to-official-registry/">how to publish to the MCP Registry</a>.</p>
+<p>We read the <a href="https://registry.modelcontextprotocol.io">official MCP Registry</a> every day. Publish there and your page appears a few days after the server first shows up in the registry, no form needed. <a href="/submit/">Fast-track</a> puts it live on the next daily refresh. Step by step: <a href="/guides/publish-mcp-server-to-official-registry/">how to publish to the MCP Registry</a>.</p>
 <h2 id="form">Option B: submit it here</h2>
 <p>For MCP servers not in the registry, A2A agents, and agents with an API. We check that the endpoint answers and that the description is accurate.</p>
 {submit_form(offers)}
