@@ -162,6 +162,7 @@ def submit(cfg, offers):
 {submit_form(offers)}
 <h2 id="claim">Claim or correct a listing</h2>
 <p>Use the form above with the same name, or email <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a> from an address at the domain in your registry name (or link us to the repository that proves you own it). Tell us the category and anything wrong on the page. Publishers who claim their listing and add our README badge get the Partner badge.</p>
+<p>Claimed publishers get a monthly report for their listing that we don't publish: Google Search impressions and clicks for the page, the search queries that found it, and the probe history of your endpoint. Free, by email.</p>
 <p>Once your listing is claimed we send you a review invite link to share with your users; reviews that come through it are labeled "Invited by the publisher". You can also reply to reviews of your agent. <a href="/review/#publishers">How reviews work</a>.</p>
 <h2>Tips for a strong page</h2>
 <ul><li>Give a remote endpoint (Streamable HTTP) so we can list your tools. Agents with listed tools rank higher.</li>
