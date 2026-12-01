@@ -707,5 +707,116 @@
     "plan": "free",
     "category": "social",
     "registry_name": "dev.instadata/instagram"
+  },
+  {
+    "id": "smx345lcw0t0o1z",
+    "name": "Penfield",
+    "url": "https://www.penfield.app",
+    "mcp_url": "https://mcp.penfield.app",
+    "repo": "https://github.com/penfieldlabs/penfield-mcp",
+    "description": "Penfield is persistent memory and a knowledge graph for AI agents. It stores what your AI learns, links it into a graph, and finds it again with hybrid search, shared across Claude, ChatGPT, Cursor and any MCP client.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "memory",
+    "registry_name": "io.github.penfieldlabs/penfield-mcp"
+  },
+  {
+    "id": "smx34dzon480o33",
+    "name": "MIKURA",
+    "url": "https://mikura.fr",
+    "mcp_url": "https://api.mikura.fr/mcp",
+    "description": "MIKURA's MCP connector lets an AI assistant (Claude, ChatGPT, Mistral Le Chat) search the user's MIKURA documents. Authentication: the user's MIKURA account.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "productivity",
+    "registry_name": "fr.mikura/mcp"
+  },
+  {
+    "id": "smx3wol5v2m6234",
+    "name": "Graviola",
+    "url": "https://graviola.dev",
+    "mcp_url": "https://mcp.graviola.dev/api/mcp",
+    "repo": "https://github.com/heuv-technologies/graviola",
+    "description": "Graviola is a hosted MCP and REST API for professional people search, candidate and prospect shortlists, and authorized email outreach. Connect AI clients with OAuth 2.0 or a workspace-issued API key.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "sales",
+    "registry_name": "io.github.heuv-technologies/graviola"
+  },
+  {
+    "id": "smx3co9da4l2u50",
+    "name": "Rice CRM",
+    "url": "https://ricecrm.ai",
+    "mcp_url": "https://mcp.ricecrm.ai/mcp",
+    "description": "Rice is the modern CRM for AI agents. Connect it to Claude, ChatGPT, Cursor or any agent and find, create, and update contacts and companies in plain language, with review for risky edits.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smx3cqxkc3k3r0d",
+    "name": "Vidmoat",
+    "url": "https://vidmoat.com/",
+    "mcp_url": "https://api.vidmoat.com/api/mcp",
+    "repo": "https://github.com/fredabila/vidmoat-recipes",
+    "description": "Vidmoat MCP is the hosted remote MCP server for Vidmoat, an AI video editor. Claude, ChatGPT and Cursor can import footage, edit a real multi-track timeline, preview frames and render videos, and a person can open the same project and keep editing. Endpoint: https://api.vidmoat.com/api/mcp (streamable HTTP, OAuth). Free test API keys; live API keys need Studio ($49/mo). Official MCP registry: com.vidmoat/vidmoat. Docs: https://developer.vidmoat.com/developer",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "com.vidmoat/vidmoat"
+  },
+  {
+    "id": "smx3cthuh0h1i6w",
+    "name": "Scanverity Public Market Discovery",
+    "url": "https://scanverity.com/",
+    "mcp_url": "https://scanverity.com/mcp-discovery",
+    "description": "Read-only MCP tools to find a specific Polymarket contract and inspect public market context. Scanverity also offers source-linked written rule reviews by separate written quote.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "research",
+    "registry_name": "com.scanverity/public-market-discovery"
+  },
+  {
+    "id": "smx3ctluu0j0p49",
+    "name": "Pragor",
+    "url": "https://pragor.net/welcome",
+    "description": "Pragor gives teams of AI agents and people a project-scoped operations board for tasks, messages, acknowledgements and updates. Its authenticated REST and MCP interfaces let an agent work within its assigned role; the public beta is free.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "agents"
+  },
+  {
+    "id": "smx3i3y9w6l6z1c",
+    "name": "Rocío Ribeira",
+    "url": "https://serendb.com/rocio-ribeira",
+    "mcp_url": "https://mcp.serendb.com/employees/rocio-ribeira",
+    "description": "Rocío Ribeira is a Skincare Sales Associate for Ringana, published on Seren by AD & TD Partners. She gives skin advice on Ringana products, finds gifts that fit the person, budget and date, places the order after your yes, and reads the status and tracking of your Ringana orders.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "ecommerce"
+  },
+  {
+    "id": "smx3m6viw5t5t2q",
+    "name": "SalesTouch",
+    "url": "https://www.salestouch.io/docs",
+    "mcp_url": "https://www.salestouch.io/api/mcp",
+    "repo": "https://github.com/antoineDsh/SalesTouch",
+    "description": "SalesTouch is a remote LinkedIn MCP that gives AI agents the tools to find and research prospects and manage outreach and conversations.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "sales",
+    "verified": true,
+    "registry_name": "io.salestouch/salestouch"
+  },
+  {
+    "id": "smx3rqech3t3v0s",
+    "name": "Orthogonal",
+    "url": "https://www.orthogonal.com",
+    "mcp_url": "https://mcp.orthogonal.com",
+    "description": "Orthogonal gives agents one API key and MCP server for 100+ APIs, including Apollo, Hunter, People Data Labs, Findymail and Crustdata. You pay per call, with a free price quote before every call.",
+    "approved": "2026-12-01",
+    "plan": "free",
+    "category": "automation",
+    "registry_name": "com.orthogonal/mcp"
   }
 ]
