@@ -2,7 +2,7 @@
 """Build the static site into public/ from data/registry.json + data/probes.json + data/history.json."""
 import json, os, re, shutil, sys
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -82,6 +82,27 @@ def limit_indexable(agents, promoted, in_search=frozenset()):
 
 def listed(r):
     return r["status"] in ("online", "auth") or (r["status"] == "local" and bool(r["repository"]))
+
+
+HOLD_DAYS = 3  # new free listings wait this long before they go live; Fast-track and sponsored ones do not
+HOLD_FROM = "2026-12-02"  # only entries that appeared from this day wait, so nothing already published disappears
+
+
+def held_names(registry, submitted_raw, first_seen, today):
+    """Registry names that are too new to publish: registry servers by first-seen date, free submissions by approval date."""
+    cutoff = (date.fromisoformat(today) - timedelta(days=HOLD_DAYS)).isoformat()
+
+    def new(day):
+        return bool(day) and HOLD_FROM <= day > cutoff
+
+    seen = {s["name"]: first_seen.get(s["name"]) or (s.get("_registry", {}).get("publishedAt") or "")[:10] for s in registry}
+    held = {name for name, day in seen.items() if new(day)}
+    for x in submitted_raw:
+        name = submitted_entry(x)["name"]
+        already_public = name in seen and not new(seen[name])
+        wait = x.get("plan", "free") == "free" and new(x["approved"]) and not already_public
+        held = held | {name} if wait else held - {name}
+    return held
 
 
 def shared_parents(registry, limit=20):
@@ -172,7 +193,8 @@ def main():
     registry, probes, hist = load("registry.json", []), load("probes.json", {}), load("history.json", {})
     tranco = load_tranco()
     shared = shared_parents(registry)
-    submitted = [submitted_entry(x) for x in json.loads((ROOT / "submitted.json").read_text())]
+    submitted_raw = json.loads((ROOT / "submitted.json").read_text())
+    submitted = [submitted_entry(x) for x in submitted_raw]
     pub_counts = Counter(publisher(s["name"])["id"] for s in registry)
     rest, submitted = merge_submitted(registry, submitted)
     agents = [build_record(s, probes.get(s["name"]), hist.get(s["name"]), tranco, shared, pub_counts) for s in rest + submitted]
@@ -186,6 +208,10 @@ def main():
     best_lists = load_best()
     promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])} | picked_slugs(best_lists)
     in_search = set(load("search_pages.json", {}))
+    held = held_names(registry, submitted_raw, load("first_seen.json", {}), now.strftime("%Y-%m-%d"))
+    waiting = [r for r in uniq if r["id"] in held and r["slug"] not in promoted | in_search]
+    uniq = [r for r in uniq if r not in waiting]
+    print(f"held {len(waiting)} new listings for {HOLD_DAYS} days")
     per_pub, per_status = defaultdict(int), defaultdict(int)
     agents = []
     dropped = [f"{r['slug']} ({banned(r)})" for r in uniq if banned(r)]

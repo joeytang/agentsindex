@@ -103,7 +103,7 @@ if (queue) {
   ]).then(([{ ok, b }, q]) => {
     if (!ok) { queue.textContent = "We could not find that reference. Check the link in your confirmation, or email us."; return; }
     queue.replaceChildren(line("Submission:", `${b.name || b.id} (reference ${b.id}), received ${b.created.slice(0, 10)}.`));
-    if (b.review === "approved") { queue.append(line("Approved.", "Your page goes live on the next daily refresh.")); return; }
+    if (b.review === "approved") { queue.append(line("Approved.", b.plan === "free" ? "Free listings go live 3 days after approval." : "Your page goes live on the next daily refresh.")); return; }
     if (b.review === "declined") { queue.append(line("Reviewed.", "We could not list it this time; the reason is in our email.")); return; }
     if (b.review === "merged" || b.plan !== "free") {
       queue.append(line("Fast-track.", b.status === "paid" ? "Paid; we review it within 1 business day, then it spends 7 days in the Sponsored slot." : "Waiting for payment to complete."));
