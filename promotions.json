@@ -20,6 +20,15 @@
     },
     {
       "agent": "com-klingai-kling-ai-china-plugin"
+    },
+    {
+      "agent": "dev-supamail-supamail"
+    },
+    {
+      "agent": "com-donewire-donewire"
+    },
+    {
+      "agent": "com-lordevo-shop"
     }
   ]
 }

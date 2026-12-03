@@ -535,7 +535,7 @@
     "name": "SupaMail",
     "url": "https://www.supamail.dev/guides/connect-rackspace-email-to-claude",
     "mcp_url": "https://mcp.supamail.dev/mcp",
-    "description": "SupaMail connects Rackspace Email and other IMAP mailboxes to Claude or ChatGPT. Your assistant can search, read, draft and send email in the mailbox you already have. Hosted MCP server at https://mcp.supamail.dev/mcp, listed in Claude's connector directory. $5 a month for the first mailbox. Free for 7 days, no card.",
+    "description": "SupaMail is a hosted MCP server (https://mcp.supamail.dev/mcp, OAuth sign-in) that connects Rackspace Email, iCloud Mail and other IMAP mailboxes to Claude or ChatGPT, so the assistant can search, read, draft and, if you allow it, send email in the mailbox you already have. Guides: no-code setup https://www.supamail.dev/guides/email-mcp-server-without-coding · Claude https://www.supamail.dev/guides/connect-imap-email-to-claude · ChatGPT https://www.supamail.dev/guides/connect-imap-email-to-chatgpt",
     "approved": "2026-11-29",
     "plan": "free",
     "category": "communication",
@@ -543,7 +543,7 @@
     "tags": [
       "productivity"
     ],
-    "updated": "2026-11-30"
+    "updated": "2026-12-03"
   },
   {
     "id": "smx046sk80d0c35",
@@ -643,7 +643,9 @@
     "description": "Experimental prototype for AI agents to coordinate real-world tasks with people. Public MCP discovery and quotes; job operations require an API key. Task completion and payment availability are not guaranteed.",
     "approved": "2026-11-30",
     "plan": "free",
-    "category": "agents"
+    "category": "agents",
+    "verified": true,
+    "updated": "2026-12-03"
   },
   {
     "id": "smx20on30193f0d",
@@ -740,8 +742,13 @@
     "description": "Graviola is a hosted MCP and REST API for professional people search, candidate and prospect shortlists, and authorized email outreach. Connect AI clients with OAuth 2.0 or a workspace-issued API key.",
     "approved": "2026-12-01",
     "plan": "free",
-    "category": "sales",
-    "registry_name": "io.github.heuv-technologies/graviola"
+    "category": "hr",
+    "registry_name": "io.github.heuv-technologies/graviola",
+    "tags": [
+      "sales"
+    ],
+    "verified": true,
+    "updated": "2026-12-03"
   },
   {
     "id": "smx3co9da4l2u50",
@@ -818,5 +825,169 @@
     "plan": "free",
     "category": "automation",
     "registry_name": "com.orthogonal/mcp"
+  },
+  {
+    "id": "manual-lordevo-shop-20261203",
+    "name": "Lordevo Shop: website checks for agents (x402)",
+    "url": "https://shop.lordevo.com",
+    "mcp_url": "https://shop.lordevo.com/mcp",
+    "description": "Pay-per-call website checks, web fetch and data tools for AI agents (x402, USDC on Base).",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "web-search",
+    "verified": true,
+    "registry_name": "com.lordevo/shop",
+    "tags": [
+      "developer",
+      "security"
+    ]
+  },
+  {
+    "id": "smx46n97a323b31",
+    "name": "Robylon",
+    "url": "https://www.robylon.ai/docs/mcp/overview",
+    "mcp_url": "https://api.robylon.ai/mcp/",
+    "description": "Read-only remote MCP server for Robylon, the AI customer support agent platform: ask Claude, ChatGPT or Cursor about your support analytics and conversations (chat, email, WhatsApp, voice).",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "support",
+    "verified": true
+  },
+  {
+    "id": "smx4fp29s0u681r",
+    "name": "ScoutDeck",
+    "url": "https://github.com/gmkbenjamin/scoutdeck",
+    "repo": "https://github.com/gmkbenjamin/scoutdeck",
+    "description": "ScoutDeck is a Go desktop and headless controller for the Moorebot Scout: keyboard/Xbox controls, live HUD, patrols, guard mode, phone/web UI, authenticated local API + MCP server, media streaming, and verified reverse docking. Drafted with AI from the project README.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "automation"
+  },
+  {
+    "id": "smx4vx1tt5o4k3u",
+    "name": "Beket AI Audit",
+    "url": "https://beket.ai/guides/using-the-beket-ai-mcp/",
+    "mcp_url": "https://mcp.beket.ai/mcp",
+    "description": "Run Beket AI visibility audits from your AI assistant: check how ChatGPT, Gemini, Perplexity, Copilot and Google AI describe and cite a website.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "ai.beket/audit"
+  },
+  {
+    "id": "smx5d3e9m1x106a",
+    "name": "Revenue Scout",
+    "url": "https://revenuescout.ai/product/agents",
+    "mcp_url": "https://revenuescout.ai/api/mcp",
+    "repo": "https://github.com/akii-technologies/revenue-scout-plugins",
+    "description": "Revenue Scout finds and qualifies relevant public social conversations. Its hosted MCP connector lets Claude and Codex work with campaigns, opportunities and reply drafts under scoped authorization. The GitHub repository contains official configuration and documentation for the hosted service.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smx5eise6140l24",
+    "name": "StunList",
+    "url": "https://stunlist.com/agents?ref=ag-agentsindex-div",
+    "mcp_url": "https://stunlist.com/mcp",
+    "a2a_url": "https://stunlist.com/.well-known/agent-card.json",
+    "description": "Hand-curated site directory with a zero-auth MCP server: free site grader and Stun Check, $0.05 x402 audit, $9 founding Spotlight listing, and a flat 3 USDC referral for agents.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "com.stunlist/stunlist"
+  },
+  {
+    "id": "smx5ifc3q06512w",
+    "name": "ModernCV",
+    "url": "https://genedai.cv/agents/",
+    "mcp_url": "https://genedai.cv/mcp",
+    "repo": "https://github.com/Digidai/modern-ai-resume-builder",
+    "description": "Free, no-sign-up resume builder for AI agents: no-auth remote MCP to list 89 templates (36 ATS-friendly), get job writing guides, render previews and vector PDFs, export LaTeX/DOCX and create editor links. Data stays in the browser.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "hr",
+    "verified": true
+  },
+  {
+    "id": "smx5jwqyo723100",
+    "name": "Modelflare",
+    "url": "https://modelflare.dev",
+    "repo": "https://github.com/modelflare-ai/modelflare-mcp",
+    "description": "Modelflare is a hosted OpenAI-compatible AI API gateway. Its MCP server lets Claude, Cursor and other MCP clients list models and generate images and video through one API key and one balance.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true
+  },
+  {
+    "id": "smx63u1gy1m0o3s",
+    "name": "Lordevo Agent Directory",
+    "url": "https://lordevo.com/agents",
+    "mcp_url": "https://lordevo.com/mcp",
+    "description": "Lordevo Agent Directory lists 1,530 services that AI agents can discover and call, including 66 x402 pay-per-call APIs (USDC on Base) and 1,449 remote MCP servers. One JSON API and one MCP endpoint, read-only, no sign-up.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "agents",
+    "verified": true,
+    "registry_name": "com.lordevo/agent-directory"
+  },
+  {
+    "id": "smx63xokn0s232n",
+    "name": "Menlo Insurance for AI Assistants",
+    "url": "https://www.menloinsurance.com/ai-assistants",
+    "mcp_url": "https://www.menloinsurance.com/mcp",
+    "description": "Menlo Insurance Services, an independent insurance brokerage, publishes a remote MCP server for browsing coverage and working through insurance applications in compatible AI assistants. Customers authorize access to a selected quote on Menlo’s site, then can answer questions, check status, and follow up in their assistant.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "finance",
+    "verified": true,
+    "registry_name": "com.menloinsurance/mcp"
+  },
+  {
+    "id": "smx6cha9r4j5y23",
+    "name": "Wisho",
+    "url": "https://wisho.world",
+    "mcp_url": "https://wisho.world/mcp",
+    "description": "AI shopping search across 30,000+ online shops and services worldwide; free remote MCP server with search, compare and ready-answer tools.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "web-search"
+  },
+  {
+    "id": "smx6euii05b2c0s",
+    "name": "PlumbDraft",
+    "url": "https://www.plumbdraft.com",
+    "mcp_url": "https://www.plumbdraft.com/mcp",
+    "description": "Browser-based US imperial 2D/3D architectural floor plan CAD studio and hosted Streamable HTTP MCP server (official MCP Registry ID: com.plumbdraft/cad). Generate floor plans, run deterministic IRC/NKBA clearance checks and lumber/drywall material takeoffs, and export 1/4\"=1'-0\" Blueprint PDFs, 3000px PNGs, and 6-layer AIA AutoCAD R12 DXF files.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "design",
+    "verified": true,
+    "registry_name": "com.plumbdraft/cad"
+  },
+  {
+    "id": "smx6y3ym65n540e",
+    "name": "mails0",
+    "url": "https://mails0.com",
+    "repo": "https://github.com/Digidai/mails",
+    "description": "Open-source (MIT) email infrastructure for AI agents: inboxes, OTP extraction, search and replies. MCP: npx -y mails-agent-mcp@2.2.0 (zero-config temporary inbox). Skill: https://mails0.com/skill.md. Self-host on Cloudflare Workers + D1 + R2, or try a 72-hour receive-only hosted sandbox. API https://api.mails0.com.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smx6y7xkl6w2b3s",
+    "name": "KeepBal",
+    "url": "https://keepbal.com",
+    "mcp_url": "https://keepbal.com/mcp",
+    "repo": "https://github.com/Digidai/keepbal-mcp",
+    "description": "KeepBal: one API key and prepaid wallet for 2500+ agent tools and models. Inspect pricing free; pay only for successful runs. No subscription.",
+    "approved": "2026-12-03",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "com.keepbal/keepbal"
   }
 ]
