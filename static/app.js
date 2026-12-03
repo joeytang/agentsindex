@@ -103,16 +103,21 @@ if (queue) {
   ]).then(([{ ok, b }, q]) => {
     if (!ok) { queue.textContent = "We could not find that reference. Check the link in your confirmation, or email us."; return; }
     queue.replaceChildren(line("Submission:", `${b.name || b.id} (reference ${b.id}), received ${b.created.slice(0, 10)}.`));
-    if (b.review === "approved") { queue.append(line("Approved.", b.plan === "free" ? "The queue is long right now, so a free listing can take up to a month to go live. Fast-track puts it live on the next daily refresh." : "Your page goes live on the next daily refresh.")); return; }
+    if (b.review === "approved" && b.plan !== "free") { queue.append(line("Approved.", "Your page goes live on the next daily refresh.")); return; }
     if (b.review === "declined") { queue.append(line("Reviewed.", "We could not list it this time; the reason is in our email.")); return; }
     if (b.review === "merged" || b.plan !== "free") {
       queue.append(line("Fast-track.", b.status === "paid" ? "Paid; we review it within 1 business day, then it spends 7 days in the Sponsored slot." : "Waiting for payment to complete."));
       return;
     }
-    queue.append(
-      line("Review queue this week:", `${q.week_new.toLocaleString("en-US")} new and updated servers from the official MCP Registry, plus direct submissions.`),
-      line("Free review:", "in the order received. We do not promise a date; we email you when it is done."),
-    );
+    // An approved free listing still waits up to a month to go live, so it can be fast-tracked too.
+    if (b.review === "approved") {
+      queue.append(line("Approved.", "The queue is long right now, so a free listing can take up to a month to go live. Fast-track puts it live on the next daily refresh."));
+    } else {
+      queue.append(
+        line("Review queue this week:", `${q.week_new.toLocaleString("en-US")} new and updated servers from the official MCP Registry, plus direct submissions.`),
+        line("Free review:", "in the order received. We do not promise a date; we email you when it is done."),
+      );
+    }
     if (!q.fast_track_open) return;
     const box = document.getElementById("queue-upgrade");
     const btn = document.getElementById("upgrade-btn");

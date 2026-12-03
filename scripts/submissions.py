@@ -109,11 +109,17 @@ def approve(sub_id, category, verified, paid_manually=False, registry_name=None)
         save_json("promotions.json", {**promos, "sponsored": promos["sponsored"] + [entry]})
         print(f"Sponsored {entry['agent']} until {entry['until']} in {entry['categories'] or 'home only'}")
     else:
+        listed = load_json("submitted.json")
+        # Fast-track of a free submission we already approved: keep the choices made at that review.
+        prior = next((x for x in listed if x["id"] == rec.get("upgrade_of")), {})
+        category = category or prior.get("category")
+        verified = verified or bool(prior.get("verified"))
+        registry_name = registry_name or prior.get("registry_name")
         listing = {"id": sub_id, **{k: f[k] for k in PUBLIC_FIELDS if f.get(k)}, "approved": today,
                    "plan": rec["plan"], **({"category": category or f["category"]} if category or f.get("category") else {}),
                    **({"verified": True} if verified else {}),
                    **({"registry_name": registry_name} if registry_name else {})}
-        current = [x for x in load_json("submitted.json") if x["id"] != sub_id]
+        current = [x for x in listed if x["id"] not in (sub_id, rec.get("upgrade_of"))]
         save_json("submitted.json", current + [listing])
         print(f"Listed {listing['name']}; live after the next build.")
         if rec["plan"] == "fast_track":  # fast-track includes a short run in the Sponsored slot

@@ -341,7 +341,10 @@ export async function upgradeHandler(request: Request, env: OrdersEnv, id: strin
   if (request.method !== "POST") return err("POST only", 405);
   const free = await load(env, id);
   if (!free) return err("Unknown submission.", 404);
-  if (free.plan !== "free" || free.review) return err("Only a free submission that is still in the queue can be fast-tracked.", 409);
+  // Approved free listings wait up to a month to go live (build.py SUBMISSION_HOLD_DAYS), so they can still be fast-tracked.
+  if (free.plan !== "free" || (free.review && free.review !== "approved")) {
+    return err("Only a free submission that is queued or approved and waiting to go live can be fast-tracked.", 409);
+  }
   if (await rateLimited(env, request)) return err("Too many attempts from this address. Try again in an hour.", 429);
   const s: Submission = {
     id: newId(), plan: "fast_track", status: "awaiting_payment", created: new Date().toISOString(),
