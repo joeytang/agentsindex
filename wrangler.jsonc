@@ -7,14 +7,16 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // every request goes through the worker so www and workers.dev can 301 to the canonical host
-    "run_worker_first": true
+    // Only dynamic paths run the Worker first. Static pages are served straight
+    // from assets, which does not count toward the free plan's 100k requests/day
+    // (12-01 hit the cap: 119k, mostly static /agents/ and /review/ pages).
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/badge/*", "/.well-known/*", "/google3f267dface197e92.html"]
   },
   // keep the old address alive so it can 301 (routes would otherwise switch workers.dev off)
   "workers_dev": true,
   "routes": [
-    { "pattern": "agentsindex.org", "custom_domain": true },
-    { "pattern": "www.agentsindex.org", "custom_domain": true }
+    { "pattern": "agentsindex.org", "custom_domain": true }
+    // www.agentsindex.org is served by www-redirect/ (Worker agentsindex-www, 301 to apex).
   ],
   "kv_namespaces": [{ "binding": "SUBS", "id": "eb3e6923ddd7466185fbd7d4660e0654" }],
   // PAYPAL_MODE off | sandbox | live; secrets PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET.
