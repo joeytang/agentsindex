@@ -14,6 +14,7 @@ from pages_legal import privacy, refunds, terms  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
 from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
 from pages_queue import queue_stats, status_page  # noqa: E402
+from peers import category_stats, peer_stats  # noqa: E402
 from pages_reviews import attach as attach_reviews, review_page  # noqa: E402
 import badges  # noqa: E402
 from render import SITE, TAGLINE  # noqa: E402
@@ -39,7 +40,9 @@ QUOTA = {"online": 5500, "auth": 3000, "local": 500}  # sign-in endpoints are of
 PER_PUBLISHER = 20  # a few namespaces bulk-publish thousands of near-identical servers
 # A new domain is crawled slowly and 9k thin pages at once read as bulk content: only the strongest agent pages
 # are indexable and in the sitemap, the rest are noindex,follow until the site has earned trust.
-INDEX_PAGES = 500
+# 12-03: Google still left even the hand-written hubs "crawled, not indexed", so the set shrank from ~1,900 to ~300.
+INDEX_PAGES = 100
+SEARCH_KEEP_IMPRESSIONS = 10  # a page Google has shown stays indexable if it got a click or this many impressions
 SHARDS = 256
 
 
@@ -66,7 +69,7 @@ def banned(r):
 
 def limit_indexable(agents, promoted, in_search=frozenset()):
     """Keeps `indexable` on the first INDEX_PAGES (agents arrive best first) plus every reviewed or sponsored one.
-    Pages Google already shows in search (data/search_pages.json) always stay indexable."""
+    `in_search` holds the pages Google has shown with clicks or enough impressions; they always stay indexable."""
     out, left = [], INDEX_PAGES
     for r in agents:
         reviewed = r["source"] == "submitted" or r["slug"] in promoted
@@ -206,7 +209,9 @@ def main():
     promos = json.loads((ROOT / "promotions.json").read_text())
     best_lists = load_best()
     promoted = {p["agent"] for p in promos.get("sponsored", []) + promos.get("partners", [])} | picked_slugs(best_lists)
-    in_search = set(load("search_pages.json", {}))
+    search_pages = load("search_pages.json", {})
+    in_search = set(search_pages)  # always listed, so a page Google has shown never disappears
+    strong_search = {s for s, v in search_pages.items() if v["clicks"] or v["impressions"] >= SEARCH_KEEP_IMPRESSIONS}
     held = held_names(registry, submitted_raw, load("first_seen.json", {}), now.strftime("%Y-%m-%d"))
     waiting = [r for r in uniq if r["id"] in held and r["slug"] not in promoted | in_search]
     uniq = [r for r in uniq if r not in waiting]
@@ -227,7 +232,7 @@ def main():
     agents = agents[:MAX_PAGES] + [r for r in agents[MAX_PAGES:] if r["source"] == "submitted" or r["slug"] in promoted or r["slug"] in in_search]
     offers = json.loads((ROOT / "offers.json").read_text())
     agents = badges.apply(agents, load("first_seen.json", {}), load("stars.json", {}), promos, now.strftime("%Y-%m-%d"))
-    agents = limit_indexable(agents, promoted, in_search)
+    agents = limit_indexable(agents, promoted, strong_search)
     agents = attach_reviews(agents, json.loads((ROOT / "reviews.json").read_text()) if (ROOT / "reviews.json").exists() else [])
     i18n = json.loads((ROOT / "listing_i18n.json").read_text())
     # A partner may ask for a tracking link to their site; only the href changes, the shown URL stays plain.
@@ -245,9 +250,10 @@ def main():
     shutil.copytree(STATIC, OUT)
     today = now.strftime("%Y-%m-%d")
     urls = [("/", today), ("/categories/", today), ("/methodology/", ""), ("/submit/", ""), ("/developers/", ""), ("/about/", ""), ("/terms/", ""), ("/privacy/", ""), ("/refunds/", "")]
+    cat_stats = {c: category_stats(items) for c, items in by_cat.items()}
     for r in agents:
         same = [x for x in by_cat[r["category"]] if x["slug"] != r["slug"] and x["indexable"]][:6]
-        write(f"/agents/{r['slug']}/index.html", agent_page(cfg, r, same))
+        write(f"/agents/{r['slug']}/index.html", agent_page(cfg, {**r, "peers": peer_stats(r, cat_stats[r["category"]])}, same))
         if r["indexable"]:
             urls.append((f"/agents/{r['slug']}/", r["updated"] or ""))
     for c in CATEGORIES + [OTHER]:

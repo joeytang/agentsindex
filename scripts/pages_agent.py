@@ -4,6 +4,7 @@ import json
 from model import slugify
 
 from categories import BY_SLUG
+from peers import peer_sentence
 from render import badges, STATUS_LABEL, badge, breadcrumbs, card, e, page
 
 MAX_TOOLS_SHOWN = 40
@@ -59,6 +60,8 @@ def faq(r):
     elif r["kind"] == "local":
         qa.append((f"How do I install {t}?", "It is a local MCP server. Use the command on this page in Claude Code, Claude Desktop, Cursor or any MCP client."))
     qa.append((f"Does {t} require an account or API key?", auth_text(r)))
+    if r.get("peers") and peer_sentence(r, r["peers"], BY_SLUG[r["category"]][1]):
+        qa.append((f"How does {t} compare with other {BY_SLUG[r['category']][1]} servers?", peer_sentence(r, r["peers"], BY_SLUG[r["category"]][1])))
     if r["checked"]:
         up = f" It answered {r['uptime']}% of our last {r['checks']} checks." if r["checks"] >= 2 else ""
         qa.append((f"Is {t} online?", f"As of {r['checked']} our probe found it {STATUS_LABEL[r['status']].lower()}.{up}"))
@@ -102,6 +105,7 @@ def facts(r):
     rows = [("Status", badge(r["status"]) + (f' <span class="muted">checked {e(r["checked"])}</span>' if r["checked"] else "")),
             ("Uptime", f'{r["uptime"]}% of last {r["checks"]} checks' if r["checks"] >= 2 else ""),
             ("Response time", f'{r["latency_ms"]} ms' if r["latency_ms"] and r["status"] in ("online", "auth") else ""),
+            ("Against its category", e(peer_sentence(r, r["peers"], BY_SLUG[r["category"]][1])) if r.get("peers") else ""),
             ("Publisher", f'<a href="{e(r["publisher"]["url"])}" rel="{rel}">{e(r["publisher"]["label"])}</a> '
              + ('<span class="muted">submitted directly, reviewed by Agents Index</span>' if r["source"] == "submitted"
                 else '<span class="ok">verified by MCP Registry</span>')
