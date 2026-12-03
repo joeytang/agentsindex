@@ -31,5 +31,6 @@ npx wrangler deploy || { echo "deploy failed"; exit 1; }
 no_proxy="agentsindex.org,$no_proxy" NO_PROXY="agentsindex.org,$NO_PROXY" python3 ~/bin/indexnow_submit.py agentsindex 2>&1 | tail -3
 echo "github flag: profile $(curl -s -o /dev/null -w '%{http_code}' -m 20 https://github.com/joeytang) (404 = still hidden, 200 = lifted)"
 echo "paypal live: $(python3 scripts/paypal_check.py 2>&1 | tail -1)"
+python3 scripts/workers_usage.py 2>&1 | tail -2
 echo "open submissions:"; python3 scripts/submissions.py || echo "submissions check failed"
 echo "done $(date)"
