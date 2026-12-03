@@ -1,0 +1,66 @@
+<!-- {"slug": "stripe-vs-paypal-mcp-server", "title": "Stripe vs PayPal MCP Server: Endpoints, Sign-in and Tools Compared", "description": "Stripe and PayPal both host official MCP servers. We probed both endpoints, read their OAuth metadata and listed the 28 tools in PayPal's local package: how each one signs in and what it can do with your money.", "query": "stripe mcp server vs paypal mcp server", "updated": "2026-12-03", "faq": [{"q": "Do the Stripe and PayPal MCP servers need an account?", "a": "Yes. On every daily check from 2026-11-19 to 2026-12-02, both hosted endpoints answered our unauthenticated initialize request with an authentication error (HTTP 401 on the latest check), and both point to an OAuth authorization server run by Stripe or PayPal. Without signing in, we could not list their tools."}, {"q": "Is there a local Stripe MCP server?", "a": "The npm package @stripe/mcp (version 0.3.4 when we checked on 2026-12-03) describes itself as \"Stripe local MCP proxy (deprecated; connect directly to Stripe MCP)\". Stripe's entry in the official MCP Registry lists only the hosted endpoint https://mcp.stripe.com."}, {"q": "What tools does the PayPal MCP server have?", "a": "PayPal's local package @paypal/mcp 1.8.1, started with --tools=all, listed 28 tools: 7 for invoices, 4 for products, 6 for subscription plans and subscriptions, 3 for orders, 3 for disputes, 2 for refunds, 2 for shipment tracking and 1 for transactions. We could not list the hosted server's tools without signing in, so we cannot say whether it has the same set."}, {"q": "Which PayPal MCP tools move money?", "a": "Among the 28 local tools, pay_order captures an authorized payment, create_refund returns funds to a customer, and accept_dispute_claim closes a dispute in the customer's favor, after which, its description says, PayPal refunds the customer from the merchant's account. None of the 28 tools carries readOnlyHint or destructiveHint annotations, so a client cannot tell them apart from read-only tools by annotation."}]} -->
+<p>Stripe and PayPal both have hosted MCP servers in the official MCP Registry, listed under their own domain namespaces, and both registry entries were published on 2025-10-28. Stripe's is <code>com.stripe/mcp</code> at <code>https://mcp.stripe.com</code>. PayPal's is <code>com.paypal.mcp/mcp</code> at <code>https://mcp.paypal.com/mcp</code>, and PayPal also registers a local npm package, <code>@paypal/mcp</code>, as <code>io.github.paypal/paypal-mcp-server</code>.</p>
+<p>Both hosted servers turn away an unauthenticated <code>initialize</code> request, so we could not compare their hosted tool lists. What we can compare is what anyone can see: how each endpoint answers, how each one signs you in, what the registry says about them, and, for PayPal, the tools in its local package.</p>
+
+<h2>How we compared them</h2>
+<p>Every listing on Agents Index is probed daily: the probe sends the MCP <code>initialize</code> request to the endpoint in the official registry entry and records the answer. Both endpoints answered HTTP 401 with a <code>WWW-Authenticate</code> header. On 2026-12-03 we followed that header to each server's OAuth protected-resource metadata, then to its authorization server's metadata, and read the published fields.</p>
+<p>For PayPal's local package we ran <code>@paypal/mcp</code> 1.8.1 with <code>--tools=all</code>, a placeholder access token and <code>PAYPAL_ENVIRONMENT=SANDBOX</code>, sent <code>initialize</code> and <code>tools/list</code>, and stopped. We did not call any tool, so nothing below says how well a tool works, how fast it is, or what it costs.</p>
+
+<h2>Side-by-side</h2>
+<table>
+<thead><tr><th></th><th>Stripe</th><th>PayPal</th></tr></thead>
+<tbody>
+<tr><td>Hosted endpoint</td><td><code>https://mcp.stripe.com</code></td><td><code>https://mcp.paypal.com/mcp</code> (streamable HTTP), also <code>https://mcp.paypal.com/sse</code> (SSE)</td></tr>
+<tr><td>Registry name and version</td><td><code>com.stripe/mcp</code> 0.2.4</td><td><code>com.paypal.mcp/mcp</code> 1.0.0</td></tr>
+<tr><td>Headers declared in the registry</td><td>None</td><td><code>Authorization</code>, required and secret: "OAuth Bearer token for API authentication (format: Bearer &lt;token&gt;)"</td></tr>
+<tr><td>Source repository in the registry</td><td><code>github.com/stripe/agent-toolkit</code></td><td>None (the local package's entry links <code>github.com/paypal/paypal-mcp-server</code>)</td></tr>
+<tr><td>Answer without signing in</td><td>401</td><td>401, <code>error="invalid_token"</code></td></tr>
+<tr><td>Daily checks, 2026-11-19 to 2026-12-02</td><td>14 of 14 answered with an authentication error</td><td>14 of 14 answered with an authentication error</td></tr>
+<tr><td>Response time, last check</td><td>965 ms</td><td>901 ms</td></tr>
+<tr><td>Authorization server</td><td><code>https://access.stripe.com/mcp</code></td><td><code>https://mcp.paypal.com</code></td></tr>
+<tr><td>Dynamic client registration endpoint advertised</td><td>Yes: <code>/mcp/oauth2/register</code></td><td>Yes: <code>/register</code></td></tr>
+<tr><td>PKCE methods advertised</td><td>S256</td><td>S256</td></tr>
+<tr><td>Scopes advertised</td><td><code>mcp</code></td><td>None listed</td></tr>
+<tr><td>Token endpoint client authentication</td><td><code>none</code> only</td><td><code>client_secret_basic</code>, <code>client_secret_post</code>, <code>none</code></td></tr>
+<tr><td>Local package</td><td><code>@stripe/mcp</code> 0.3.4, described on npm as deprecated</td><td><code>@paypal/mcp</code> 1.8.1, in the registry, stdio</td></tr>
+</tbody>
+</table>
+<p>Both authorization servers list the <code>authorization_code</code> and <code>refresh_token</code> grant types. "Response time" is how long the 401 took to come back, not how fast any tool runs.</p>
+
+<h2>Stripe: hosted only</h2>
+<p><a href="/agents/com-stripe-mcp/">Stripe's</a> registry entry describes it as an "MCP server integrating with Stripe - tools for customers, products, payments, and more." It lists one remote, <code>https://mcp.stripe.com</code>, and no headers or packages. An unauthenticated request gets a 401 whose header points to <code>https://mcp.stripe.com/.well-known/oauth-protected-resource</code>. That document names one authorization server, <code>https://access.stripe.com/mcp</code>, and one scope, <code>mcp</code>.</p>
+<p>Stripe's authorization server metadata lists only <code>none</code> as the token endpoint authentication method, alongside PKCE with S256. In OAuth terms, that is a setup for public clients, which use PKCE instead of a client secret.</p>
+<p>The npm package <code>@stripe/mcp</code> still exists, but its npm description is "Stripe local MCP proxy (deprecated; connect directly to Stripe MCP)", and its repository is <code>github.com/stripe/ai</code>, not the <code>agent-toolkit</code> repository named in the registry entry. The package's own description points to the hosted endpoint instead.</p>
+
+<h2>PayPal: hosted, plus a local package you can inspect</h2>
+<p><a href="/agents/com-paypal-mcp-mcp/">PayPal's hosted server</a> is registered with two transports, streamable HTTP at <code>/mcp</code> and SSE at <code>/sse</code>, and both entries declare a required, secret <code>Authorization</code> header carrying an OAuth bearer token. Its protected-resource metadata names <code>https://mcp.paypal.com</code> as the authorization server and says the token goes in the header. That server's metadata advertises a dynamic client registration endpoint, PKCE with S256, and three token endpoint authentication methods: <code>none</code>, <code>client_secret_basic</code> and <code>client_secret_post</code>. It does not list any scopes.</p>
+<p>The <a href="/agents/io-github-paypal-paypal-mcp-server/">local package</a> runs over stdio and needs two environment variables: <code>PAYPAL_ACCESS_TOKEN</code> (required, secret) and <code>PAYPAL_ENVIRONMENT</code>, which is <code>SANDBOX</code> or <code>LIVE</code>. Version 1.8.1 accepts three arguments: <code>access-token</code>, <code>tools</code> and <code>paypal-environment</code>. Started with <code>--tools=all</code>, it reported its name as "PayPal" and its version as 1.11.0, a different number from the npm version, and listed 28 tools:</p>
+<table>
+<thead><tr><th>Area</th><th>Tools</th></tr></thead>
+<tbody>
+<tr><td>Invoices (7)</td><td><code>create_invoice</code>, <code>list_invoices</code>, <code>get_invoice</code>, <code>send_invoice</code>, <code>send_invoice_reminder</code>, <code>cancel_sent_invoice</code>, <code>generate_invoice_qr_code</code></td></tr>
+<tr><td>Products (4)</td><td><code>create_product</code>, <code>list_products</code>, <code>update_product</code>, <code>show_product_details</code></td></tr>
+<tr><td>Subscriptions (6)</td><td><code>create_subscription_plan</code>, <code>list_subscription_plans</code>, <code>show_subscription_plan_details</code>, <code>create_subscription</code>, <code>show_subscription_details</code>, <code>cancel_subscription</code></td></tr>
+<tr><td>Orders (3)</td><td><code>create_order</code>, <code>get_order</code>, <code>pay_order</code></td></tr>
+<tr><td>Disputes (3)</td><td><code>list_disputes</code>, <code>get_dispute</code>, <code>accept_dispute_claim</code></td></tr>
+<tr><td>Refunds (2)</td><td><code>create_refund</code>, <code>get_refund</code></td></tr>
+<tr><td>Shipment tracking (2)</td><td><code>create_shipment_tracking</code>, <code>get_shipment_tracking</code></td></tr>
+<tr><td>Transactions (1)</td><td><code>list_transactions</code></td></tr>
+</tbody>
+</table>
+<p>Three descriptions say outright that funds are captured or refunded. Others, such as <code>send_invoice</code> and <code>create_subscription</code>, deal with money too, but these three are the ones that move it:</p>
+<ul>
+<li><code>pay_order</code>: "Capture a payment for an order", meaning funds that were authorized but not yet captured.</li>
+<li><code>create_refund</code>: returns funds by refunding a captured payment, in full or for a partial amount. Its description tells the agent to ask which capture to refund if an order has several.</li>
+<li><code>accept_dispute_claim</code>: "When you accept liability for a dispute claim, the dispute closes in the customer's favor and PayPal automatically refunds money to the customer from the merchant's account."</li>
+</ul>
+<p>None of the 28 tools carries MCP annotations such as <code>readOnlyHint</code> or <code>destructiveHint</code>, so a client cannot use annotations to tell <code>list_transactions</code> apart from <code>accept_dispute_claim</code>. Two descriptions also look copied from neighbouring tools: <code>show_product_details</code> takes a <code>product_id</code> but its description begins "List products from PayPal", and <code>get_dispute</code> takes a <code>dispute_id</code> but says it "is used to lists disputes with a summary set of details".</p>
+<p>We could not see the hosted server's tool list without a PayPal account, so we do not know whether it matches the local package.</p>
+
+<h2>Which one to use</h2>
+<p>This is not a choice between two equivalent products: each server signs you in through its own company's authorization server, so the one to connect is the one for the payment provider you already use, or both. What differs is the setup:</p>
+<ul>
+<li><strong>Stripe</strong>: the hosted endpoint <code>https://mcp.stripe.com</code>, with OAuth sign-in. Its registry entry lists no local package, and the npm package <code>@stripe/mcp</code> calls itself deprecated, so we found no local Stripe option to compare.</li>
+<li><strong>PayPal</strong>: the hosted endpoint <code>https://mcp.paypal.com/mcp</code>, also with OAuth sign-in, or <code>@paypal/mcp</code> run locally with an access token. The local package requires <code>PAYPAL_ENVIRONMENT</code> to be <code>SANDBOX</code> or <code>LIVE</code>, and it started in sandbox mode for us. We did not call any tool in either mode.</li>
+</ul>
+<p>PayPal's local tools include ones that capture payments, issue refunds and accept disputes, and none of them carries an annotation a client could use to flag it. We did not see Stripe's tools. For a wider list of payment servers, see <a href="/best/payments-mcp-servers/">the best payments MCP servers</a>; for setup steps, see <a href="/guides/add-mcp-server-to-claude-code/">how to add an MCP server to Claude Code</a> and <a href="/guides/add-mcp-server-to-cursor/">to Cursor</a>.</p>
