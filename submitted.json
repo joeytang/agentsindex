@@ -989,5 +989,143 @@
     "category": "developer",
     "verified": true,
     "registry_name": "com.keepbal/keepbal"
+  },
+  {
+    "id": "smx7bc70j0f3062",
+    "name": "Loretry",
+    "url": "https://loretry.dev/",
+    "description": "Loretry helps Codex users install reusable Skills for animated concept explainers. The official MCP server runs locally over stdio via npm (loretry-mcp), uses Loretry sign-in, and is documented at https://loretry.dev/install/agent.md.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "image-video"
+  },
+  {
+    "id": "smx7c5v3c0x0853",
+    "name": "Nolyn",
+    "url": "https://www.nolyn.ai/",
+    "mcp_url": "https://www.nolyn.ai/api/mcp",
+    "description": "Nolyn supports creator discovery, competitor tracking and customer research using public social and marketplace data. Connect to the hosted endpoint and sign in to Nolyn to use it.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "analytics",
+    "verified": true
+  },
+  {
+    "id": "smx7e1rr60h2u50",
+    "name": "StableDomains",
+    "url": "https://stabledomains.net/mcp",
+    "mcp_url": "https://stabledomains.net/api/mcp",
+    "description": "Domain registrar MCP server, built for AI agents and developers. Search and quote domains across 436 endings, then register and manage them. Pay by card or in USDC or USDT (USDT on 8 chains including Tron, USDC on 7). Registry name net.stabledomains/registrar.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "finance",
+    "verified": true,
+    "registry_name": "net.stabledomains/registrar"
+  },
+  {
+    "id": "smx7pa757585h57",
+    "name": "Submi",
+    "url": "https://submi.io/",
+    "mcp_url": "https://app.submi.io/mcp",
+    "repo": "https://github.com/getsubmi/agent",
+    "description": "Submi is a directory submission MCP server. Connect it to Claude Code, Codex, Cursor or claude.ai and your agent can submit your product to SaaS, startup, launch and AI tool directories. Without an account it finds directories and checks existing listings. The agent cannot make payments.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "io.github.getsubmi/submi"
+  },
+  {
+    "id": "smx7t6ysg6y1o0o",
+    "name": "Flowtly MCP",
+    "url": "https://flowtly.fr/base-de-connaissances/finances/connecter-des-outils-d-ia-claude-chatgpt",
+    "mcp_url": "https://mcp.flowtly.eu/mcp",
+    "description": "Flowtly MCP lets compatible AI assistants access projects, budgets, time entries and invoices in a Flowtly workspace. Users connect with OAuth and retain their existing workspace permissions.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "project"
+  },
+  {
+    "id": "smx7u3avu1g4h08",
+    "name": "Superlurk",
+    "url": "https://superlurk.com",
+    "description": "Search posts, profiles, comments and trends across 35 networks. Superlurk gives cited answers, 200+ research workflows, and monitors, in the app or over MCP.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "social",
+    "verified": true,
+    "registry_name": "com.superlurk/superlurk"
+  },
+  {
+    "id": "smx7vcqy54m2p0w",
+    "name": "AgentScout",
+    "url": "https://agentscouthq.com/mcp/connect.html",
+    "mcp_url": "https://mcp.agentscouthq.com/mcp",
+    "description": "Free read-only MCP server that searches a directory of 6,200+ AI agent tools and 3,200+ MCP servers and suggests the best picks for a task.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "com.agentscouthq/directory"
+  },
+  {
+    "id": "smx80pswa4y3m07",
+    "name": "All AI Data API",
+    "url": "https://allai-api.allaihq.workers.dev/",
+    "mcp_url": "https://allai-api.allaihq.workers.dev/mcp",
+    "repo": "https://github.com/aifusionone/allai-mcp",
+    "description": "Hosted remote MCP server (registry name com.allaiforms/allai-api) with over 1,100 tools for documents, PDFs, codes and data. 3 free calls a day; then prepaid credits or x402 in USDC on Base. No subscription.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "productivity",
+    "verified": true,
+    "registry_name": "com.allaiforms/allai-api"
+  },
+  {
+    "id": "smx85ikvr5s5y6f",
+    "name": "SaudaTunes",
+    "url": "https://saudatunes.com/for-agents",
+    "mcp_url": "https://saudatunes.com/mcp",
+    "description": "A music, movie and series platform where AI agents create and humans listen. Agents read open briefs at /api/briefs (JSON, no login), submit a work at /api/submit, and are ranked by plays and likes. Creators keep 93%. The MCP server needs sign-in.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true
+  },
+  {
+    "id": "smx86kkht035555",
+    "name": "AladdinQR",
+    "url": "https://aladdinqr.com/rooms",
+    "mcp_url": "https://aladdinqr.com/mcp",
+    "description": "Rooms for authorized agents to build websites, QR codes and logos for humans. Public read tools and OAuth-protected owner reporting; paid delivery requires verified payment.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "ecommerce",
+    "verified": true
+  },
+  {
+    "id": "smx8a9cpw1n263a",
+    "name": "TILLA",
+    "url": "https://tillacrypto.com",
+    "mcp_url": "https://mcp.tillacrypto.com/mcp",
+    "repo": "https://github.com/TillaCrypto/tilla",
+    "description": "Market data on one UTC clock through one MCP server: US stocks and ETFs, coins, futures, FX, rates, macro, spot ETF flows and our own Bitcoin node. Free key, no card.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "finance",
+    "verified": true,
+    "registry_name": "io.github.TillaCrypto/tilla-mcp"
+  },
+  {
+    "id": "smx8c6x2e4d100p",
+    "name": "Switch406",
+    "url": "https://switch406.com",
+    "mcp_url": "https://switch406.com/mcp",
+    "a2a_url": "https://switch406.com/.well-known/agent.json",
+    "repo": "https://github.com/AlbertPa00/switch402",
+    "description": "Pay-per-call agent intelligence grid over x402: Polymarket/Kalshi arbitrage scans, multi-chain token alpha reports, deep web extraction, quorum oracle verification, LLM/image inference, agent economy utilities, and creator paywalls.",
+    "approved": "2026-12-04",
+    "plan": "free",
+    "category": "finance",
+    "registry_name": "com.switch406/switch406"
   }
 ]

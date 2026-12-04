@@ -14,7 +14,7 @@ approve: a listing goes into submitted.json (built on the next daily run);
 decline: a paid order still has to be refunded in its provider's dashboard (Dodo, Creem or PayPal); the payment id is printed.
 Emails stay in KV and are never written to the repo.
 """
-import json, subprocess, sys
+import json, subprocess, sys, time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -28,12 +28,16 @@ PUBLIC_FIELDS = ("name", "url", "mcp_url", "a2a_url", "repo", "description")
 OPEN = ("pending", "paid", "payment_unavailable")
 
 
-def wrangler(*args, stdin=None):
-    r = subprocess.run(["npx", "wrangler", "kv", *args, "--namespace-id", NAMESPACE, "--remote"],
-                       cwd=ROOT, input=stdin, text=True, capture_output=True)
-    if r.returncode:
-        sys.exit(f"wrangler kv {args[0]} {args[1]} failed: {r.stderr.strip()[-400:]}")
-    return r.stdout
+def wrangler(*args, stdin=None, attempts=4):
+    # One `key get` per record: a single flaky fetch used to abort the whole listing (12-04).
+    for attempt in range(1, attempts + 1):
+        r = subprocess.run(["npx", "wrangler", "kv", *args, "--namespace-id", NAMESPACE, "--remote"],
+                           cwd=ROOT, input=stdin, text=True, capture_output=True)
+        if not r.returncode:
+            return r.stdout
+        if attempt < attempts:
+            time.sleep(3 * attempt)
+    sys.exit(f"wrangler kv {args[0]} {args[1]} failed after {attempts} attempts: {r.stderr.strip()[-400:]}")
 
 
 def records():
