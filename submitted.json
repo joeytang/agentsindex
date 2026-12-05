@@ -1073,7 +1073,7 @@
     "url": "https://allai-api.allaihq.workers.dev/",
     "mcp_url": "https://allai-api.allaihq.workers.dev/mcp",
     "repo": "https://github.com/aifusionone/allai-mcp",
-    "description": "Hosted remote MCP server (registry name com.allaiforms/allai-api) with over 1,100 tools for documents, PDFs, codes and data. 3 free calls a day; then prepaid credits or x402 in USDC on Base. No subscription.",
+    "description": "Hosted remote MCP server (registry name com.allaiforms/allai-api) for invoices, quotes, PDFs, templates and data tools; its /mcp endpoint lists 30 tools (checked 2026-12-05). 3 free calls a day; then prepaid credits or x402 in USDC on Base. No subscription.",
     "approved": "2026-12-04",
     "plan": "free",
     "category": "productivity",
