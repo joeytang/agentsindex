@@ -1127,5 +1127,100 @@
     "plan": "free",
     "category": "finance",
     "registry_name": "com.switch406/switch406"
+  },
+  {
+    "id": "smx8peasx190d6r",
+    "name": "APIWren Amazon Data MCP",
+    "url": "https://apiwren.com/mcp",
+    "repo": "https://github.com/apiwren/amazon-data-api",
+    "description": "MCP server (npm amazon-data-api-mcp, registry io.github.terrelllouis056-gi/amazon-data-api) that gives AI agents live Amazon product search, product details, reviews and best sellers as JSON across Amazon marketplaces. Runs locally over stdio; free plan with 20 requests a month.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "ecommerce",
+    "registry_name": "io.github.terrelllouis056-gi/amazon-data-api"
+  },
+  {
+    "id": "smx8q75dl4c3s1i",
+    "name": "Gridize",
+    "url": "https://gridize.dev/mcp",
+    "mcp_url": "https://gridize.dev/api/mcp",
+    "repo": "https://github.com/KirisamaMarisa/gridize-mcp",
+    "description": "Pixel art tools for agents: convert images to native-size pixel art, generate 16/32/64px sprites from a prompt, and animate sprites into idle, walk or attack loops.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.github.KirisamaMarisa/gridize-mcp"
+  },
+  {
+    "id": "smx8vlo0i3f5a1o",
+    "name": "rikoko",
+    "url": "https://rikoko.ai/",
+    "mcp_url": "https://mcp.rikoko.ai/mcp",
+    "description": "rikoko is an AI video agent that clones viral TikTok videos and turns them into your own short-form content. It also generates UGC ads and ships MCP + API endpoints for agent workflows.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true
+  },
+  {
+    "id": "smx8yrq703o4j13",
+    "name": "MimikFlow",
+    "url": "https://mimikflow.com/features/mcp",
+    "mcp_url": "https://mimikflow.com/api/mcp",
+    "repo": "https://github.com/mohamedalani/mimikflow-mcp",
+    "description": "AI SDR for LinkedIn B2B prospecting. Its remote MCP server (Streamable HTTP, OAuth 2.1) lets you run campaigns, search prospects, approve drafts, answer prospect replies and see booked meetings from Claude, ChatGPT or Cursor. Paid (from EUR 97/month), 14-day free trial.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "sales",
+    "verified": true,
+    "registry_name": "com.mimikflow/mcp"
+  },
+  {
+    "id": "smx921zry5n2n33",
+    "name": "Verifly",
+    "url": "https://verifly.email",
+    "mcp_url": "https://verifly.email/mcp",
+    "repo": "https://github.com/james-sib/verifly-mcp-server",
+    "description": "Pay-as-you-go email verification API and bulk CSV cleaner by the Verifly team (not verifly.com drone insurance). 100 free credits, no card; packs from $10/5k; credits never expire. Free MX Lookup and a hosted MCP server.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "communication",
+    "registry_name": "email.verifly/verifly"
+  },
+  {
+    "id": "smx93s5r21w630g",
+    "name": "Scrapewise",
+    "url": "https://scrapewise.ai",
+    "mcp_url": "https://mcp.scrapewise.ai/mcp",
+    "description": "Build and run web scrapers and 35 ready data APIs from your AI assistant and read back clean structured data. Pay as you go from €0.00015 per page; 200 free requests, no card needed.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "web-search",
+    "verified": true,
+    "registry_name": "ai.scrapewise/scrapewise"
+  },
+  {
+    "id": "smx9dxmwc0w2d56",
+    "name": "Klarr",
+    "url": "https://www.klarr.net/en",
+    "mcp_url": "https://www.klarr.net/mcp",
+    "description": "Klarr is an AI-driven platform for independent restaurants: it keeps their Google listing and showcase site up to date, prepares social posts, helps answer reviews and handles online reservations, so they get found and chosen online, including in AI assistants. Free trial, no card; from EUR 29/month excl. VAT.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true
+  },
+  {
+    "id": "smx9rmg5y1i283l",
+    "name": "RoboPartPicker",
+    "url": "https://robopartpicker.com",
+    "mcp_url": "https://robopartpicker.com/mcp",
+    "repo": "https://github.com/brainbook0/robopartpicker-mcp",
+    "description": "RoboPartPicker is a free, read-only MCP server for robotics sourcing: search 2,445 source-linked open-source robotics projects and 34,788 components, and resolve bills of materials line-by-line to orderable parts with supplier prices and evidence labels.",
+    "approved": "2026-12-05",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "com.robopartpicker/robopartpicker"
   }
 ]
