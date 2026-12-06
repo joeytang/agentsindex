@@ -132,6 +132,25 @@ def probe_server(s):
     return s["name"], res
 
 
+MIN_ANSWER_RATIO = 0.5  # vs the previous run
+
+
+def looks_sane(results):
+    """A run where most endpoints suddenly stop answering is our network, not theirs.
+
+    12-04 a run during a local network outage marked 52k of 56k endpoints down and that went into
+    everyone's uptime. Keep yesterday's probes and history instead and let daily.sh stop before deploy.
+    """
+    prev_path = ROOT / "probes.json"
+    prev = json.loads(prev_path.read_text()) if prev_path.exists() else {}
+    answered = sum(1 for r in results.values() if r["status"] in ("online", "auth"))
+    before = sum(1 for r in prev.values() if r.get("status") in ("online", "auth"))
+    if before and answered < MIN_ANSWER_RATIO * before:
+        print(f"probe run rejected: {answered} endpoints answered vs {before} last run; keeping old data", file=sys.stderr)
+        return False
+    return True
+
+
 def main():
     submitted = [submitted_entry(x) for x in json.loads((ROOT.parent / "submitted.json").read_text())]
     servers = [s for s in json.loads((ROOT / "registry.json").read_text()) + submitted if s.get("remotes")]
@@ -145,6 +164,8 @@ def main():
                 results[name] = res
             if i % 500 == 0:
                 print(f"{i}/{len(servers)}", file=sys.stderr, flush=True)
+    if limit is None and not looks_sane(results):
+        sys.exit(1)
     (ROOT / "probes.json").write_text(json.dumps(results, ensure_ascii=False))
     hist_path = ROOT / "history.json"
     hist = json.loads(hist_path.read_text()) if hist_path.exists() else {}

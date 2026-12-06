@@ -35,6 +35,37 @@ def resolve(b, by_slug):
     return out
 
 
+def uptime_cell(r):
+    if not r.get("remotes"):
+        return "Not probed (local)"
+    return f'{r["uptime"]}% of {r["checks"]}' if r.get("uptime") is not None and r["checks"] >= 2 else "–"
+
+
+def latency_cell(r):
+    return f'{r["latency_ms"]:,} ms' if r.get("remotes") and r.get("latency_ms") and r["status"] in ("online", "auth") else "–"
+
+
+def probe_summary(picks):
+    """What our own daily probe saw for this list: the part of the page nobody else has."""
+    rs = [r for _, r in picks]
+    hosted = [r for r in rs if r.get("remotes") and r.get("checks", 0) >= 2 and r.get("uptime") is not None]
+    local = sum(1 for r in rs if not r.get("remotes"))
+    if not hosted:
+        return ""
+    checks = max(r["checks"] for r in hosted)
+    perfect = sum(1 for r in hosted if r["uptime"] == 100)
+    timed = sorted((r for r in hosted if r.get("latency_ms") and r["status"] in ("online", "auth")), key=lambda r: r["latency_ms"])
+    parts = [f"Of the {len(hosted)} hosted endpoints on this list, {perfect} answered every one of our last {checks} daily checks "
+             "(an endpoint that replies with a sign-in request counts as answering)."]
+    if timed:
+        mid = timed[len(timed) // 2]["latency_ms"]
+        parts.append(f"In the latest check the median reply to our MCP initialize took {mid:,} ms; fastest {e(timed[0]['title'])} "
+                     f"({timed[0]['latency_ms']:,} ms), slowest {e(timed[-1]['title'])} ({timed[-1]['latency_ms']:,} ms), measured from one location.")
+    if local:
+        parts.append(f"{local} pick{'s' if local > 1 else ''} ship{'' if local > 1 else 's'} only as a local package, which we do not run, so there is no uptime for {'them' if local > 1 else 'it'}.")
+    return f'<h2>What our probe saw</h2><p>{" ".join(parts)}</p>'
+
+
 def best_page(cfg, b, by_slug, lists):
     path = f"/best/{b['slug']}/"
     picks = resolve(b, by_slug)
@@ -46,7 +77,8 @@ def best_page(cfg, b, by_slug, lists):
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in b.get("faq", [])]}
     rows = "".join(f'<tr><td>{i + 1}</td><td><a href="#{e(r["slug"])}">{e(r["title"])}</a></td><td>{e(p["for"])}</td>'
-                   f'<td>{connect_kind(r)}</td><td><span class="st st-{e(r["status"])}"></span>{e(r["status"])}</td></tr>'
+                   f'<td>{connect_kind(r)}</td><td><span class="st st-{e(r["status"])}"></span>{e(r["status"])}</td>'
+                   f'<td>{uptime_cell(r)}</td><td>{latency_cell(r)}</td></tr>'
                    for i, (p, r) in enumerate(picks))
     items = "".join(f"""<section class="pick" id="{e(r['slug'])}"><h3>{i + 1}. <a href="/agents/{e(r['slug'])}/">{e(r['title'])}</a> {badge(r['status'])}</h3>
 <p><strong>Best for:</strong> {e(p['for'])}</p><p>{e(p['why'])}</p>
@@ -62,7 +94,8 @@ def best_page(cfg, b, by_slug, lists):
 <p class="muted">Reviewed by hand {e(b['updated'])} · status refreshed {e(cfg['built_at'])}</p>
 <p class="lede">{e(b['intro'])}</p>
 {sponsor_slot(sponsors, "on this list")}
-<div class="table-wrap"><table class="rank"><thead><tr><th>#</th><th>Server</th><th>Best for</th><th>How to connect</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="table-wrap"><table class="rank"><thead><tr><th>#</th><th>Server</th><th>Best for</th><th>How to connect</th><th>Status</th><th>Answered (daily checks)</th><th>Reply time</th></tr></thead><tbody>{rows}</tbody></table></div>
+{probe_summary(picks)}
 {items}
 <h2>How we picked</h2><p>{e(b['how'])} No one paid to be on this list; sponsors appear only in the labeled slot above it. Scores follow our <a href="/methodology/#score">methodology</a>.</p>
 {more}
