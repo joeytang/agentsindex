@@ -1070,7 +1070,7 @@
   {
     "id": "smx80pswa4y3m07",
     "name": "All AI Data API",
-    "url": "https://allai-api.allaihq.workers.dev/",
+    "url": "https://allaiforms.com/api-tools/",
     "mcp_url": "https://allai-api.allaihq.workers.dev/mcp",
     "repo": "https://github.com/aifusionone/allai-mcp",
     "description": "Hosted remote MCP server (registry name com.allaiforms/allai-api) for invoices, quotes, PDFs, templates and data tools; its /mcp endpoint lists 30 tools (checked 2026-12-05). 3 free calls a day; then prepaid credits or x402 in USDC on Base. No subscription.",
@@ -1078,7 +1078,12 @@
     "plan": "free",
     "category": "productivity",
     "verified": true,
-    "registry_name": "com.allaiforms/allai-api"
+    "registry_name": "com.allaiforms/allai-api",
+    "tags": [
+      "finance",
+      "ecommerce"
+    ],
+    "updated": "2026-12-06"
   },
   {
     "id": "smx85ikvr5s5y6f",
