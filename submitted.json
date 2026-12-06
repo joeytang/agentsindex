@@ -1222,5 +1222,84 @@
     "category": "developer",
     "verified": true,
     "registry_name": "com.robopartpicker/robopartpicker"
+  },
+  {
+    "id": "smxa26o2z2f470f",
+    "name": "Fonsora",
+    "url": "https://fonsora.net/agents/",
+    "mcp_url": "https://fonsora.net/mcp",
+    "description": "Search public datasets by topic, inspect sources and reuse terms, and retrieve open CSV or Parquet files with SHA-256 checksums.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "data",
+    "verified": true,
+    "registry_name": "io.github.aertas77/fonsora"
+  },
+  {
+    "id": "smxaesk2p1o6i2c",
+    "name": "Sprite Flow",
+    "url": "https://spriteflow.io",
+    "mcp_url": "https://spriteflow.io/api/mcp",
+    "description": "Sprite Flow gives AI coding agents a remote MCP server (23 tools) for 2D game assets: consistent character sprite animations from one reference image, 4/8-direction sprites, transparent PNG sprite sheets with Aseprite JSON for Unity, Godot and Phaser, plus tilesets, maps, props, music and SFX. Built for indie game developers using Claude Code, Cursor or Codex.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.spriteflow/sprite-flow"
+  },
+  {
+    "id": "smxaiqzvh57046b",
+    "name": "Overdrive Lab",
+    "url": "https://overdrivelab.com/",
+    "mcp_url": "https://mcp.overdrivelab.com/mcp",
+    "description": "Plan social content, prepare drafts, and review what goes live with Overdrive Lab. The hosted connector requires authorization and approved Founding Beta access; selected applicants see any usage costs before deciding.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "social",
+    "verified": true
+  },
+  {
+    "id": "smxaq3tu36n6t6i",
+    "name": "Stivio AI",
+    "url": "https://stivio.ai",
+    "description": "Browser-based AI image-to-video and text-to-video generation studio that transforms still photos and prompts into cinematic HD videos online.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true,
+    "registry_name": "io.github.wsmhj/stivio-mcp"
+  },
+  {
+    "id": "smxaq4i28015905",
+    "name": "Saypix",
+    "url": "https://saypix.io",
+    "description": "Prompt-based online AI photo editing studio that edits, retouches, and restyles images using natural language with full undo history and watermark-free exports.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true,
+    "mcp_url": "https://saypix.io/api/mcp"
+  },
+  {
+    "id": "smxaq4jd94b3t3x",
+    "name": "ZapMatte",
+    "url": "https://zapmatte.com",
+    "description": "Online AI green screen and video background remover that exports transparent WebM, grayscale alpha mattes, and custom-background MP4 clips in the browser.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true,
+    "registry_name": "com.zapmatte/green-screen-remover"
+  },
+  {
+    "id": "smxb4qnbe5l4i0g",
+    "name": "MailVeri",
+    "url": "https://mailveri.com",
+    "mcp_url": "https://mcp.mailveri.com/mcp",
+    "description": "Real-time and bulk email verification API and hosted MCP server: verify emails with 99% accuracy to keep bounce rates under 2%. 1,000 free credits on signup.",
+    "approved": "2026-12-06",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "com.mailveri/mailveri-mcp"
   }
 ]
