@@ -137,6 +137,15 @@ def embed_block(cfg, r, reviews_md):
             f'<div class="snip"><button class="copy" type="button">Copy</button><pre><code>{e(reviews_md)}</code></pre></div></div>')
 
 
+
+def clip(text, limit):
+    """Shorten to a full sentence (or whole words) so meta descriptions never stop mid-word."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = cut.rfind(". ")
+    return cut[:end + 1] if end >= limit // 2 else cut[:cut.rfind(" ")].rstrip(",;:") + "…"
+
 def agent_page(cfg, r, related):
     cat = BY_SLUG[r["category"]]
     path = f"/agents/{r['slug']}/"
@@ -148,7 +157,7 @@ def agent_page(cfg, r, related):
     rel = "".join(card(x) for x in related)
     n = len(r["tools"])
     title = f"{r['title']} MCP server: {n} tools, setup and status" if n else f"{r['title']} MCP server: setup and status"
-    desc = f"{r['description'][:180]} {STATUS_LABEL[r['status']]}{f', {n} tools' if n else ''}. Connect it to Claude, ChatGPT, Cursor or VS Code."
+    desc = f"{clip(r['description'], 180)} {STATUS_LABEL[r['status']]}{f', {n} tools' if n else ''}. Connect it to Claude, ChatGPT, Cursor or VS Code."
     app_ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": r["title"], "description": r["description"],
               "applicationCategory": "DeveloperApplication", "applicationSubCategory": cat[1], "operatingSystem": "Any (MCP client)",
               "url": cfg["site_url"] + path, "softwareVersion": r["version"], "dateModified": r["updated"] or None,

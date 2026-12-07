@@ -1073,7 +1073,7 @@
     "url": "https://allaiforms.com/api-tools/",
     "mcp_url": "https://allai-api.allaihq.workers.dev/mcp",
     "repo": "https://github.com/aifusionone/allai-mcp",
-    "description": "Hosted remote MCP server (registry name com.allaiforms/allai-api) for invoices, quotes, PDFs, templates and data tools; its /mcp endpoint lists 30 tools (checked 2026-12-05). 3 free calls a day; then prepaid credits or x402 in USDC on Base. No subscription.",
+    "description": "Hosted MCP server for invoices, quotes, PDFs, templates and data tools. /mcp lists 30 selected tools; /mcp/all lists the full catalog. When we checked on 2026-12-07, /mcp/all listed 1,192 tools; the current inventory is at https://allai-api.allaihq.workers.dev/v1/tools. Registry name com.allaiforms/allai-api. 3 free calls a day; then prepaid credits or x402 in USDC on Base. No subscription.",
     "approved": "2026-12-04",
     "plan": "free",
     "category": "productivity",
@@ -1083,7 +1083,7 @@
       "finance",
       "ecommerce"
     ],
-    "updated": "2026-12-06"
+    "updated": "2026-12-07"
   },
   {
     "id": "smx85ikvr5s5y6f",
@@ -1306,5 +1306,141 @@
     "category": "developer",
     "verified": true,
     "registry_name": "com.mailveri/mailveri-mcp"
+  },
+  {
+    "id": "manual-nodemcp-20261207",
+    "name": "NodeMCP",
+    "url": "https://nodemcp.dev/",
+    "mcp_url": "https://mcp.nodemcp.dev/mcp",
+    "repo": "https://github.com/nodemcp/nodemcp",
+    "description": "Hosted, OAuth-protected remote MCP server for authorized access to computers and Linux servers. Commercial service; the GitHub repository holds integration documentation.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "cloud",
+    "verified": true,
+    "registry_name": "dev.nodemcp/nodemcp",
+    "tags": [
+      "developer"
+    ]
+  },
+  {
+    "id": "smxbgpiim2a5n72",
+    "name": "Maybole MCP",
+    "url": "https://www.maybole.ai/mcp",
+    "mcp_url": "https://www.maybole.ai/api/mcp",
+    "description": "Maybole connects compatible AI assistants to a student networking workspace, where users can find verified professional work emails, research contact backgrounds, and request personalized outreach drafts for internships and full-time recruiting. The hosted MCP endpoint uses a per-account Maybole API key.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "hr",
+    "verified": true
+  },
+  {
+    "id": "smxbns05c2c6z1a",
+    "name": "Synap402 MCP",
+    "url": "https://synap402.com",
+    "mcp_url": "https://synap402.com/mcp",
+    "description": "Open-model LLM inference for agents over MCP (registry name com.synap402/synap-mcp). Call GPT-OSS 20B, Qwen3 Coder 30B and other open models; pay per call in USDC via x402 or with an API key. Operated by Linkrra LLC; submitted by the vendor.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "agents",
+    "registry_name": "com.synap402/synap-mcp"
+  },
+  {
+    "id": "smxbxsrur711m6y",
+    "name": "Ripenly",
+    "url": "https://ripenly.app/en/docs/mcp",
+    "mcp_url": "https://ripenly.app/api/mcp",
+    "description": "Amazon niche research and monitoring for your AI assistant: find low-hanging fruit niches where new listings with few reviews already sell, open the evidence, and save niches so Ripenly keeps monitoring them. Free plan; paid from $39/month with a 7-day trial.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "ecommerce",
+    "verified": true,
+    "registry_name": "app.ripenly/ripenly"
+  },
+  {
+    "id": "smxc1mcbi4m5h1s",
+    "name": "Launchry MCP",
+    "url": "https://launchry.dev/install/agent.md",
+    "repo": "https://github.com/SnapSnap-LLC/launchry-mcp",
+    "description": "Launchry MCP lets coding agents browse and install reusable product-video skills for software launches and feature walkthroughs. The official npm package runs locally over stdio; website: https://launchry.dev/.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "image-video"
+  },
+  {
+    "id": "smxc2uv0u67633r",
+    "name": "OwlChart",
+    "url": "https://owlchart.com",
+    "mcp_url": "https://owlchart.com/mcp",
+    "description": "Read-only live crypto and stock market data for agents: liquidation heatmaps, open interest across 13 exchanges, funding rates, order book walls, spot ETF flows, candles and chart pattern scans.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "crypto",
+    "registry_name": "com.owlchart/owlchart"
+  },
+  {
+    "id": "smxc2vd6z5l5o5m",
+    "name": "StickSEO",
+    "url": "https://stickseo.com",
+    "mcp_url": "https://stickseo.com/api/mcp",
+    "description": "Checks any website the way search engines and AI assistants read it: score out of 100 with every point explained, priority fixes, llms.txt checks, fix files and free backlink places.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "marketing"
+  },
+  {
+    "id": "smxc2vuwj2k3j2p",
+    "name": "Energy North",
+    "url": "https://energynorth.uk/developers",
+    "mcp_url": "https://energynorth.uk/api/mcp",
+    "description": "UK trades marketplace for agents: find verified local tradespeople by trade and town across 80+ trades, and read guides on EICRs, consumer units and EV chargers.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "other",
+    "registry_name": "uk.energynorth/journal"
+  },
+  {
+    "id": "smxc8rj5m1o4o4o",
+    "name": "Video Frame Evidence | HTF Agentic",
+    "url": "https://apify.com/apifmcpfactory/video-frame-evidence",
+    "mcp_url": "https://mcp.apify.com?tools=apifmcpfactory/video-frame-evidence",
+    "description": "Check frames at edit cues in a WebM clip and export a printable sheet with measured timestamps. Apify sign-in is required and usage may be billed; setup guide: https://howthtechnologyfactory.pro/products/video-frame-evidence.html",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.github.apifymcpfactory-droid/video-frame-evidence"
+  },
+  {
+    "id": "smxc8s7kh684a5p",
+    "name": "News Coverage Evidence | HTF Agentic",
+    "url": "https://apify.com/apifmcpfactory/news-coverage-evidence",
+    "mcp_url": "https://mcp.apify.com?tools=apifmcpfactory/news-coverage-evidence",
+    "description": "Find source-linked GDELT coverage and GOV.UK announcements with dates and coverage notes. Apify sign-in is required and usage may be billed; setup guide: https://howthtechnologyfactory.pro/products/news-coverage-evidence.html",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "news",
+    "registry_name": "io.github.apifymcpfactory-droid/news-coverage-evidence"
+  },
+  {
+    "id": "smxc8s9101o6o5y",
+    "name": "Creative Cut Comparison | HTF Agentic",
+    "url": "https://apify.com/apifmcpfactory/creative-cut-comparison",
+    "mcp_url": "https://mcp.apify.com?tools=apifmcpfactory/creative-cut-comparison",
+    "description": "Compare two of your own MP4 edits for opening and pacing against the same brief. Apify sign-in is required and usage may be billed; setup guide: https://howthtechnologyfactory.pro/products/creative-cut-comparison.html",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.github.apifymcpfactory-droid/creative-cut-comparison"
+  },
+  {
+    "id": "smxckmzjw6a082f",
+    "name": "Sameless",
+    "url": "https://sameless.ai/for-ai/",
+    "mcp_url": "https://sameless.ai/catalog-mcp",
+    "description": "Sameless gives AI shopping assistants access to retailer offers for the same product variant, with delivery costs where reported and published coupons. Its public MCP server searches the catalogue by product name or model and destination country.",
+    "approved": "2026-12-07",
+    "plan": "free",
+    "category": "ecommerce",
+    "verified": true
   }
 ]

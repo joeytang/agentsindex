@@ -19,13 +19,24 @@ TIMEOUT = 12
 PROTO = "2025-06-18"
 
 
+
+class _KeepPost(urllib.request.HTTPRedirectHandler):
+    """Follow 307/308 for POST (urllib refuses by default), e.g. /mcp -> /mcp/; https targets only."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if code in (307, 308) and req.get_method() == "POST" and newurl.startswith("https://"):
+            return urllib.request.Request(newurl, data=req.data, headers=dict(req.header_items()), method="POST")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_KeepPost)
+
 def _post(url, body, session=None):
     headers = {"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream",
                "MCP-Protocol-Version": PROTO}
     if session:
         headers["Mcp-Session-Id"] = session
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+    with _OPENER.open(req, timeout=TIMEOUT) as r:
         raw = r.read(2_000_000).decode("utf-8", "replace")
         return r.status, r.headers.get("Mcp-Session-Id"), _parse(raw)
 
