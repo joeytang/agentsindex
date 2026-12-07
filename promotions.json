@@ -29,6 +29,9 @@
     },
     {
       "agent": "com-lordevo-shop"
+    },
+    {
+      "agent": "dev-nodemcp-nodemcp"
     }
   ]
 }
