@@ -6,6 +6,10 @@
   python3 scripts/submissions.py show <id>
   python3 scripts/submissions.py approve <id> [--category <slug>] [--verified] [--paid-manually] [--registry-name <name>]
   python3 scripts/submissions.py decline <id> "<reason>"
+  python3 scripts/submissions.py listed <id> <slug> "<note>"
+
+listed: the server already has a page (e.g. from the registry) and the request was applied to it or needed nothing;
+        the status page shows "Already listed" with a link instead of "declined".
 
 approve: a listing goes into submitted.json (built on the next daily run);
          a sponsorship goes into promotions.json for offers.json's number of days.
@@ -144,6 +148,12 @@ def decline(sub_id, reason):
         print(f"REFUND ${rec['price_usd']} in {provider} ({mode}), payment/capture {rec.get('capture_id')}")
 
 
+def mark_listed(sub_id, slug, note):
+    rec = get(sub_id)
+    put({**rec, "review": "listed", "listed_slug": slug, "reason": note, "reviewed_at": datetime.now(timezone.utc).isoformat()})
+    print(f"Marked already listed at /agents/{slug}/. Email {rec['email']}: {note}")
+
+
 def main(argv):
     cmd = argv[0] if argv else "list"
     if cmd in ("list", "all"):
@@ -157,6 +167,8 @@ def main(argv):
         approve(argv[1], category, "--verified" in argv, "--paid-manually" in argv, registry_name)
     elif cmd == "decline" and len(argv) == 3:
         decline(argv[1], argv[2])
+    elif cmd == "listed" and len(argv) == 4:
+        mark_listed(argv[1], argv[2], argv[3])
     else:
         sys.exit(__doc__)
 

@@ -1442,5 +1442,55 @@
     "plan": "free",
     "category": "ecommerce",
     "verified": true
+  },
+  {
+    "id": "mail-everyinfra-20261208",
+    "name": "EveryInfra",
+    "url": "https://everyinfra.com/en/mcp-server",
+    "repo": "https://github.com/everyinfra/everyinfra-agent-plugins",
+    "description": "Structured data from 110 platforms (RedNote, Douyin, TikTok, Amazon), web search, CAPTCHA solving.",
+    "approved": "2026-12-08",
+    "plan": "free",
+    "category": "data",
+    "verified": true,
+    "registry_name": "com.everyinfra/everyinfra",
+    "updated": "2026-12-08"
+  },
+  {
+    "id": "smxd9z5772q325g",
+    "name": "HitPay MCP Server",
+    "url": "https://hitpayapp.com/mcp",
+    "mcp_url": "https://mcp.hit-pay.com/",
+    "repo": "https://github.com/hit-pay/cursor-plugin",
+    "description": "HitPay's hosted MCP server connects Claude, Cursor, Claude Code or Codex to a live HitPay business over OAuth, with no API key. It can query sales, transactions, payouts, balances, orders, invoices and payment links, and create payment links, invoices, products and recurring plans. It cannot refund, pay out or change settings.",
+    "approved": "2026-12-08",
+    "plan": "free",
+    "category": "finance",
+    "verified": true,
+    "registry_name": "com.hit-pay/mcp"
+  },
+  {
+    "id": "smxdoy1jn093m5r",
+    "name": "Budowa-AI.pl MCP",
+    "url": "https://budowa-ai.pl/",
+    "mcp_url": "https://budowa-ai.pl/mcp",
+    "description": "Read-only access to Polish construction and renovation guides, indicative labour prices with units and sources, and public company profiles. Five tools over Streamable HTTP; no authentication required.",
+    "approved": "2026-12-08",
+    "plan": "free",
+    "category": "research",
+    "registry_name": "pl.budowa-ai/portal"
+  },
+  {
+    "id": "smxdya9wj3l1f2y",
+    "name": "AskCrawl",
+    "url": "https://www.askcrawl.com/docs/mcp/",
+    "mcp_url": "https://api.askcrawl.com/mcp",
+    "repo": "https://github.com/askcrawlhq/examples",
+    "description": "Ask Gemini, ChatGPT or DeepSeek the questions your buyers ask, as many times as you like, and keep every answer with its sources. No code needed if your AI assistant supports remote MCP.",
+    "approved": "2026-12-08",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "com.askcrawl/mcp"
   }
 ]

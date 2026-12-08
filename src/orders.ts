@@ -32,7 +32,8 @@ interface Submission {
   order_id?: string;
   capture_id?: string;
   paid_at?: string;
-  review?: "approved" | "declined" | "merged"; // set by scripts/submissions.py
+  review?: "approved" | "declined" | "merged" | "listed"; // set by scripts/submissions.py
+  listed_slug?: string; // review "listed": the existing page this request was folded into
   upgrade_of?: string; // the free submission this fast-track order upgrades
 }
 
@@ -333,7 +334,7 @@ export async function captureHandler(request: Request, env: OrdersEnv): Promise<
 export async function statusHandler(env: OrdersEnv, id: string): Promise<Response> {
   const s = await load(env, id);
   if (!s) return err("Unknown order.", 404);
-  return Response.json({ id: s.id, plan: s.plan, status: s.status, created: s.created, review: s.review || "open", name: s.fields.name || "" });
+  return Response.json({ id: s.id, plan: s.plan, status: s.status, created: s.created, review: s.review || "open", name: s.fields.name || "", ...(s.listed_slug ? { listed_slug: s.listed_slug } : {}) });
 }
 
 // Fast-track an open free submission: a new fast_track order carrying the same fields, paid through the usual checkout.

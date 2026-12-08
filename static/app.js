@@ -104,6 +104,11 @@ if (queue) {
     if (!ok) { queue.textContent = "We could not find that reference. Check the link in your confirmation, or email us."; return; }
     queue.replaceChildren(line("Submission:", `${b.name || b.id} (reference ${b.id}), received ${b.created.slice(0, 10)}.`));
     if (b.review === "approved" && b.plan !== "free") { queue.append(line("Approved.", "Your page goes live on the next daily refresh.")); return; }
+    if (b.review === "listed") {
+      queue.append(line("Already listed.", "This request was applied to the existing listing; no new page is needed."));
+      if (b.listed_slug) { const a = document.createElement("a"); a.href = `/agents/${encodeURIComponent(b.listed_slug)}/`; a.textContent = "Open the listing"; queue.append(a); }
+      return;
+    }
     if (b.review === "declined") { queue.append(line("Reviewed.", "We could not list it this time; the reason is in our email.")); return; }
     if (b.review === "merged" || b.plan !== "free") {
       queue.append(line("Fast-track.", b.status === "paid" ? "Paid; we review it within 1 business day, then it spends 7 days in the Sponsored slot." : "Waiting for payment to complete."));

@@ -37,6 +37,14 @@ const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=W8E171RdOK0VLmcWDWXh5OetgQV4ihb
 // Glama connector claim (thcbnu account; same token as freellm-mcp). Glama rechecks it, so keep it published.
 const GLAMA_PATHS = ["/.well-known/glama.json", "/mcp/.well-known/glama.json"];
 const GLAMA_CLAIM = { $schema: "https://glama.ai/mcp/schemas/connector.json", claim: "glama_claim_hXVq_1u6qVbYcF_o_TUNVHxkB_eQImWm" };
+// Discovery file for directories that look for /.well-known/mcp.json before listing an endpoint (mcpub.dev requires it).
+const MCP_DISCOVERY = {
+  name: "Agents Index",
+  description: "Search MCP servers and AI agents, with daily handshake status (online, needs sign-in, not answering) and the tools each server reports.",
+  registry_name: "org.agentsindex/agentsindex",
+  endpoints: [{ transport: "streamable-http", url: "https://agentsindex.org/mcp" }],
+  website: "https://agentsindex.org",
+};
 const MAX_LIMIT = 50;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600" };
 
@@ -227,6 +235,7 @@ export default {
       return new Response(MCP_REGISTRY_AUTH, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
     if (GLAMA_PATHS.includes(url.pathname)) return Response.json(GLAMA_CLAIM);
+    if (url.pathname === "/.well-known/mcp.json") return Response.json(MCP_DISCOVERY, { headers: JSON_HEADERS });
     try {
       if (url.pathname === "/mcp") return await mcp(request, env, url.origin);
       if (url.pathname === "/api/submit") return await submitHandler(request, env, url.origin);
