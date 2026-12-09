@@ -1492,5 +1492,83 @@
     "category": "marketing",
     "verified": true,
     "registry_name": "com.askcrawl/mcp"
+  },
+  {
+    "id": "smxe7esfh4d2h3y",
+    "name": "Oncera",
+    "url": "https://oncera.live/discord-mcp-server",
+    "mcp_url": "https://mcp.oncera.live/mcp",
+    "description": "Manage Discord communities from any MCP client: inspect servers, channels, members and message history, send and moderate messages, and review engagement analytics. Hosted Streamable HTTP endpoint with OAuth 2.1 (PKCE) and mcp:read / mcp:write scopes. Requires a paid Oncera plan; there is no free tier.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "communication",
+    "verified": true,
+    "registry_name": "live.oncera/oncera-mcp"
+  },
+  {
+    "id": "smxecuon2551g3a",
+    "name": "PostCliq",
+    "url": "https://postcliq.com/?utm_source=agentsindex&utm_medium=directory&utm_campaign=mcp",
+    "mcp_url": "https://app.postcliq.com/v1/mcp",
+    "description": "PostCliq checks public websites for conversion issues. Get a website health score, Google speed data and up to three issues to fix first, with evidence and a practical fix for each. Free (AUD 0), no sign-in.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true
+  },
+  {
+    "id": "smxf61i3h2a5o0k",
+    "name": "ImageSVG",
+    "url": "https://imagesvg.com/en/",
+    "mcp_url": "https://imagesvg.com/mcp",
+    "description": "Convert PNG and JPG logos, icons, and artwork into SVG with ImageSVG. The connector currently supports ChatGPT only.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true
+  },
+  {
+    "id": "smxfa00wj0k5p5j",
+    "name": "AgentOS",
+    "url": "https://tryagentos.net",
+    "description": "AgentOS gives a team one shared company brain. Connect your tools and knowledge once, and every AI tool your team uses, like ChatGPT, Claude and your own agents, works from the same context. No more re-explaining your company in every new chat. Teams use it to run workflows, keep work in sync and get answers grounded in what the company actually knows.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "agents",
+    "registry_name": "io.github.devvcore/agentos"
+  },
+  {
+    "id": "smxfdpfip6q654y",
+    "name": "Email Validation LLC",
+    "url": "https://email-validation.org/docs/mcp/",
+    "mcp_url": "https://api.email-validation.org/mcp",
+    "description": "Hosted email verification for compatible AI agents: single checks, bulk jobs, and prepaid credit balance. Streamable HTTP; OAuth or scoped API key required.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "org.email-validation/validate"
+  },
+  {
+    "id": "smxfebvk21e4v4c",
+    "name": "Cofounder",
+    "url": "https://docs.cofounder.co/get-started/connect-an-agent",
+    "mcp_url": "https://api.cofounder.co/mcp",
+    "description": "Cofounder connects AI agents to the tools to run a company: code and deployments, databases, domains, email, CRM, payments, ads, social publishing and analytics. Available through a hosted MCP server with OAuth, as well as the web app and CLI.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "agents",
+    "registry_name": "io.github.General-Intelligence-Company/cofounder-plugin"
+  },
+  {
+    "id": "smxfiovkm6u315u",
+    "name": "PuraRoute AI Agent",
+    "url": "https://puraroute.com/ai-agent",
+    "description": "Bring proxy selection, resource checks, connection setup, and troubleshooting into Codex or Claude Code with the PuraRoute Agent Skill and local MCP server.",
+    "approved": "2026-12-09",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "repo": "https://www.npmjs.com/package/@agent-proxy-kit/puraroute-mcp-server"
   }
 ]
