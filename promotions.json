@@ -32,6 +32,9 @@
     },
     {
       "agent": "dev-nodemcp-nodemcp"
+    },
+    {
+      "agent": "com-everyinfra-everyinfra"
     }
   ]
 }
