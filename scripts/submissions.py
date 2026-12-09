@@ -18,7 +18,7 @@ approve: a listing goes into submitted.json (built on the next daily run);
 decline: a paid order still has to be refunded in its provider's dashboard (Dodo, Creem or PayPal); the payment id is printed.
 Emails stay in KV and are never written to the repo.
 """
-import json, subprocess, sys, time
+import json, os, subprocess, sys, tempfile, time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -45,8 +45,22 @@ def wrangler(*args, stdin=None, attempts=4):
 
 
 def records():
-    keys = json.loads(wrangler("key", "list", "--prefix", "sub:"))
-    return [json.loads(wrangler("key", "get", k["name"])) for k in keys]
+    # `kv bulk get` reads 100 records per call; one `key get` per record took 40+ minutes
+    # once the store passed a few hundred submissions (12-09).
+    names = [k["name"] for k in json.loads(wrangler("key", "list", "--prefix", "sub:"))]
+    out = []
+    for i in range(0, len(names), 100):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(names[i:i + 100], f)
+        try:
+            got = json.loads(wrangler("bulk", "get", f.name))
+        finally:
+            os.unlink(f.name)
+        missing = [n for n in names[i:i + 100] if got.get(n) is None]
+        if missing:
+            sys.exit(f"kv bulk get returned no value for {missing[:5]}")
+        out += [json.loads(got[n]) for n in names[i:i + 100]]
+    return out
 
 
 def get(sub_id):
