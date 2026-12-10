@@ -1570,5 +1570,75 @@
     "category": "developer",
     "verified": true,
     "repo": "https://www.npmjs.com/package/@agent-proxy-kit/puraroute-mcp-server"
+  },
+  {
+    "id": "smxgbc9n03i2w20",
+    "name": "supacrm",
+    "url": "https://supacrm.ai",
+    "mcp_url": "https://mcp.supacrm.ai/mcp",
+    "repo": "https://github.com/alexandre-sarfati/supacrm",
+    "description": "Open-source CRM your AI assistant reads and writes over MCP. Log notes, look up people, and see who needs a follow-up directly from Claude, ChatGPT, or Cursor.",
+    "approved": "2026-12-10",
+    "plan": "free",
+    "category": "sales",
+    "verified": true,
+    "registry_name": "io.github.alexandre-sarfati/supacrm"
+  },
+  {
+    "id": "smxgio17o6o1n0j",
+    "name": "Athena Price",
+    "url": "https://serendb.com/athena-price",
+    "mcp_url": "https://mcp.serendb.com/employees/athena-price",
+    "description": "Athena Price is a FinOps Engineer employee on Seren. Each weekday she looks through your AWS bill for wasted spend and overbilling and files each fix as a GitHub issue. Remote MCP endpoint with OAuth sign-in.",
+    "approved": "2026-12-10",
+    "plan": "free",
+    "category": "cloud",
+    "verified": true
+  },
+  {
+    "id": "smxgjfkdb4y0j4x",
+    "name": "Stella Wright",
+    "url": "https://serendb.com/stella-wright",
+    "mcp_url": "https://mcp.serendb.com/employees/stella-wright",
+    "description": "Stella Wright is Seren's Employee Designer: describe the AI employee you want and she turns the idea into the design Seren builds it from. Remote MCP endpoint with OAuth sign-in.",
+    "approved": "2026-12-10",
+    "plan": "free",
+    "category": "agents",
+    "verified": true
+  },
+  {
+    "id": "smxgjh1ft5v513e",
+    "name": "Serena Shaw",
+    "url": "https://serendb.com/serena-shaw",
+    "mcp_url": "https://mcp.serendb.com/employees/serena-shaw",
+    "description": "Serena Shaw is Seren's customer support representative: free help with anything on the Seren platform after you sign in. Remote MCP endpoint with OAuth sign-in.",
+    "approved": "2026-12-10",
+    "plan": "free",
+    "category": "support",
+    "verified": true
+  },
+  {
+    "id": "smxgqdnkr39694q",
+    "name": "CoworkingView MCP Server",
+    "url": "https://coworkingview.com/en/mcp",
+    "mcp_url": "https://mcp.coworkingview.com/mcp",
+    "description": "Free, keyless MCP server that lets AI agents search private offices and managed offices for teams in Berlin, Hamburg, London, Madrid and Barcelona, compare market rates and get listings from CoworkingView, a broker that is free for tenants because operators pay. REST API also available at https://coworkingview.com/en/api.",
+    "approved": "2026-12-10",
+    "plan": "free",
+    "category": "real-estate",
+    "verified": true,
+    "registry_name": "com.coworkingview/mcp"
+  },
+  {
+    "id": "smxgvsh9z641n6c",
+    "name": "ExpressNumber",
+    "url": "https://www.expressnumber.com/mcp",
+    "mcp_url": "https://www.expressnumber.com/api/mcp",
+    "description": "Private US phone numbers for your AI assistant: list your numbers, read the latest texts in your ExpressNumber inbox, and get a new number in an area code you choose. Remote MCP server (streamable HTTP) with OAuth sign-in or an API key.",
+    "approved": "2026-12-10",
+    "plan": "free",
+    "category": "communication",
+    "verified": true,
+    "registry_name": "com.expressnumber/mcp"
   }
 ]
