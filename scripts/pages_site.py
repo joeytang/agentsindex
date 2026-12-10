@@ -1,6 +1,6 @@
 """Home, category, and static info pages."""
 from categories import BY_SLUG, CATEGORIES, OTHER
-from render import SITE, TAGLINE, badges, breadcrumbs, card, e, page
+from render import SITE, TAGLINE, badges, breadcrumbs, card, e, nofollow, page
 
 CATEGORY_LIMIT = 300
 
@@ -70,7 +70,7 @@ def category(cfg, slug, items, best=()):
                "numberOfItems": len(shown), "itemListElement": [
                    {"@type": "ListItem", "position": i + 1, "url": f"{cfg['site_url']}/agents/{r['slug']}/", "name": r["title"]}
                    for i, r in enumerate(shown[:50])]}
-    rows = "".join(f'<tr><td>{i + 1}</td><td><a href="/agents/{e(r["slug"])}/">{e(r["title"])}</a><div class="muted">{e(r["description"][:110])}</div></td>'
+    rows = "".join(f'<tr><td>{i + 1}</td><td><a href="/agents/{e(r["slug"])}/"{nofollow(r)}>{e(r["title"])}</a><div class="muted">{e(r["description"][:110])}</div></td>'
                    f'<td><span class="st st-{e(r["status"])}"></span>{e(r["status"])} {badges(r, skip=("sponsored",))}</td><td>{len(r["tools"]) or "–"}</td><td>{r["score"]}</td></tr>'
                    for i, r in enumerate(shown))
     body = f"""{crumb_html}

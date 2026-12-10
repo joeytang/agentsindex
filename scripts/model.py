@@ -154,6 +154,7 @@ def build_record(s, probe, hist, tranco=None, shared=frozenset(), pub_counts=Non
         "checked": _date((probe or {}).get("checked_at")),
         "uptime": _uptime(hist),
         "checks": len(hist or []),
+        "history": [[t[:10], st] for t, st in (hist or [])[-30:]],
         "tools": tools,
         "server_info": (probe or {}).get("server_info") or {},
         "category": primary,

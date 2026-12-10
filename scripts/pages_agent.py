@@ -8,6 +8,7 @@ from peers import peer_sentence
 from render import badges, STATUS_LABEL, badge, breadcrumbs, card, e, page
 
 MAX_TOOLS_SHOWN = 40
+TOOLS_DESCRIBED = 15  # past this only names: long copies of the publisher's own tool text made the page mostly duplicate
 from pages_reviews import rating_ld, review_badge_snippet, reviews_block
 
 
@@ -79,10 +80,36 @@ def tools_block(r):
         return ""
     en = (r.get("i18n") or {}).get("tools", {})
     rows = "".join(f'<li><div><code>{e(x["name"])}</code>{" <span class=ro>read-only</span>" if x.get("read_only") else ""}</div>'
-                   f'<span>{e(x["description"][:220])}{tool_translation(en.get(x["name"]))}</span></li>' for x in r["tools"][:MAX_TOOLS_SHOWN])
+                   f'<span>{e(clip(x["description"], 140)) if i < TOOLS_DESCRIBED else ""}{tool_translation(en.get(x["name"])) if i < TOOLS_DESCRIBED else ""}</span></li>'
+                   for i, x in enumerate(r["tools"][:MAX_TOOLS_SHOWN]))
     more = f'<p class="muted">…and {len(r["tools"]) - MAX_TOOLS_SHOWN} more.</p>' if len(r["tools"]) > MAX_TOOLS_SHOWN else ""
     note = '<p class="muted">The server describes its tools in another language; the English lines are our translation.</p>' if en else ""
     return f'<section><h2>What it can do: {len(r["tools"])} tools</h2>{note}<ul class="tools">{rows}</ul>{more}</section>'
+
+
+LIVE = ("online", "auth")
+
+
+def history_block(r):
+    """Our own daily probe record: the part of the page nobody else has."""
+    h = r.get("history") or []
+    if len(h) < 3:
+        return ""
+    ok = [d for d, st in h if st in LIVE]
+    missed = [d for d, st in h if st not in LIVE]
+    cells = "".join(f'<span class="hc {"up" if st in LIVE else "dn"}" title="{e(d)}: {e(STATUS_LABEL.get(st, st))}"></span>' for d, st in h)
+    if not missed:
+        verdict = f"It answered every one of our {len(h)} daily checks from {h[0][0]} to {h[-1][0]}."
+    elif not ok:
+        verdict = f"It did not answer any of our {len(h)} daily checks from {h[0][0]} to {h[-1][0]}."
+    else:
+        days = ", ".join(missed[-5:]) + (f" and {len(missed) - 5} more" if len(missed) > 5 else "")
+        verdict = (f"It answered {len(ok)} of our {len(h)} daily checks from {h[0][0]} to {h[-1][0]}; "
+                   f"it did not answer on {days}. Last answer: {ok[-1]}.")
+    speed = f" Its latest response took {r['latency_ms']} ms." if r.get("latency_ms") and r["status"] in LIVE else ""
+    return (f'<section><h2>Uptime record</h2><p>We send {e(r["title"])} an MCP <code>initialize</code> and <code>tools/list</code> request every day '
+            f'and record whether it answers. {e(verdict)}{speed}</p><div class="hist" aria-hidden="true">{cells}</div>'
+            f'<p class="muted">Each square is one daily check, oldest first. <a href="/methodology/#probe">How we check</a>.</p></section>')
 
 
 def tool_translation(text):
@@ -175,6 +202,7 @@ def agent_page(cfg, r, related):
 <p class="actions">{f'<a class="btn" href="{e(visit)}" rel="{outbound_rel(r)}">Visit publisher</a>' if visit else ''}<a class="btn ghost" href="#connect">Connect</a><a class="btn ghost" href="/api/agent/{e(r['slug'])}">JSON</a></p>
 </header>
 <div class="cols"><div class="main">
+{history_block(r)}
 {tools_block(r)}
 <section id="connect"><h2>Connect it</h2>{snippets or '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'}</section>
 {reviews_block(cfg, r)}

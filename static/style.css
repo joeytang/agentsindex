@@ -73,3 +73,4 @@ details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointe
 .review{padding:12px 14px;border:1px solid var(--line);border-radius:10px}.review p{margin:6px 0}
 .review .tag{padding:1px 6px;border:1px solid var(--line);border-radius:6px;font-size:12px}
 .reply{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line);background:var(--code)}
+.hist{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.hc{width:12px;height:12px;border-radius:2px;background:var(--line)}.hc.up{background:var(--ok)}.hc.dn{background:var(--bad)}

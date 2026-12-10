@@ -46,6 +46,7 @@ def page(cfg, path, title, description, body, ld=(), noindex=False):
 <p><strong>{SITE}</strong> — {TAGLINE}</p>
 <p>Listings come from the official MCP Registry and publisher submissions, checked by our own probes. Rankings are computed from public evidence; sponsored slots are labeled and never change a score.</p>
 <p><a href="/best/">Best lists</a> · <a href="/official/">Official</a> · <a href="/new/">New</a> · <a href="/popular/">Popular</a> · <a href="/clients/claude-code/">Claude Code</a> · <a href="/clients/cursor/">Cursor</a> · <a href="/clients/chatgpt/">ChatGPT</a> · <a href="/guides/">Guides</a> · <a href="/reports/state-of-mcp/">State of MCP</a> · <a href="/advertise/">Advertise</a> · <a href="/methodology/">Methodology</a> · <a href="/about/">About</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/agents">JSON API</a></p>
+<p>Partners: <a href="https://freellm.xin/">FreeLLM</a> · <a href="https://aigrowthkit.me/">AIGrowthKit</a></p>
 <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refunds/">Refunds</a> · Contact: <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a></p>
 <p class="muted">Data refreshed {e(cfg['built_at'])}.</p>
 </div></footer>
@@ -63,10 +64,16 @@ def badges(r, skip=()):
                    for b in r.get("badges", []) if b not in skip)
 
 
+def nofollow(r):
+    """Agent pages kept out of the index are still clickable, but crawlers are not sent there: 12-10 GSC showed Google dropping
+    the whole site after the first crawl of ~9k thin pages, so the crawl should spend its time on the indexable ones."""
+    return "" if r.get("indexable", True) else ' rel="nofollow"'
+
+
 def card(r):
     cat = BY_SLUG[r["category"]][1]
     tools = f'{len(r["tools"])} tools' if r["tools"] else ""
-    return f"""<li class="card"><a href="/agents/{e(r['slug'])}/">
+    return f"""<li class="card"><a href="/agents/{e(r['slug'])}/"{nofollow(r)}>
 <div class="card-h"><strong>{e(r['title'])}</strong>{badge(r['status'])}</div>
 {f'<div class="bds">{badges(r)}</div>' if r.get('badges') else ''}<p>{e(r['description'][:160])}</p>
 <div class="meta"><span>{e(cat)}</span><span>{e(r['publisher']['label'])}</span>{f'<span>{tools}</span>' if tools else ''}<span>Score {r['score']}</span></div>
