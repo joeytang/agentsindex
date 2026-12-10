@@ -3,7 +3,7 @@
 
 Writes data/search_pages.json: {slug: {"impressions": n, "clicks": n, "first_seen": "YYYY-MM-DD"}}.
 Pages only ever get added, so a page that ranked once stays listed and indexable even if its
-score later drops (on 11-21 we noindexed all 696 pages Google had shown, and lost every click).
+score later drops (on 11-21 we noindexed all 696 pages Google had shown; 12-10 inspection showed most were last crawled 11-20, so Google had dropped them on its own).
 Run with: uv run -q --with google-auth --with requests python3 scripts/search_pages.py
 """
 import json, os
