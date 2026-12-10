@@ -12,6 +12,7 @@ from pages_agent import agent_page  # noqa: E402
 from pages_best import best_index, best_page, load_best, picked_slugs  # noqa: E402
 from pages_legal import privacy, refunds, terms  # noqa: E402
 from pages_site import about, categories_index, category, developers, home, methodology, not_found, search_page, submit, submit_form  # noqa: E402
+from pages_reports import load_reports, report_page  # noqa: E402
 from pages_growth import CLIENTS, LISTS, advertise, badge_list, checkout_done, client_page, guide_page, guides_index, load_guides, report_stats, state_report  # noqa: E402
 from pages_queue import queue_stats, status_page  # noqa: E402
 from peers import category_stats, peer_stats  # noqa: E402
@@ -274,6 +275,9 @@ def main():
         write(f"/guides/{g['slug']}/index.html", guide_page(cfg, g, guides))
         urls.append((f"/guides/{g['slug']}/", g["updated"]))
     write("/guides/index.html", guides_index(cfg, guides))
+    for rep in load_reports():
+        write(f"/reports/{rep['slug']}/index.html", report_page(cfg, rep))
+        urls.append((f"/reports/{rep['slug']}/", rep["updated"]))
     by_slug = {r["slug"]: r for r in agents}
     for b in best_lists:
         write(f"/best/{b['slug']}/index.html", best_page(cfg, b, by_slug, best_lists))

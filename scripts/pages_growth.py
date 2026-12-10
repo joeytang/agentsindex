@@ -109,7 +109,7 @@ def guide_page(cfg, g, others):
 
 def guides_index(cfg, guides):
     items = "".join(f'<li><a href="/guides/{e(g["slug"])}/"><strong>{e(g["title"])}</strong></a><p>{e(g["description"])}</p></li>' for g in guides)
-    body = f'<h1>Guides</h1><p class="lede">Practical guides to MCP servers and AI agents: setup in each client, publishing, discovery and security.</p><ul class="cats wide">{items}</ul>'
+    body = f'<h1>Guides</h1><p class="lede">Practical guides to MCP servers and AI agents: setup in each client, publishing, discovery and security.</p><ul class="cats wide">{items}</ul><p>Data reports: <a href="/reports/mcp-uptime/">two weeks of MCP endpoint uptime</a> and the <a href="/reports/state-of-mcp/">State of MCP servers</a>.</p>'
     return page(cfg, "/guides/", f"MCP and AI agent guides | {SITE}", "How to set up, publish and secure MCP servers and AI agents.", body)
 
 
@@ -211,6 +211,7 @@ def state_report(cfg, st, by_cat_counts):
 <h2>Bulk publishing</h2><p>A handful of namespaces publish thousands of near-identical servers. The ten largest:</p><table><tbody>{rows(st['top_publishers'])}</tbody></table>
 <p>This is why <a href="/methodology/">our index</a> shows at most 20 servers per publisher.</p>
 <h2>Latest-version publish month</h2><table><tbody>{rows(st['months'])}</tbody></table>
+<p>Two weeks of daily probe history, with failure breakdowns and bulk-publisher effects: <a href="/reports/mcp-uptime/">the MCP uptime report</a>.</p>
 <h2>Method</h2><p>We read every active latest version from <a href="https://registry.modelcontextprotocol.io">registry.modelcontextprotocol.io</a>, then send each remote endpoint an MCP <code>initialize</code> and <code>tools/list</code> request with a 12-second timeout. We never call tools. Details in the <a href="/methodology/">methodology</a>.</p>
 <h2>Cite this</h2><pre><code>Agents Index, "State of MCP servers", {e(date)}. {e(cfg['site_url'])}/reports/state-of-mcp/</code></pre>
 <p>Data is CC BY 4.0. Raw records: <a href="/api/agents">/api/agents</a>.</p></article>"""
