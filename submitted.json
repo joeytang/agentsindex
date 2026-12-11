@@ -1640,5 +1640,64 @@
     "category": "communication",
     "verified": true,
     "registry_name": "com.expressnumber/mcp"
+  },
+  {
+    "id": "smxh9hx9d4n0p1k",
+    "name": "G Maps Crawl MCP",
+    "url": "https://gmapscrawl.com/google-maps-scraper-mcp",
+    "mcp_url": "https://gmapscrawl.com/api/mcp",
+    "description": "Search public Google Maps business listings by keyword and location. The hosted Streamable HTTP server requires a G Maps Crawl workspace API key.",
+    "approved": "2026-12-11",
+    "plan": "free",
+    "category": "web-search",
+    "verified": true
+  },
+  {
+    "id": "smxhla65o001b3i",
+    "name": "Prooflane",
+    "url": "https://getprooflane.com/agents",
+    "mcp_url": "https://getprooflane.com/mcp",
+    "description": "Free, read-only lookup of a US trucking company's federal (FMCSA) record by USDOT number, read the way brokers' carrier-screening rules read it. Each reason cites its published FMCSA rule and the date of the data. Tools: lookup_carrier_record and list_prices. No sign-in, no API key. REST API at https://getprooflane.com/api/v1 (OpenAPI at /api/v1/openapi.json). Official MCP Registry: com.getprooflane/record. Prooflane is a private company, not a government agency.",
+    "approved": "2026-12-11",
+    "plan": "free",
+    "category": "legal",
+    "verified": true,
+    "registry_name": "com.getprooflane/record"
+  },
+  {
+    "id": "smxht2c3d3s0j70",
+    "name": "Codered Index MCP",
+    "url": "https://codered-index-mcp.codered-engine.workers.dev",
+    "mcp_url": "https://codered-index-mcp.codered-engine.workers.dev/mcp",
+    "repo": "https://github.com/codered-dot/income-engine",
+    "description": "Remote MCP server for the Codered AI Readiness Index: 190 public sites scored on 11 named checks worth 100 points, refreshed every day. Four tools: index_score for one domain, index_rank for a category, index_compare for 2 to 10 domains, index_changes for what moved since a date. A free key in the X-Codered-Key header gives 100 calls a day. Without a key, index_score returns the sample.",
+    "approved": "2026-12-11",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smxi1ftbu6i063x",
+    "name": "Headron",
+    "url": "https://headron.tech",
+    "mcp_url": "https://headron.tech/mcp",
+    "repo": "https://github.com/HLIntel/Headron",
+    "description": "Headron makes AI agents more intelligent, efficient and reliable through context optimization, execution governance and deterministic verification. It connects models, tools and autonomous workflows to ensure AI-generated outcomes are supported by evidence, not just confidence.",
+    "approved": "2026-12-11",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "io.github.HLIntel/headron"
+  },
+  {
+    "id": "smxi6ggqc6z735p",
+    "name": "Scavenger Security Labs",
+    "url": "https://api.leanupjs.org/docs",
+    "mcp_url": "https://api.leanupjs.org/mcp",
+    "a2a_url": "https://api.leanupjs.org/.well-known/agent-card.json",
+    "description": "Real-time x402 v2 Base USDC ($0.01-$0.05) pre-execution security audit tools for AI agents: Solana SPL/Token-2022 rug check, EVM/Uniswap v4 hook & token check, URL SSRF/phishing check, wallet risk, npm/PyPI supply-chain audit, MCP tool-poisoning audit, and DNS takeover audit.",
+    "approved": "2026-12-11",
+    "plan": "free",
+    "category": "security",
+    "registry_name": "org.leanupjs.api/scavenger-security-labs"
   }
 ]
