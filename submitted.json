@@ -1699,5 +1699,111 @@
     "plan": "free",
     "category": "security",
     "registry_name": "org.leanupjs.api/scavenger-security-labs"
+  },
+  {
+    "id": "smxiqftkj443a0l",
+    "name": "Gravity CRM (by Noveum)",
+    "url": "https://gravity.noveum.ai",
+    "mcp_url": "https://gravity.noveum.ai/mcp",
+    "repo": "https://github.com/Noveum/gravity",
+    "description": "Gravity is an open-source (Apache-2.0) CRM for founder-led, multi-product B2B sales. Its OAuth MCP server lets AI assistants read and update contacts, follow-ups and pipeline; hosted or self-hosted on Cloudflare Workers.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "sales"
+  },
+  {
+    "id": "smxiuq30l1h0c00",
+    "name": "Orus by Farao",
+    "url": "https://getfarao.com/orus",
+    "mcp_url": "https://orus.getfarao.com/mcp",
+    "description": "Orus is the MCP server of Farao, a self-custodial iOS/Android Hyperliquid perps app. A connected AI agent researches markets (crypto, stocks, commodities 24/7 via HIP-3, 100+ markets) and trades within scopes the user approves. It cannot withdraw funds. Remote streamable HTTP with OAuth. Docs: https://docs.getfarao.com",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "crypto"
+  },
+  {
+    "id": "smxiwcok634514r",
+    "name": "AI Phone Calls & AI Receptionist (OsmO)",
+    "url": "https://getosmo.app/ai-calls/",
+    "mcp_url": "https://api.getosmo.app/mcp",
+    "repo": "https://github.com/getosmo/osmo-ai-plugins",
+    "description": "Ownership claim for the existing app.getosmo/phone-calls listing. OsmO places AI phone calls, follows up when needed, and reports the result. ChatGPT asks for approval before dialing. Please place this in Audio, Voice & Music and send the publisher reporting and README badge setup details.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true,
+    "registry_name": "app.getosmo/phone-calls"
+  },
+  {
+    "id": "smxiwcp7l140k3f",
+    "name": "AI Receptionist & Answering Service (OsmO)",
+    "url": "https://getosmo.app/ai-receptionist/",
+    "mcp_url": "https://api.getosmo.app/mcp/receptionist",
+    "repo": "https://github.com/getosmo/osmo-ai-receptionist",
+    "description": "Ownership claim for the existing app.getosmo/ai-receptionist listing. OsmO answers calls, screens spam, takes messages and helps return calls. Please place this in Audio, Voice & Music and send the publisher reporting and README badge setup details.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true,
+    "registry_name": "app.getosmo/ai-receptionist"
+  },
+  {
+    "id": "smxj90uje3r0j5s",
+    "name": "CurlShot",
+    "url": "https://curlshot.com/docs",
+    "mcp_url": "https://curlshot.com/api/mcp",
+    "description": "Hosted MCP server that lets an agent capture a web page with a real browser. Tools: take_screenshot and list_devices. Part of the CurlShot screenshot API, with a free plan of 50 screenshots a month, no card. Private network addresses are refused and some sites block automated browsers.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "browser",
+    "verified": true,
+    "registry_name": "io.github.SergiuPogor/curlshot"
+  },
+  {
+    "id": "smxjgqull540m6p",
+    "name": "Kite",
+    "url": "https://kite.new",
+    "mcp_url": "https://kite.new/api/mcp",
+    "description": "Kite (kite.new) is a collaborative UI design tool your AI agents and your team share. Connect Claude, ChatGPT, Cursor, or Codex over Kite's hosted MCP server to draw and edit real layers with your design system, import Figma files (.fig, link, or paste), and Copy to Figma. Free to start; Pro $12/editor/mo yearly ($15 monthly). Hosted MCP server: https://kite.new/api/mcp (Streamable HTTP, OAuth 2.1). Docs: https://kite.new/docs/mcp",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "design",
+    "verified": true,
+    "registry_name": "new.kite/kite"
+  },
+  {
+    "id": "smxjllyxu2e1p4y",
+    "name": "Drawago",
+    "url": "https://drawago.com/en/agents/",
+    "mcp_url": "https://mcp.drawago.com/mcp",
+    "description": "Drawago is an online whiteboard where teams and AI agents can create and edit workflow diagrams together. Describe a workflow to an agent, then review and revise the resulting diagram with your team on the same editable board. Connect with a Drawago access token.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "design",
+    "verified": true
+  },
+  {
+    "id": "smxjoynzo2l1u3n",
+    "name": "FindPrint Public Website Tools",
+    "url": "https://findprint.app/guides/public-api#connect-ai",
+    "mcp_url": "https://findprint.app/agent/mcp",
+    "description": "Read-only MCP tools that check supplied web page metadata and look up supported website markets and Australian privacy references. The public connector uses Streamable HTTP and needs no account or API key.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "developer",
+    "verified": true
+  },
+  {
+    "id": "smxjpwf9t213y1j",
+    "name": "Sequenzy MCP",
+    "url": "https://www.sequenzy.com/agent",
+    "mcp_url": "https://api.sequenzy.com/v1/mcp",
+    "repo": "https://github.com/Sequenzy/mcp",
+    "description": "Manage subscribers and segments, draft email campaigns, inspect onboarding sequences and review delivery stats from an MCP client. The hosted server uses OAuth and can send real emails when authorized.",
+    "approved": "2026-12-12",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "io.github.Sequenzy/mcp"
   }
 ]

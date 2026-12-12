@@ -2,8 +2,8 @@
   "slug": "email-mcp-servers",
   "category": "communication",
   "title": "Best email MCP servers",
-  "description": "Hand-checked official MCP servers for Resend, AgentMail, Cooper Email, MailSlurp, Loops, Mailtrap and beehiiv, with live status from our daily probe.",
-  "updated": "2026-11-29",
+  "description": "Hand-checked official MCP servers for Resend, AgentMail, Cooper Email, MailSlurp, Loops, Mailtrap, EmailFig and beehiiv, with live status from our daily probe.",
+  "updated": "2026-12-12",
   "intro": "These let an agent work with email through a service built for it: send transactional mail through your own sending domain, give the agent an inbox of its own to receive and reply from, test messages in a sandbox, or run a newsletter. Every pick is published by the email company itself, not by a third-party wrapper, so the agent acts on your account with the access you grant. Most of them ask for sign-in or an API key before they list their tools.",
   "picks": [
     {
@@ -43,16 +43,31 @@
       "name": "Loops"
     },
     {
+      "id": "com.emailfig/emailfig",
+      "for": "Email marketing campaigns",
+      "why": "EmailFig's hosted server at emailfig.com/mcp, published under its own com.emailfig namespace, lets an assistant check campaign results, update contacts and draft campaigns in your EmailFig account after OAuth sign-in.",
+      "name": "EmailFig"
+    },
+    {
       "id": "com.beehiiv/beehiiv",
       "for": "Newsletters",
       "why": "beehiiv's hosted server manages newsletters, posts, subscribers and analytics; the source is in the beehiiv/agents repository.",
       "name": "beehiiv"
     }
   ],
-  "how": "We searched the official MCP Registry for email sending, inbox, testing and newsletter services and kept servers published by the service's own company, checked by their endpoint domain (mcp.resend.com, mcp.agentmail.to, cooperemail.com, api.mailslurp.com, mcp.beehiiv.com, mcp.loops.so) or official GitHub organisation (mailtrap, loops-so, beehiiv). Third-party wrappers for Gmail, SendGrid, Mailchimp, Postmark and others are left out. Hosted endpoints are probed daily; 'auth' means the endpoint answered and asked for credentials, which is expected for servers bound to your account.",
+  "how": "We searched the official MCP Registry for email sending, inbox, testing and newsletter services and kept servers published by the service's own company, checked by their endpoint domain (mcp.resend.com, mcp.agentmail.to, cooperemail.com, api.mailslurp.com, mcp.beehiiv.com, mcp.loops.so, emailfig.com) or official GitHub organisation (mailtrap, loops-so, beehiiv). Third-party wrappers for Gmail, SendGrid, Mailchimp, Postmark and others are left out. Hosted endpoints are probed daily; 'auth' means the endpoint answered and asked for credentials, which is expected for servers bound to your account.",
   "faq": [
-    {"q": "Is there an official Gmail or Outlook MCP server here?", "a": "Not as a standalone email server in the official MCP Registry as of this update. Microsoft publishes Microsoft 365 servers that search across mail, files and chats, and there are many community Gmail servers in the full Communication category; check who publishes one before you connect your mailbox."},
-    {"q": "Why do most of these show 'sign-in required'?", "a": "They send mail as you or read your inboxes, so the endpoint asks for an OAuth sign-in or an API key before it lists tools. That is the expected answer for an account-bound server, not an outage."},
-    {"q": "Sending service or agent inbox: which do I need?", "a": "If the agent sends mail on behalf of your product from your domain, pick a sending service such as Resend or Loops. If the agent needs its own address to receive mail, sign up for things or read verification codes, pick an inbox service such as AgentMail, Cooper Email or MailSlurp. Mailtrap is for testing messages before they reach real people."}
+    {
+      "q": "Is there an official Gmail or Outlook MCP server here?",
+      "a": "Not as a standalone email server in the official MCP Registry as of this update. Microsoft publishes Microsoft 365 servers that search across mail, files and chats, and there are many community Gmail servers in the full Communication category; check who publishes one before you connect your mailbox."
+    },
+    {
+      "q": "Why do most of these show 'sign-in required'?",
+      "a": "They send mail as you or read your inboxes, so the endpoint asks for an OAuth sign-in or an API key before it lists tools. That is the expected answer for an account-bound server, not an outage."
+    },
+    {
+      "q": "Sending service or agent inbox: which do I need?",
+      "a": "If the agent sends mail on behalf of your product from your domain, pick a sending service such as Resend or Loops. If the agent needs its own address to receive mail, sign up for things or read verification codes, pick an inbox service such as AgentMail, Cooper Email or MailSlurp. Mailtrap is for testing messages before they reach real people."
+    }
   ]
 }

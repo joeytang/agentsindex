@@ -35,6 +35,12 @@
     },
     {
       "agent": "com-everyinfra-everyinfra"
+    },
+    {
+      "agent": "app-getosmo-phone-calls"
+    },
+    {
+      "agent": "app-getosmo-ai-receptionist"
     }
   ]
 }
