@@ -41,6 +41,9 @@
     },
     {
       "agent": "app-getosmo-ai-receptionist"
+    },
+    {
+      "agent": "com-emailfig-emailfig"
     }
   ]
 }
