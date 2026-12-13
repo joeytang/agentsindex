@@ -1865,5 +1865,19 @@
     "category": "crypto",
     "verified": true,
     "registry_name": "top.copy/mcp"
+  },
+  {
+    "id": "mail-emailfig-20261213",
+    "name": "EmailFig",
+    "url": "https://emailfig.com",
+    "mcp_url": "https://emailfig.com/mcp",
+    "repo": "https://github.com/EmailFig/mcp",
+    "description": "Check results, update contacts and draft campaigns in your EmailFig account.",
+    "approved": "2026-12-13",
+    "plan": "free",
+    "category": "communication",
+    "verified": true,
+    "registry_name": "com.emailfig/emailfig",
+    "updated": "2026-12-13"
   }
 ]
