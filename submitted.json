@@ -1727,12 +1727,13 @@
     "url": "https://getosmo.app/ai-calls/",
     "mcp_url": "https://api.getosmo.app/mcp",
     "repo": "https://github.com/getosmo/osmo-ai-plugins",
-    "description": "Ownership claim for the existing app.getosmo/phone-calls listing. OsmO places AI phone calls, follows up when needed, and reports the result. ChatGPT asks for approval before dialing. Please place this in Audio, Voice & Music and send the publisher reporting and README badge setup details.",
+    "description": "OsmO places AI phone calls, follows up when needed, and reports the result. ChatGPT asks for approval before dialing.",
     "approved": "2026-12-12",
     "plan": "free",
     "category": "audio-voice",
     "verified": true,
-    "registry_name": "app.getosmo/phone-calls"
+    "registry_name": "app.getosmo/phone-calls",
+    "updated": "2026-12-13"
   },
   {
     "id": "smxiwcp7l140k3f",
@@ -1740,12 +1741,13 @@
     "url": "https://getosmo.app/ai-receptionist/",
     "mcp_url": "https://api.getosmo.app/mcp/receptionist",
     "repo": "https://github.com/getosmo/osmo-ai-receptionist",
-    "description": "Ownership claim for the existing app.getosmo/ai-receptionist listing. OsmO answers calls, screens spam, takes messages and helps return calls. Please place this in Audio, Voice & Music and send the publisher reporting and README badge setup details.",
+    "description": "OsmO answers calls, screens spam, takes messages and helps return calls.",
     "approved": "2026-12-12",
     "plan": "free",
     "category": "audio-voice",
     "verified": true,
-    "registry_name": "app.getosmo/ai-receptionist"
+    "registry_name": "app.getosmo/ai-receptionist",
+    "updated": "2026-12-13"
   },
   {
     "id": "smxj90uje3r0j5s",

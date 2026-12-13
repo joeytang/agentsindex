@@ -18,6 +18,7 @@ approve: a listing goes into submitted.json (built on the next daily run);
 decline: a paid order still has to be refunded in its provider's dashboard (Dodo, Creem or PayPal); the payment id is printed.
 Emails stay in KV and are never written to the repo.
 """
+import re
 import json, os, subprocess, sys, tempfile, time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -29,6 +30,7 @@ from model import slugify, submitted_entry  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 NAMESPACE = "eb3e6923ddd7466185fbd7d4660e0654"
 PUBLIC_FIELDS = ("name", "url", "mcp_url", "a2a_url", "repo", "description")
+NOTE_TO_REVIEWER = re.compile(r"\bplease\b|ownership claim|place (?:this|it) in|\bkindly\b|send (?:me|us) ", re.I)
 OPEN = ("pending", "paid", "payment_unavailable")
 
 
@@ -144,6 +146,11 @@ def approve(sub_id, category, verified, paid_manually=False, registry_name=None)
         current = [x for x in listed if x["id"] not in (sub_id, rec.get("upgrade_of"))]
         save_json("submitted.json", current + [listing])
         print(f"Listed {listing['name']}; live after the next build.")
+        if NOTE_TO_REVIEWER.search(listing.get("description", "")):
+            # 12-12: two OsmO claims went live with "Ownership claim for ... Please place this in ..." as
+            # the public description, meta description and API text.
+            print("CHECK the description: it reads like a note to us, and it is published as is. "
+                  "Edit it in submitted.json before building.")
         if rec["plan"] == "fast_track":  # fast-track includes a short run in the Sponsored slot
             feature(sub_id, listing, load_json("offers.json")["fast_track"]["featured_days"])
     put({**rec, "review": "approved", "reviewed_at": datetime.now(timezone.utc).isoformat()})
