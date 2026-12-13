@@ -1805,5 +1805,65 @@
     "category": "marketing",
     "verified": true,
     "registry_name": "io.github.Sequenzy/mcp"
+  },
+  {
+    "id": "smxk0dnkb5b4q67",
+    "name": "API.market MCP Gateway",
+    "url": "https://api.market/mcp",
+    "mcp_url": "https://api.market/api/mcp/gateway",
+    "repo": "https://github.com/Noveum/api-market-mcp-server",
+    "description": "API.market MCP Gateway is a hosted remote MCP server (Streamable HTTP) that connects AI agents to the API.market catalog: 2,420+ APIs and 9,200+ tools across 44 categories, such as flight data, geocoding, image generation, web scraping and OCR. Connect with OAuth or an API key from Claude, ChatGPT, Cursor, VS Code, Codex or Claude Code. Setup instructions are public at api.market/mcp. Each API has its own free tier or paid plan (subscription or pay-as-you-go wallet).",
+    "approved": "2026-12-13",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "io.github.Noveum/api-market-gateway"
+  },
+  {
+    "id": "smxk1cnis02376u",
+    "name": "Cilo",
+    "url": "https://cilo.sh",
+    "mcp_url": "https://mcp.cilo.sh",
+    "repo": "https://github.com/htmlstreamofficial/cilo",
+    "description": "Cilo is an open-source shadcn registry of React components, blocks, and themes. Its read-only MCP server helps coding agents find components and get the commands to install them as editable source.",
+    "approved": "2026-12-13",
+    "plan": "free",
+    "category": "design",
+    "verified": true
+  },
+  {
+    "id": "smxk6e4po0t6b3x",
+    "name": "Online Web Directory",
+    "url": "https://onlinewebdirectory.net",
+    "mcp_url": "https://onlinewebdirectory.net/mcp",
+    "repo": "https://github.com/onlinewebdirectory/onlinewebdirectory-skill",
+    "description": "Online Web Directory records how more than 150,000 websites respond to crawlers and AI agents: whether a plain request gets in, which bot wall applies, whether JavaScript is needed, robots rules for AI bots, and whether llms.txt, a feed or a sitemap exists. Agents can look a site up through the MCP server or the API, with 10 free lookups a day.",
+    "approved": "2026-12-13",
+    "plan": "free",
+    "category": "web-search",
+    "registry_name": "net.onlinewebdirectory/registry"
+  },
+  {
+    "id": "smxkpsw7r4m1m1m",
+    "name": "Statsnet MCP",
+    "url": "https://statsnet.co",
+    "mcp_url": "https://statsnet.co/mcp",
+    "description": "Background check any company in the world: registration, executives, courts and finances.",
+    "approved": "2026-12-13",
+    "plan": "free",
+    "category": "legal",
+    "registry_name": "io.github.usenetstate/statsnet"
+  },
+  {
+    "id": "smxkt5roe1h4f5a",
+    "name": "copy.top",
+    "url": "https://copy.top/agents",
+    "mcp_url": "https://copy.top/mcp",
+    "description": "Free remote MCP server with data on top crypto traders. Ask in plain words who makes money, what they hold and what several of them are buying right now, on fomo, pump.fun and Hyperliquid. Tools: pnl leaderboard, trader profiles, hot coins, live trades, alerts, Hyperliquid markets. No key to start. Figures are data, not advice.",
+    "approved": "2026-12-13",
+    "plan": "free",
+    "category": "crypto",
+    "verified": true,
+    "registry_name": "top.copy/mcp"
   }
 ]
