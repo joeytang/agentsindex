@@ -44,6 +44,15 @@
     },
     {
       "agent": "com-emailfig-emailfig"
+    },
+    {
+      "agent": "app-getosmo-booking-calls"
+    },
+    {
+      "agent": "app-getosmo-call-screening"
+    },
+    {
+      "agent": "app-getosmo-customer-service-calls"
     }
   ]
 }

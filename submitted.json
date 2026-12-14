@@ -1938,5 +1938,47 @@
     "category": "marketing",
     "verified": true,
     "registry_name": "com.getlinkbunny/placement-checker"
+  },
+  {
+    "id": "mail-osmo-booking-calls-20261214",
+    "name": "AI Booking Calls: Reservations by Phone (OsmO)",
+    "url": "https://getosmo.app/for-my-ai",
+    "mcp_url": "https://api.getosmo.app/mcp",
+    "repo": "https://github.com/Mountainheads-Private-limited/osmo-ai-plugins",
+    "description": "AI phones restaurants and local businesses to book, move or cancel reservations and appointments.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true,
+    "registry_name": "app.getosmo/booking-calls",
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "mail-osmo-call-screening-20261214",
+    "name": "AI Call Screening & Spam Call Blocker (OsmO)",
+    "url": "https://getosmo.app",
+    "mcp_url": "https://api.getosmo.app/mcp",
+    "repo": "https://github.com/Mountainheads-Private-limited/osmo-ai-plugins",
+    "description": "AI call screening for your number: screens spam calls, takes messages, shows missed calls.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true,
+    "registry_name": "app.getosmo/call-screening",
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "mail-osmo-customer-service-calls-20261214",
+    "name": "AI Customer Service Calls & Hold for Me (OsmO)",
+    "url": "https://getosmo.app/for-my-ai",
+    "mcp_url": "https://api.getosmo.app/mcp",
+    "repo": "https://github.com/Mountainheads-Private-limited/osmo-ai-plugins",
+    "description": "AI calls customer care for you: finds the number, gets through the phone menu, waits on hold.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true,
+    "registry_name": "app.getosmo/customer-service-calls",
+    "updated": "2026-12-14"
   }
 ]
