@@ -159,7 +159,7 @@ def embed_block(cfg, r, reviews_md):
     md = f"[![Listed on Agents Index]({u}/badge/{r['slug']}.svg)]({u}/agents/{r['slug']}/)"
     return (f'<div class="embed"><h3>Add the badge to your README</h3><img src="/badge/{e(r["slug"])}.svg" alt="Agents Index badge" height="20" loading="lazy">'
             f'<div class="snip"><button class="copy" type="button">Copy</button><pre><code>{e(md)}</code></pre></div>'
-            f'<p class="muted">Shows live status. Publishers who add it and claim the listing get the Partner badge.</p>'
+            f'<p class="muted">Shows live status. Publishers who claim the listing get the Partner badge; we ask them to add this badge.</p>'
             f'<h3>Or ask your users for reviews</h3><img src="/badge/{e(r["slug"])}.svg?style=reviews" alt="Agents Index reviews badge" height="20" loading="lazy">'
             f'<div class="snip"><button class="copy" type="button">Copy</button><pre><code>{e(reviews_md)}</code></pre></div></div>')
 

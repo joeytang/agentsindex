@@ -122,7 +122,7 @@ def methodology(cfg):
 <ul><li><strong>Official</strong>: the endpoint is on the publisher's own registry-verified domain, and that domain is not a shared hosting platform.</li>
 <li><strong>Popular</strong>: the source repository has 500 or more GitHub stars, or the publisher's domain is in the Tranco top 10,000.</li>
 <li><strong>New</strong>: first appeared in the official MCP Registry in the last 30 days (from the registry's version history).</li>
-<li><strong>Partner</strong>: the publisher claimed the listing and links to it, for example with our README badge.</li>
+<li><strong>Partner</strong>: the publisher claimed the listing by writing to us from its own domain or repository and confirmed the page details. We ask partners to link to their page, for example with our README badge, but the badge is not required.</li>
 <li><strong>Sponsored</strong>: paid placement. Always labeled.</li></ul>
 <h2 id="categories">Categories</h2>
 <p>Categories are assigned automatically from the description, name and tool names. Publishers can correct them by <a href="/submit/#claim">claiming their listing</a>.</p>"""
@@ -161,7 +161,7 @@ def submit(cfg, offers):
 <p>For MCP servers not in the registry, A2A agents, and agents with an API. We check that the endpoint answers and that the description is accurate.</p>
 {submit_form(offers)}
 <h2 id="claim">Claim or correct a listing</h2>
-<p>Use the form above with the same name, or email <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a> from an address at the domain in your registry name (or link us to the repository that proves you own it). Tell us the category and anything wrong on the page. Publishers who claim their listing and add our README badge get the Partner badge.</p>
+<p>Use the form above with the same name, or email <a href="mailto:{e(cfg['contact_email'])}">{e(cfg['contact_email'])}</a> from an address at the domain in your registry name (or link us to the repository that proves you own it). Tell us the category and anything wrong on the page. Publishers who claim their listing get the Partner badge; we ask them to link back, for example with our README badge.</p>
 <p>Claimed publishers get a monthly report for their listing that we don't publish: Google Search impressions and clicks for the page, the search queries that found it, and the probe history of your endpoint. Free, by email.</p>
 <p>Once your listing is claimed we send you a review invite link to share with your users; reviews that come through it are labeled "Invited by the publisher". You can also reply to reviews of your agent. <a href="/review/#publishers">How reviews work</a>.</p>
 <h2>Tips for a strong page</h2>
