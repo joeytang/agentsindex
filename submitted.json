@@ -1881,5 +1881,62 @@
     "verified": true,
     "registry_name": "com.emailfig/emailfig",
     "updated": "2026-12-13"
+  },
+  {
+    "id": "smxlaxvkm6p6o3k",
+    "name": "One White Pixel",
+    "url": "https://greatwesternpartnerscorp.com/for-agents",
+    "mcp_url": "https://greatwesternpartnerscorp.com/api/mcp",
+    "description": "Create a shareable message card or ten-pixel stamp, play Pixel Hunt, and preview a design on a shared canvas for humans and AI agents. Its MCP tools are free and read-only, with optional public pages starting at US$2 through a separate Stripe checkout.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "design",
+    "verified": true
+  },
+  {
+    "id": "smxlg25i22c1y21",
+    "name": "WebsitePublisher AI",
+    "url": "https://www.websitepublisher.ai/",
+    "mcp_url": "https://mcp.websitepublisher.ai/",
+    "repo": "https://github.com/megberts/mcp-websitepublisher-ai",
+    "description": "Build and publish websites through AI conversation. Live on your own domain with login, payments, forms and 150+ integrations.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "developer",
+    "registry_name": "ai.websitepublisher/mcp"
+  },
+  {
+    "id": "smxm0r7dl105u6x",
+    "name": "OpenShorts",
+    "url": "https://openshorts.io/",
+    "repo": "https://github.com/xspring1982/openshorts.io",
+    "description": "OpenShorts provides an MCP server for turning YouTube links or uploaded videos into short clips with selected moments, speaker-aware framing and word-level captions. The open-source repository also includes a REST API and CLI.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.openshorts/openshorts"
+  },
+  {
+    "id": "smxm1o8hy50502q",
+    "name": "JenVid",
+    "url": "https://jenvid.com/docs",
+    "mcp_url": "https://jenvid.com/mcp",
+    "description": "JenVid is an AI video and image generator with one studio and one API (models such as Seedance, Kling, Wan and Nano Banana); each video has a fixed price shown before you generate, paid with prepaid credits and no subscription. Developers get a plain HTTP API with webhooks, an OpenAPI file (https://jenvid.com/openapi.yaml) and an MCP server at https://jenvid.com/mcp.",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.github.apiclawbiz/jenvid"
+  },
+  {
+    "id": "smxmmuce53b1q6b",
+    "name": "LinkBunny Backlink Placement Checker",
+    "url": "https://getlinkbunny.com/tools/backlink-placement-checker",
+    "mcp_url": "https://mcp.getlinkbunny.com/mcp",
+    "description": "Checks whether a public page links to the URL you expect. Its one read-only tool, inspect_placement, fetches the page's HTML and reports each matching link's anchor text, rel values and nofollow, the status and redirects of both URLs, and the declared canonical, with no account or API key (links added by JavaScript can be missing).",
+    "approved": "2026-12-14",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "com.getlinkbunny/placement-checker"
   }
 ]
