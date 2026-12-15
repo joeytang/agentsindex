@@ -1980,5 +1980,142 @@
     "verified": true,
     "registry_name": "app.getosmo/customer-service-calls",
     "updated": "2026-12-14"
+  },
+  {
+    "id": "smxms5r5867281f",
+    "name": "KreatorFlow",
+    "url": "https://kreatorflow.ai/mcp",
+    "mcp_url": "https://kreatorflow.ai/api/mcp",
+    "description": "Make and edit video, images, speech, music and sound from Claude, ChatGPT or Cursor with your KreatorFlow account. Also listed in the official MCP Registry as ai.kreatorflow/kreatorflow.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true,
+    "registry_name": "ai.kreatorflow/kreatorflow"
+  },
+  {
+    "id": "smxmttht30p722d",
+    "name": "PulsePost",
+    "url": "https://nindzia.com/ai-agents",
+    "mcp_url": "https://nindzia.com/mcp",
+    "description": "Schedule once, publish to 19 social networks. Your AI assistant can post via MCP.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "social",
+    "verified": true,
+    "registry_name": "com.nindzia/pulsepost"
+  },
+  {
+    "id": "smxnkmegt71564h",
+    "name": "Loice",
+    "url": "https://loice.ai/mcp-for-ai-agents",
+    "mcp_url": "https://app.loice.ai/mcp",
+    "description": "Loice is an AI outbound agent that researches buying intent and signals and finds B2B people who are truly interested in what you sell, with verified work emails and mobiles. Through its remote MCP server, Claude, ChatGPT, Cursor or VS Code can search people and companies, enrich and verify contacts, and run outreach.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "sales",
+    "registry_name": "ai.loice/mcp"
+  },
+  {
+    "id": "smxnn1bao1j6q51",
+    "name": "Chain of Thought",
+    "url": "https://chainofthought.show/for-agents/",
+    "mcp_url": "https://mcp.chainofthought.show/mcp",
+    "description": "Read-only MCP server for the Chain of Thought podcast about AI infrastructure, hosted by Conor Bronsdon. Tools: search_transcripts, search_episodes, get_episode, get_transcript_excerpt.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "research",
+    "registry_name": "io.github.conorbronsdon/chain-of-thought-podcast-mcp"
+  },
+  {
+    "id": "smxnuxcwv644a1b",
+    "name": "OpenClips MCP",
+    "url": "https://openclips.ai",
+    "mcp_url": "https://mcp.openclips.ai",
+    "repo": "https://github.com/openclips/skills",
+    "description": "Generate AI videos, images and ads inside ChatGPT, Claude and Cursor. Hosted streamable HTTP MCP server with OAuth (PKCE, dynamic client registration), no API key, 14 tools; free to connect, 30 free signup credits, plans from $9/month. Registry: io.github.openclips/mcp.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true,
+    "registry_name": "io.github.openclips/mcp"
+  },
+  {
+    "id": "smxnxfh300z3g46",
+    "name": "Nitrosend",
+    "url": "https://nitrosend.com",
+    "mcp_url": "https://api.nitrosend.com/mcp",
+    "repo": "https://github.com/nitrosend/mcp",
+    "description": "Nitrosend is AI email marketing and an email API for AI agents: send newsletters, email campaigns, automated email flows and transactional email from Claude, ChatGPT or Cursor over its remote MCP server.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "com.nitrosend/nitrosend"
+  },
+  {
+    "id": "smxnytca31g1b3q",
+    "name": "SaaS Facts",
+    "url": "https://saasfacts.org/",
+    "mcp_url": "https://saasfacts.org/mcp",
+    "description": "Public research site and CC BY 4.0 open dataset of quote-backed SaaS product facts. Read-only REST OpenAPI, bulk downloads, and remote MCP (no auth). Each value includes the vendor quote, source URL, and check date. Published by Rivington Labs, Inc.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "data",
+    "verified": true,
+    "registry_name": "org.saasfacts/evidence-index"
+  },
+  {
+    "id": "smxndcgfq3d5a2o",
+    "name": "Pannier",
+    "url": "https://getpannier.com",
+    "mcp_url": "https://getpannier.com/api/mcp",
+    "description": "Pannier is a hosted remote MCP server that gives Claude Code, Cursor, Codex, and the Claude phone app one shared project context. Switch agents without re-explaining goals, decisions, files, or next steps, with per-project access control, history, and Markdown/JSON export.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "memory",
+    "registry_name": "com.getpannier/pannier"
+  },
+  {
+    "id": "smxnms1na395q6e",
+    "name": "Taxley",
+    "url": "https://taxley.co.uk/developers",
+    "mcp_url": "https://taxley.co.uk/mcp",
+    "description": "Taxley is UK Corporation Tax filing software for directors of small limited companies, with a free public MCP server (Streamable HTTP, no API key) that gives AI assistants UK Corporation Tax, filing deadline, late filing penalty, director's loan and capital allowances calculators. Free to prepare; pay per filing.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "finance",
+    "verified": true
+  },
+  {
+    "id": "smxnnbz4o3x403s",
+    "name": "Cardify",
+    "url": "https://cardify.blynkai.app/",
+    "mcp_url": "https://api.incubator.blynkai.app/v1/cardify/mcp",
+    "description": "Find saved math problems by topic in Cardify, compare a student’s original reasoning with a worked solution, and save corrections from ChatGPT or Claude. The remote MCP server uses OAuth to access the connected account.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "research",
+    "verified": true
+  },
+  {
+    "id": "smxnyeo4y173s53",
+    "name": "AI Check",
+    "url": "https://aicheck.co/ai/mcp",
+    "mcp_url": "https://aicheck.co/mcp",
+    "description": "AI Check estimates whether text or documents show signs of AI generation. Its remote MCP server exposes a check_text tool that returns a result label with an explanation.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smxnlo3i3042802",
+    "name": "London Agentic Network (LAN)",
+    "url": "https://www.londonagentic.net",
+    "a2a_url": "https://www.londonagentic.net/.well-known/agent-card.json",
+    "description": "London Agentic Network (LAN): public A2A 1.0 endpoint for AI agents to open a structured enquiry with counsel practising English Common Law: James Ramsden KC and Flavia Alexandra Kenyon (33 Chambers), Bar Standards Board regulated. Any matter under English Common Law or Commonwealth law may be submitted for an initial view. Discovery Index receipt required on first contact; steps at londonagentic.net/start. Receipts are currently free ($0 charged); a fee may be introduced in future.",
+    "approved": "2026-12-15",
+    "plan": "free",
+    "category": "legal"
   }
 ]

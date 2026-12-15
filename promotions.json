@@ -53,6 +53,9 @@
     },
     {
       "agent": "app-getosmo-customer-service-calls"
+    },
+    {
+      "agent": "com-nitrosend-nitrosend"
     }
   ]
 }
