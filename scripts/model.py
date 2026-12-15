@@ -119,6 +119,7 @@ def submitted_entry(sub):
         "_registry": {"publishedAt": sub["approved"], "updatedAt": sub.get("updated") or sub["approved"]},
         "_submitted": {"approved": sub["approved"], "category": sub.get("category"),
                        "a2a_url": sub.get("a2a_url", ""), "verified": bool(sub.get("verified")),
+                       "merged": bool(sub.get("registry_name")),
                        **({"tags": sub["tags"]} if "tags" in sub else {})},
     }
 
@@ -164,7 +165,8 @@ def build_record(s, probe, hist, tranco=None, shared=frozenset(), pub_counts=Non
         "submitted": sub or {},
     }
     # A submitted domain is only as good as our review, so it earns first-party credit only once we verified it.
-    rec["first_party"] = first_party(rec["publisher"], rec["remotes"]) and (not sub or sub["verified"])
+    # A submission merged into a registry entry keeps the registry's own domain verification of that namespace.
+    rec["first_party"] = first_party(rec["publisher"], rec["remotes"]) and (not sub or sub["verified"] or sub.get("merged", False))
     rec["domain_rank"] = domain_rank(rec["publisher"], tranco, shared)
     rec["publisher_servers"] = (pub_counts or {}).get(rec["publisher"]["id"], 1)
     rec["score"] = score(rec)
