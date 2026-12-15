@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent / "data"
 UA = "AgentsIndexBot/0.1 (+https://agentsindex.org/methodology)"
 TIMEOUT = 12
 PROTO = "2025-06-18"
+PROTO_MODERN = "2026-07-28"  # stateless revision: server/discover + per-request _meta envelope, no session
+_ENVELOPE = {"io.modelcontextprotocol/protocolVersion": PROTO_MODERN,
+             "io.modelcontextprotocol/clientInfo": {"name": "agentsindex-probe", "version": "0.2"},
+             "io.modelcontextprotocol/clientCapabilities": {}}
 
 
 
@@ -30,9 +34,11 @@ class _KeepPost(urllib.request.HTTPRedirectHandler):
 
 _OPENER = urllib.request.build_opener(_KeepPost)
 
-def _post(url, body, session=None):
+def _post(url, body, session=None, proto=PROTO):
     headers = {"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream",
-               "MCP-Protocol-Version": PROTO}
+               "MCP-Protocol-Version": proto}
+    if proto == PROTO_MODERN:
+        headers["Mcp-Method"] = body["method"]
     if session:
         headers["Mcp-Session-Id"] = session
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
@@ -61,7 +67,42 @@ def _parse(raw):
     return None
 
 
+def _tool_rows(tools):
+    return [{"name": t.get("name", ""), "title": (t.get("title") or t.get("annotations", {}).get("title") or ""),
+             "description": (t.get("description") or "")[:400],
+             "read_only": bool(t.get("annotations", {}).get("readOnlyHint"))} for t in tools[:80]]
+
+
+def _probe_modern(url):
+    """2026-07-28 servers answer server/discover instead of initialize; None if this isn't one."""
+    t0 = time.time()
+    try:
+        code, _, disc = _post(url, {"jsonrpc": "2.0", "id": 1, "method": "server/discover",
+                                    "params": {"_meta": _ENVELOPE}}, proto=PROTO_MODERN)
+        res = (disc or {}).get("result") or {}
+        if PROTO_MODERN not in (res.get("supportedVersions") or []):
+            return None
+        out = {"url": url, "transport": "streamable-http", "proto": PROTO_MODERN, "http": code,
+               "ms": int((time.time() - t0) * 1000),
+               "server_info": (res.get("_meta") or {}).get("io.modelcontextprotocol/serverInfo", {})}
+        _, _, tl = _post(url, {"jsonrpc": "2.0", "id": 2, "method": "tools/list",
+                               "params": {"_meta": _ENVELOPE}}, proto=PROTO_MODERN)
+        tools = (tl or {}).get("result", {}).get("tools")
+        out["status"] = "auth" if tools is None and tl and "error" in tl else "online"
+        out["tools"] = _tool_rows(tools or [])
+        return out
+    except Exception:  # HTTP errors included: the legacy result already recorded auth/down
+        return None
+
+
 def probe_http(url):
+    legacy = _probe_legacy(url)
+    if legacy.get("status") != "down":
+        return legacy
+    return _probe_modern(url) or legacy
+
+
+def _probe_legacy(url):
     out = {"url": url, "transport": "streamable-http"}
     t0 = time.time()
     try:
@@ -84,9 +125,7 @@ def probe_http(url):
             out["tools"] = []
         else:
             out["status"] = "online"
-            out["tools"] = [{"name": t.get("name", ""), "title": (t.get("title") or t.get("annotations", {}).get("title") or ""),
-                             "description": (t.get("description") or "")[:400],
-                             "read_only": bool(t.get("annotations", {}).get("readOnlyHint"))} for t in tools[:80]]
+            out["tools"] = _tool_rows(tools)
         return out
     except urllib.error.HTTPError as e:
         out["http"] = e.code
