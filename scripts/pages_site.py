@@ -119,7 +119,7 @@ def methodology(cfg):
 <h2 id="neutrality">Neutrality</h2>
 <p>Rankings cannot be bought. We sell two things, both described on the <a href="/advertise/">advertise page</a>: a fast-track review of a submission (we look sooner and the listing spends 7 days in the Sponsored slot; it still has to pass the same checks), and sponsored slots, which sit above the ranking with a Sponsored label and a <code>rel="sponsored"</code> link. Neither changes an evidence score or a rank. User reviews are shown separately on each agent page and do not change them either.</p>
 <h2 id="badges">Badges</h2>
-<ul><li><strong>Official</strong>: the endpoint is on the publisher's own registry-verified domain, and that domain is not a shared hosting platform.</li>
+<ul><li><strong>Official</strong>: the endpoint is on the publisher's own verified domain, that domain is not a shared hosting platform, and it appears on the <a href="https://tranco-list.eu">Tranco top-1M list</a>. A verified endpoint on a smaller domain still shows "endpoint on publisher's own domain" and earns the first-party points.</li>
 <li><strong>Popular</strong>: the source repository has 500 or more GitHub stars, or the publisher's domain is in the Tranco top 10,000.</li>
 <li><strong>New</strong>: first appeared in the official MCP Registry in the last 30 days (from the registry's version history).</li>
 <li><strong>Partner</strong>: the publisher claimed the listing by writing to us from its own domain or repository and confirmed the page details. We ask partners to link to their page, for example with our README badge, but the badge is not required.</li>

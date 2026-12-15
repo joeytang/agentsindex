@@ -11,7 +11,7 @@ POPULAR_RANK = 10_000  # publisher domain in the Tranco top 10k
 LABEL = {"sponsored": "Sponsored", "partner": "Partner", "official": "Official", "popular": "Popular", "new": "New"}
 HINT = {"sponsored": "Paid placement, shown in labeled slots only. Does not change the evidence score.",
         "partner": "Publisher has claimed this listing and works with us.",
-        "official": "Endpoint is hosted on the publisher's own registry-verified domain.",
+        "official": "Endpoint is hosted on the publisher's own verified domain, and that domain is in the Tranco top 1M.",
         "popular": f"{POPULAR_STARS}+ GitHub stars, or the publisher's domain is in the Tranco top {POPULAR_RANK:,}.",
         "new": f"First appeared in the official MCP Registry in the last {NEW_DAYS} days."}
 
