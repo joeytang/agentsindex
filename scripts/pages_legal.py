@@ -36,7 +36,7 @@ def terms(cfg, offers):
 <li>Reviews never change an evidence score or a rank, and no one can pay to remove a review. To report a review, email {contact_link(cfg)} with the page link.</li></ul>
 <h2>Paid services</h2>
 <ul><li><strong>{e(ft['name'])}, ${ft['usd']} (one-time):</strong> {e(ft['summary'])} It buys review speed and the 7-day Sponsored slot, not approval, ranking or score. A declined submission is refunded in full. Outbound links on a paid listing carry rel="sponsored", as search engines require.</li>
-<li><strong>{e(sp['name'])}, ${sp['usd']} for {sp['days']} days (one-time, does not renew):</strong> {e(sp['summary'])} It does not change any score or ranking. We may decline a sponsor whose agent breaks these terms, in which case we refund.</li>
+<li><strong>{e(sp['name'])}, ${sp['usd']}, {e(sp['term'])} (one-time, does not renew):</strong> {e(sp['summary'])} It does not change any score or ranking. We may decline a sponsor whose agent breaks these terms, in which case we refund.</li>
 <li>Prices are in US dollars. {DODO_TERMS if dodo_live(offers) else PAYPAL_TERMS}</li>
 <li>Refunds follow our <a href="/refunds/">refund policy</a>.</li></ul>
 <h2>Submissions</h2>
@@ -72,7 +72,7 @@ def refunds(cfg, offers):
     body = f"""<h1>Refund policy</h1>
 <p class="muted">Last updated {UPDATED}.</p>
 <ul><li><strong>{e(ft['name'])} (${ft['usd']}):</strong> full refund if we decline the submission, or if we do not review it within 2 business days. Once a submission is reviewed and listed, the service has been delivered.</li>
-<li><strong>{e(sp['name'])} (${sp['usd']}):</strong> full refund if the slot you chose is not available, or if you cancel before the slot goes live. After it goes live, we refund the unused days pro rata if you ask within its {sp['days']}-day run.</li>
+<li><strong>{e(sp['name'])} (${sp['usd']}):</strong> full refund if the slot you chose is not available, or if you cancel before the slot goes live. After it goes live, we refund the unused days pro rata if you ask within its run ({e(sp['term'])}).</li>
 <li>Refunds go back to the original payment method, usually within 5 to 10 business days, depending on the payment provider.</li></ul>
 <p>To ask for a refund, email {contact_link(cfg)} with the reference shown after you ordered.</p>"""
     return page(cfg, "/refunds/", f"Refund policy | {SITE}", f"When and how {SITE} refunds paid listing services.", body)

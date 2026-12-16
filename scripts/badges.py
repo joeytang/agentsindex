@@ -20,7 +20,9 @@ def active_promotions(promos, today):
     sponsored = {}
     for p in promos.get("sponsored", []):
         if p.get("until", "") >= today:
-            sponsored[p["agent"]] = p
+            # The homepage run can be shorter than the category run (home_until).
+            home = p.get("home", False) and p.get("home_until", p.get("until", "")) >= today
+            sponsored[p["agent"]] = {**p, "home": home}
     partners = {p["agent"] for p in promos.get("partners", [])}
     return sponsored, partners
 

@@ -126,8 +126,10 @@ def approve(sub_id, category, verified, paid_manually=False, registry_name=None)
     f = rec["fields"]
     if rec["plan"] == "sponsor":
         promos = load_json("promotions.json")
-        days = load_json("offers.json")["sponsor"]["days"]
+        sp = load_json("offers.json")["sponsor"]
+        days, home_days = sp["days"], sp.get("home_days", sp["days"])
         entry = {"agent": agent_slug(f["agent"]), "until": (date.today() + timedelta(days=days)).isoformat(),
+                 "home_until": (date.today() + timedelta(days=home_days)).isoformat(),
                  "categories": [category or f.get("category")] if (category or f.get("category")) else [],
                  "home": True, "order": sub_id}
         save_json("promotions.json", {**promos, "sponsored": promos["sponsored"] + [entry]})

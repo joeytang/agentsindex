@@ -2248,5 +2248,17 @@
     "approved": "2026-12-16",
     "plan": "free",
     "category": "agents"
+  },
+  {
+    "id": "smx70f13d103y70",
+    "name": "TrendSwap AI",
+    "url": "https://trendswap.app",
+    "mcp_url": "https://trendswap.app/api/mcp",
+    "repo": "https://github.com/GptsApp/trendswap-mcp",
+    "description": "MCP server that turns one or two photos into watermark-free AI trend videos from viral templates, with no prompt and no reference video.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.github.GptsApp/trendswap"
   }
 ]

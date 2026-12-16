@@ -55,9 +55,10 @@ def shard_of(slug):
     return h % SHARDS
 
 
-# Content policy (/methodology/#policy): sexual content and face-swap/deepfake tools are never listed.
+# Content policy (/methodology/#policy): sexual content and deepfake tools are never listed.
+# Face-swap tools are listed since 2026-12-16 (owner's call), like any other image or video tool.
 # Tools that detect such content (moderation, NSFW detection) are fine.
-BANNED = re.compile(r"(?<!\w)(porn|porno|pornograph\w*|nsfw|nude|nudes|nudify|undress\w*|hentai|erotic\w*|face[ -]?swap\w*|deepfakes?|uncensored\w*|adults? \(18\+\)|18\+ ai\w*|adult (?:ai|image|video|content)\w*)(?!\w)", re.I)
+BANNED = re.compile(r"(?<!\w)(porn|porno|pornograph\w*|nsfw|nude|nudes|nudify|undress\w*|hentai|erotic\w*|deepfakes?|uncensored\w*|adults? \(18\+\)|18\+ ai\w*|adult (?:ai|image|video|content)\w*)(?!\w)", re.I)
 ALLOWED = re.compile(r"detect|moderat|safety|filter|complian|legal|lawyer|regulat|verif|forensic|protect", re.I)
 
 
