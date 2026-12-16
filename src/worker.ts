@@ -2,7 +2,7 @@
 // the JSON API and a stateless MCP endpoint (Streamable HTTP, JSON responses)
 // so agents can search the index without crawling it.
 
-import { captureHandler, creemWebhookHandler, dodoWebhookHandler, paidFeedHandler, statusHandler, submitHandler, upgradeHandler, type OrdersEnv } from "./orders";
+import { captureHandler, creemWebhookHandler, dodoWebhookHandler, paidFeedHandler, payLinkHandler, statusHandler, submitHandler, upgradeHandler, type OrdersEnv } from "./orders";
 import { badgeSvg } from "./badge";
 import { reviewHandler, type ReviewsEnv } from "./reviews";
 
@@ -246,6 +246,7 @@ export default {
       if (url.pathname === "/api/review") {
         return await reviewHandler(request, env, async (slug) => (await agentRecord(env, url.origin, slug)) as { slug: string; website?: string } | null);
       }
+      if (url.pathname.startsWith("/api/pay/")) return await payLinkHandler(env, decodeURIComponent(url.pathname.slice("/api/pay/".length)), url.origin);
       if (url.pathname.startsWith("/api/submission/")) {
         const [id, action] = url.pathname.slice("/api/submission/".length).split("/");
         if (action === "upgrade") return await upgradeHandler(request, env, id, url.origin);

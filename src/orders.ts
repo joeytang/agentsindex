@@ -35,6 +35,7 @@ interface Submission {
   review?: "approved" | "declined" | "merged" | "listed"; // set by scripts/submissions.py
   listed_slug?: string; // review "listed": the existing page this request was folded into
   upgrade_of?: string; // the free submission this fast-track order upgrades
+  manual?: boolean; // made by scripts/submissions.py adorder for an ad sold by email; paid through /api/pay/<id>
 }
 
 const PLANS: Plan[] = ["free", "fast_track", "sponsor"];
@@ -232,6 +233,19 @@ async function paypalCheckout(env: OrdersEnv, s: Submission, origin: string): Pr
     console.error("paypal create failed", s.id, String(e).slice(0, 300));
     return "";
   }
+}
+
+/** GET /api/pay/<id>: a lasting pay link for an order made by hand (ads sold by email). Each visit opens a fresh PayPal order,
+ *  so the link in an email keeps working after PayPal's own approve link would have expired. */
+export async function payLinkHandler(env: OrdersEnv, id: string, origin: string): Promise<Response> {
+  const s = await load(env, id);
+  if (!s || !s.manual || s.plan === "free") return err("Unknown order.", 404);
+  if (s.status === "paid") return Response.redirect(`${origin}/submit/done/?id=${s.id}`, 303);
+  if (s.status !== "awaiting_payment" || s.review === "declined") return err("This order is closed. Reply to our email if you still want it.", 409);
+  const url = await paypalCheckout(env, s, origin);
+  if (!url) return err("Payment is unavailable right now. Reply to our email and we will send another way to pay.", 503);
+  await save(env, s);
+  return Response.redirect(url, 303);
 }
 
 const PAID_INDEX_TTL_S = 180 * 24 * 3600;

@@ -7,6 +7,10 @@
   python3 scripts/submissions.py approve <id> [--category <slug>] [--verified] [--paid-manually] [--registry-name <name>]
   python3 scripts/submissions.py decline <id> "<reason>"
   python3 scripts/submissions.py listed <id> <slug> "<note>"
+  python3 scripts/submissions.py adorder <email> "<site name>" <https://site> ["<ad line>"] [--category <slug>]
+
+adorder: an ad sold by email (site not listed, so /advertise/ can't take it). Prints a lasting PayPal pay link
+         (https://agentsindex.org/api/pay/<id>); payment-watch reports it like any other order.
 
 listed: the server already has a page (e.g. from the registry) and the request was applied to it or needed nothing;
         the status page shows "Already listed" with a link instead of "declined".
@@ -177,6 +181,20 @@ def mark_listed(sub_id, slug, note):
     print(f"Marked already listed at /agents/{slug}/. Email {rec['email']}: {note}")
 
 
+def adorder(email, name, url, line="", category=None):
+    if "@" not in email or not url.startswith("https://"):
+        sys.exit("adorder: need a buyer email and an https:// site URL")
+    if category and category not in BY_SLUG:
+        sys.exit(f"adorder: unknown category {category}")
+    sp = load_json("offers.json")["sponsor"]
+    rid = "s" + format(int(time.time() * 1000), "x")[-9:] + os.urandom(3).hex()
+    fields = {"email": email, "agent": name, "url": url, "line": line, "category": category or "", "external": "1"}
+    rec = {"id": rid, "plan": "sponsor", "status": "awaiting_payment", "created": datetime.now(timezone.utc).isoformat(),
+           "email": email, "fields": fields, "price_usd": sp["usd"], "manual": True}
+    put(rec)
+    print(rid, f"https://agentsindex.org/api/pay/{rid}")
+
+
 def main(argv):
     cmd = argv[0] if argv else "list"
     if cmd in ("list", "all"):
@@ -190,6 +208,10 @@ def main(argv):
         approve(argv[1], category, "--verified" in argv, "--paid-manually" in argv, registry_name)
     elif cmd == "decline" and len(argv) == 3:
         decline(argv[1], argv[2])
+    elif cmd == "adorder" and len(argv) >= 4:
+        category = argv[argv.index("--category") + 1] if "--category" in argv else None
+        extra = [a for i, a in enumerate(argv[4:], 4) if a != "--category" and argv[i - 1] != "--category"]
+        adorder(argv[1], argv[2], argv[3], extra[0] if extra else "", category)
     elif cmd == "listed" and len(argv) == 4:
         mark_listed(argv[1], argv[2], argv[3])
     else:
