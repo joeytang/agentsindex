@@ -2238,5 +2238,15 @@
     "approved": "2026-12-16",
     "plan": "free",
     "category": "agents"
+  },
+  {
+    "id": "mail-aimec-20261216",
+    "name": "AIMEC Capability Hub",
+    "url": "https://aimec.io/developers/mcp/",
+    "mcp_url": "https://aimec.io/wp-json/aimec-mcp/v1/mcp",
+    "description": "Search AIMEC's published agent capabilities, agents and integration notes, and run its deterministic utilities for agent cost, local LLM hardware, manifests, schema linting and framework choice. Read tools are public; submitting records needs a developer account.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "agents"
   }
 ]
