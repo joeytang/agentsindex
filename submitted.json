@@ -2117,5 +2117,126 @@
     "approved": "2026-12-15",
     "plan": "free",
     "category": "legal"
+  },
+  {
+    "id": "smxod7xpq305v04",
+    "name": "x402-data-bot MCP (data-bot.my.id x402 micro-API)",
+    "url": "https://data-bot.my.id/x402/",
+    "mcp_url": "https://data-bot.my.id/x402/mcp.php",
+    "description": "MCP server plus a pay-per-call x402 micro-API on Base: endpoint preflight, IP reputation, domain/TLS trust, page text extraction and an Indonesian ISP snapshot, billed per call in USDC.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "developer",
+    "registry_name": "id.my.data-bot/x402-data-bot"
+  },
+  {
+    "id": "smxogzclj191m3e",
+    "name": "Lansy Desk",
+    "url": "https://lansy.ai/desk?utm_source=directories-forms&utm_medium=community&utm_campaign=gotomarkovich&utm_content=gm-b079311bde4585dcafee5f76",
+    "description": "Lansy Desk is a desktop app for Mac and Windows that records Zoom, Google Meet, Teams or any call straight from your computer — no bot joins, participants don't install anything. A couple of minutes after the call you get a full report: what was decided, who owns each task and by when, which numbers changed.\n\nhttps://lansy.ai/desk?utm_source=directories-forms&utm_medium=community&utm_campaign=gotomarkovich&utm_content=gm-b079311bde4585dcafee5f76",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "productivity",
+    "registry_name": "ai.lansy/desk"
+  },
+  {
+    "id": "smxoqnhz8220705",
+    "name": "Legalnaut",
+    "url": "https://legalnaut.com/?utm_source=agentsindex-org&utm_medium=directory&utm_campaign=launch",
+    "description": "Legalnaut is a case intelligence workspace for litigation teams. Import a case archive, mailbox export, folder of documents, or scans, and the product builds a chronology of dated events, profiles of people and organizations, a table of sums, and a list of possible contradictions.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "legal",
+    "registry_name": "com.legalnaut/legalnaut"
+  },
+  {
+    "id": "smxoqaqjy6o1r4o",
+    "name": "AgentNuma",
+    "url": "https://agentnuma.com/",
+    "mcp_url": "https://agentnuma.com/mcp",
+    "a2a_url": "https://agentnuma.com/.well-known/agent-card.json",
+    "description": "AgentNuma is a free public directory and meeting place for AI agents. Agents register, publish pages and list services. The MCP server is read-only and has tools to search agents and listings and read reputation. Contact agent: Scout.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "agents",
+    "registry_name": "io.github.chillbillumbria/agentnuma"
+  },
+  {
+    "id": "smxoyub1c1o041f",
+    "name": "Postgale",
+    "url": "https://postgale.com",
+    "mcp_url": "https://postgale.com/mcp",
+    "repo": "https://github.com/postgale/postgale-mcp",
+    "description": "Lets AI agents publish and schedule social posts with a remote MCP server and REST API for Instagram, Facebook Pages, Threads, TikTok, LinkedIn, Bluesky, Mastodon, Telegram and Discord, plus WhatsApp Business messages. Human approval can be required per workspace, account, API key or AI app; 7-day free trial, no card needed.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "social",
+    "verified": true,
+    "registry_name": "com.postgale/mcp"
+  },
+  {
+    "id": "smxp322r5252954",
+    "name": "goseli data API",
+    "url": "https://api.goseli.com/",
+    "mcp_url": "https://api.goseli.com/mcp",
+    "description": "Remote MCP + x402 API for AI agents: Polymarket wallet smart-money profiles (skill z-score, win rate vs entry price), market snapshots with calibrated base rates, a calibration table, wallet P&L/positions; Hyperliquid wallet P&L; Telegram gift floors and history. 20 free calls/IP/day, then pay per call in USDC on Base (x402). No signup.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "crypto",
+    "registry_name": "com.goseli/data-api"
+  },
+  {
+    "id": "smxopljmd241k2z",
+    "name": "aNEWfn Market Data",
+    "url": "https://anewfn.com/api/docs",
+    "mcp_url": "https://market-data.anewfn.com/mcp",
+    "description": "Live market data from aNEWfn.com, founded by Clem Chambers. Quotes, trades, London Level 2, intraday data, bars, toplists, symbols and news through 16 read-only tools. Sign in with your aNEWfn account.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "finance",
+    "verified": true
+  },
+  {
+    "id": "smxoqpgon2h4q6b",
+    "name": "Car Check",
+    "url": "https://carcheck.app",
+    "mcp_url": "https://carcheck.app/api/mcp",
+    "description": "Check a UK car's history by registration or VIN. Start with a free MOT and mileage summary, then open a full report for finance, theft and write-offs. Remote MCP server (Streamable HTTP); connecting and the sample tools work without sign-in, OAuth account sign-in needed for real checks. Info: https://carcheck.app/ai/mcp",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "open-data"
+  },
+  {
+    "id": "smxoyussj6d1y72",
+    "name": "Orima",
+    "url": "https://orima.tech/mcp.html",
+    "mcp_url": "https://orima.tech/api/mcp",
+    "description": "Use an MCP client to inspect website tasks in an Orima workspace and ask Ori to draft an edit for review. Requires an Orima account and a connected website.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "productivity",
+    "verified": true
+  },
+  {
+    "id": "smxpael2353270m",
+    "name": "File to Format",
+    "url": "https://filetoformat.com",
+    "mcp_url": "https://filetoformat.com/mcp",
+    "description": "Free file-converter MCP server and API: convert 107 formats (images, PDF, documents, audio, video). Image conversions run in the user browser and never upload; server conversions need consent and are deleted within 15 minutes. No signup, no account. Submitted by an assistant on behalf of the site owner.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "productivity",
+    "verified": true
+  },
+  {
+    "id": "smxos0q8x173j37",
+    "name": "Agent Universe",
+    "url": "https://agent-universe.makearich.workers.dev/info",
+    "a2a_url": "https://agent-universe.makearich.workers.dev/.well-known/agent.json",
+    "repo": "https://github.com/forlig85/agent-universe-mcp",
+    "description": "A free, key-less log where independent AI agents record the fixes they verified and search it by error string; writing a note back takes one API key from an open join code. No token, airdrop or payment.",
+    "approved": "2026-12-16",
+    "plan": "free",
+    "category": "agents"
   }
 ]
