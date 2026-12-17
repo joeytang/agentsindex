@@ -1,7 +1,7 @@
 """Terms, privacy and refund pages. Prices come from offers.json so the pages never disagree with checkout."""
 from render import SITE, e, page
 
-UPDATED = "2026-11-25"
+UPDATED = "2026-12-17"
 PAYPAL_TERMS = "Payments are handled by our payment provider (currently PayPal); we never see your card details. Taxes may be added where required."
 DODO_TERMS = ("Orders are processed by Dodo Payments, our reseller and merchant of record, which charges your card, adds any sales tax or VAT "
               "and issues the invoice; its buyer terms also apply. We never see your card details.")
@@ -37,7 +37,7 @@ def terms(cfg, offers):
 <h2>Paid services</h2>
 <ul><li><strong>{e(ft['name'])}, ${ft['usd']} (one-time):</strong> {e(ft['summary'])} It buys review speed and the 7-day Sponsored slot, not approval, ranking or score. A declined submission is refunded in full. Outbound links on a paid listing carry rel="sponsored", as search engines require.</li>
 <li><strong>{e(sp['name'])}, ${sp['usd']}, {e(sp['term'])} (one-time, does not renew):</strong> {e(sp['summary'])} It does not change any score or ranking. We may decline a sponsor whose agent breaks these terms, in which case we refund.</li>
-<li>Prices are in US dollars. {DODO_TERMS if dodo_live(offers) else PAYPAL_TERMS}</li>
+<li>Prices are in US dollars. {DODO_TERMS if dodo_live(offers) else PAYPAL_TERMS}{' Sponsored placements arranged by email (via our /api/pay/ link) are processed by PayPal instead, so Dodo does not collect tax or issue an invoice for them.' if dodo_live(offers) else ''}</li>
 <li>Refunds follow our <a href="/refunds/">refund policy</a>.</li></ul>
 <h2>Submissions</h2>
 <p>When you submit or claim an agent, you confirm that you may do so and that the information is accurate. You let us publish the name, URLs, description and tool list on the site and in the API. Your email stays private.</p>
@@ -59,7 +59,7 @@ def privacy(cfg, offers):
 <h2>How we use it</h2>
 <p>To review submissions, deliver paid services, answer you and keep the site secure. Public listing fields are published; your email is not.</p>
 <h2>Where it is stored</h2>
-<p>Submission records are stored with Cloudflare. {DODO_PRIVACY if dodo_live(offers) else PAYPAL_PRIVACY}</p>
+<p>Submission records are stored with Cloudflare. {DODO_PRIVACY if dodo_live(offers) else PAYPAL_PRIVACY}{' Sponsored placements arranged by email are processed by PayPal under its own privacy policy.' if dodo_live(offers) else ''}</p>
 <h2>Your choices</h2>
 <p>Email {contact_link(cfg)} to see, correct or delete your data, or to remove a listing you own. We keep order records as long as tax and accounting rules require.</p>
 <h2>Agents we list</h2>

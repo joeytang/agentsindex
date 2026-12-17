@@ -246,7 +246,15 @@ export default {
       if (url.pathname === "/api/review") {
         return await reviewHandler(request, env, async (slug) => (await agentRecord(env, url.origin, slug)) as { slug: string; website?: string } | null);
       }
-      if (url.pathname.startsWith("/api/pay/")) return await payLinkHandler(env, decodeURIComponent(url.pathname.slice("/api/pay/".length)), url.origin);
+      if (url.pathname.startsWith("/api/pay/")) {
+        let id: string;
+        try {
+          id = decodeURIComponent(url.pathname.slice("/api/pay/".length));
+        } catch {
+          return Response.json({ error: "Invalid order id." }, { status: 400 });
+        }
+        return await payLinkHandler(request, env, id, url.origin);
+      }
       if (url.pathname.startsWith("/api/submission/")) {
         const [id, action] = url.pathname.slice("/api/submission/".length).split("/");
         if (action === "upgrade") return await upgradeHandler(request, env, id, url.origin);

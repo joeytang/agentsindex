@@ -159,7 +159,15 @@ def approve(sub_id, category, verified, paid_manually=False, registry_name=None)
                   "Edit it in submitted.json before building.")
         if rec["plan"] == "fast_track":  # fast-track includes a short run in the Sponsored slot
             feature(sub_id, listing, load_json("offers.json")["fast_track"]["featured_days"])
-    put({**rec, "review": "approved", "reviewed_at": datetime.now(timezone.utc).isoformat()})
+    review_state, extra_kv = "approved", {}
+    if rec["plan"] == "free" and registry_name:
+        reg_item = next(s for s in load_json("data/registry.json") if s["name"] == registry_name)
+        fs = load_json("data/first_seen.json") if (ROOT / "data/first_seen.json").exists() else {}
+        seen_day = fs.get(registry_name) or ((reg_item.get("_registry") or {}).get("publishedAt") or "")[:10]
+        cutoff = (date.today() - timedelta(days=3)).isoformat()
+        if not (seen_day and "2026-12-02" <= seen_day > cutoff):
+            review_state, extra_kv = "listed", {"listed_slug": slugify(registry_name)}
+    put({**rec, "review": review_state, **extra_kv, "reviewed_at": datetime.now(timezone.utc).isoformat()})
     if rec.get("upgrade_of"):  # the free submission it fast-tracked leaves the queue
         put({**get(rec["upgrade_of"]), "review": "merged", "reviewed_at": datetime.now(timezone.utc).isoformat()})
     print(f"Tell {rec['email']} it is approved.")

@@ -235,13 +235,30 @@ async function paypalCheckout(env: OrdersEnv, s: Submission, origin: string): Pr
   }
 }
 
-/** GET /api/pay/<id>: a lasting pay link for an order made by hand (ads sold by email). Each visit opens a fresh PayPal order,
- *  so the link in an email keeps working after PayPal's own approve link would have expired. */
-export async function payLinkHandler(env: OrdersEnv, id: string, origin: string): Promise<Response> {
+const escHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+function payConfirmHtml(s: Submission): string {
+  const name = escHtml(s.fields.agent || "Sponsored placement");
+  const site = s.fields.url ? `<p><strong>Site:</strong> <a href="${escHtml(s.fields.url)}" rel="nofollow noopener">${escHtml(s.fields.url)}</a></p>` : "";
+  const cat = s.fields.category ? `<p><strong>Category:</strong> ${escHtml(s.fields.category)}</p>` : "";
+  const term = escHtml(offers.sponsor.term);
+  const id = escHtml(s.id);
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pay for Sponsored Placement | Agents Index</title><link rel="stylesheet" href="/style.css"></head><body><main class="wrap"><h1>Confirm sponsored placement</h1><p><strong>Order:</strong> ${id}</p><p><strong>Listing:</strong> ${name}</p>${site}${cat}<p><strong>Plan:</strong> Sponsored placement — $${s.price_usd} one-time (${term}, does not renew).</p><p class="muted">Payments are processed by PayPal; clicking the button below opens a PayPal checkout session.</p><form method="POST" action="/api/pay/${id}"><button class="btn" type="submit">Continue to PayPal ($${s.price_usd})</button></form></main></body></html>`;
+}
+
+/** GET /api/pay/<id>: shows a lightweight confirmation page without side effects.
+ *  POST /api/pay/<id>: opens a fresh PayPal order and redirects, so link scanners never overwrite order_id. */
+export async function payLinkHandler(request: Request, env: OrdersEnv, id: string, origin: string): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "POST") return err("Method not allowed.", 405);
   const s = await load(env, id);
   if (!s || !s.manual || s.plan === "free") return err("Unknown order.", 404);
   if (s.status === "paid") return Response.redirect(`${origin}/submit/done/?id=${s.id}`, 303);
   if (s.status !== "awaiting_payment" || s.review === "declined") return err("This order is closed. Reply to our email if you still want it.", 409);
+  if (request.method === "GET" || request.method === "HEAD") {
+    return new Response(request.method === "HEAD" ? null : payConfirmHtml(s), {
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
   const url = await paypalCheckout(env, s, origin);
   if (!url) return err("Payment is unavailable right now. Reply to our email and we will send another way to pay.", 503);
   await save(env, s);
