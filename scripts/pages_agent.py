@@ -45,6 +45,8 @@ def auth_text(r):
     if r["kind"] == "local":
         envs = [v["name"] for p in r["packages"] for v in (p.get("environmentVariables") or []) if v.get("name")]
         return ("It runs on your machine and reads these settings: " + ", ".join(envs[:8]) + ".") if envs else "It runs on your machine; no credentials are declared."
+    if r["kind"] == "none":
+        return "We have not probed an endpoint because no remote MCP endpoint is declared. Check the publisher's website or repository for account or setup requirements."
     return "Unknown: the endpoint did not answer our last check."
 
 
@@ -165,6 +167,18 @@ def embed_block(cfg, r, reviews_md):
 
 
 
+def connect_fallback(r):
+    a2a = r["submitted"].get("a2a_url")
+    rel = outbound_rel(r)
+    if a2a:
+        return f'<p class="muted">This listing publishes an A2A agent card: <a href="{e(a2a)}" rel="{rel}">{e(a2a)}</a>.</p>'
+    if r["kind"] == "none":
+        target = r.get("visit_url") or r["website"] or r["repository"]
+        where = f' See <a href="{e(target)}" rel="{rel}">{e(target)}</a> for setup instructions.' if target else ""
+        return f'<p class="muted">No remote MCP endpoint or package registry install is declared.{where}</p>'
+    return '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'
+
+
 def clip(text, limit):
     """Shorten to a full sentence (or whole words) so meta descriptions never stop mid-word."""
     if len(text) <= limit:
@@ -204,7 +218,7 @@ def agent_page(cfg, r, related):
 <div class="cols"><div class="main">
 {history_block(r)}
 {tools_block(r)}
-<section id="connect"><h2>Connect it</h2>{snippets or '<p class="muted">The publisher has not declared an endpoint or package yet.</p>'}</section>
+<section id="connect"><h2>Connect it</h2>{snippets or connect_fallback(r)}</section>
 {reviews_block(cfg, r)}
 <section><h2>Questions</h2>{faq_html}</section>
 </div><aside>{facts(r)}<p class="claim">Is this yours? <a href="/submit/#claim">Claim and improve this listing</a> · <a href="/advertise/">Sponsor it</a>.</p>{embed_block(cfg, r, review_badge_snippet(cfg, r))}</aside></div>

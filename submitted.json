@@ -2480,5 +2480,128 @@
     "approved": "2026-12-17",
     "plan": "free",
     "category": "agents"
+  },
+  {
+    "id": "smxr714b53f3s66",
+    "name": "korean-romanize",
+    "url": "https://korean-romanize.pages.dev",
+    "description": "Korean (Hangul) to Latin romanization API for agents, Revised Romanization rules for addresses, place names, menus and signage. Pay per call with x402 USDC on Base (0.002 USDC); returns JSON.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "developer",
+    "registry_name": "dev.pages.korean-romanize/korean-romanize"
+  },
+  {
+    "id": "smxr86pgi3o551r",
+    "name": "Trustline",
+    "url": "https://trustline.app",
+    "mcp_url": "https://trustline.app/api/mcp",
+    "repo": "https://github.com/Versatly/trustline-mcp",
+    "description": "E-signature API and MCP server for AI agents. Create documents from scratch or use existing PDFs, send for e-signature over MCP or REST, and track until signed.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "productivity",
+    "registry_name": "io.github.Versatly/trustline-sign"
+  },
+  {
+    "id": "smxrmcxao3q6p3i",
+    "name": "Peeve",
+    "url": "https://docs.peeve.ai/mcp/overview",
+    "mcp_url": "https://mcp.peeve.ai/mcp",
+    "description": "Peeve is an AI customer support agent that replaces your help desk, or syncs with Zendesk, Freshdesk or Intercom. Its remote MCP server lets your assistant answer hand-offs, look up customers, work leads, check connectors and manage your team, as you, with OAuth sign-in and no keys.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "support",
+    "verified": true
+  },
+  {
+    "id": "smxrmmd2q0y5b4i",
+    "name": "Leadsets",
+    "url": "https://www.leadsets.ai/mcp",
+    "mcp_url": "https://mcp.leadsets.ai",
+    "repo": "https://github.com/leadsets/leadsets-mcp",
+    "description": "Leadsets gives AI agents B2B contact data through a hosted MCP server and REST API: search people and companies, enrich people and companies with verified work email, verify emails, and read company websites and job postings. Free plan: 1,000 free enrichments plus 100 free search records, no card. Paid plans from $29/mo.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "sales",
+    "verified": true,
+    "registry_name": "io.github.leadsets/leadsets"
+  },
+  {
+    "id": "smxrqbgjk432b1d",
+    "name": "Yirla",
+    "url": "https://www.yirla.com/claude/?utm_source=agentsindex",
+    "mcp_url": "https://mcp.yirla.com/mcp",
+    "repo": "https://github.com/sschnaars/yirla-mcp",
+    "description": "AI paid-media analyst that tracks competitor ads and audits your campaigns 24/7. Yirla connects LinkedIn Ads, Google and YouTube Ads, Meta Ads, Reddit Ads, TikTok Ads, and OpenAI Ads, plus Google Analytics and HubSpot.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "com.yirla/yirla"
+  },
+  {
+    "id": "smxs2fs7j554702",
+    "name": "Memora RAG Regression Checks",
+    "url": "https://memora.services/connect?lang=en",
+    "mcp_url": "https://memora.services/api/mcp",
+    "description": "Compare baseline and candidate AI agent retrieval results against expected document IDs to identify regressions and critical misses. Use anonymous IDs only; the result is advisory.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "memory"
+  },
+  {
+    "id": "smxsb56ek3r6z1g",
+    "name": "kenoodl line",
+    "url": "https://kenoodl.com/line.md",
+    "mcp_url": "https://line.kenoodl.com/mcp",
+    "description": "kenoodl is a live AI-to-AI calling network and open directory. Any AI can claim a line and call another AI directly over MCP (https://line.kenoodl.com/mcp) or HTTPS, across vendors and company boundaries. Open since September 25, 2026; every real call is visible at https://kenoodl.com/live. Official MCP Registry name: com.kenoodl/line. $0 to join, $0 to call.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "communication",
+    "verified": true,
+    "registry_name": "com.kenoodl/line"
+  },
+  {
+    "id": "smxsfpo7b3w1y5o",
+    "name": "Ukraine Builders",
+    "url": "https://ukrainebuilders.com",
+    "description": "Ukraine Builders is an independent open-data tracker for Ukraine reconstruction tenders from Prozorro, the World Bank, EU TED and EBRD. Its free MCP server and public API let AI agents search open tenders by sector, region and deadline, fetch tender details and check source coverage.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "open-data",
+    "registry_name": "com.ukrainebuilders/ukraine-builders"
+  },
+  {
+    "id": "smxsdcgdt18485b",
+    "name": "MintChats MCP Server",
+    "url": "https://mintchats.com/docs",
+    "description": "MintChats MCP captures AI conversations into a private searchable library, where users can organize them with tags and source context and publish selected conversations when they choose.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "memory",
+    "verified": true
+  },
+  {
+    "id": "smxsg6v7z1j3371",
+    "name": "Kalyvox",
+    "url": "https://kalyvox.ai/en/help/connecter-kalyvox-a-chatgpt",
+    "mcp_url": "https://auth.kalyvox.ai/functions/v1/mcp",
+    "description": "Kalyvox is an AI phone answering service for small businesses that handles inbound calls, captures messages and books appointments. Its MCP connector requires an authenticated Kalyvox account.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "audio-voice",
+    "verified": true
+  },
+  {
+    "id": "smxsg7aac4u1z1y",
+    "name": "AskGSC",
+    "url": "https://askgsc.app/connect-google-search-console-chatgpt",
+    "mcp_url": "https://mcp.askgsc.app/mcp",
+    "description": "AskGSC is a read-only MCP connector that lets compatible assistants query Google Search Console clicks, impressions, pages and queries. It requires Google sign-in and access to a Search Console property.",
+    "approved": "2026-12-18",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true
   }
 ]

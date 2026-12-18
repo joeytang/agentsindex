@@ -56,6 +56,9 @@
     },
     {
       "agent": "com-nitrosend-nitrosend"
+    },
+    {
+      "agent": "io-github-steven3265-moyneross"
     }
   ]
 }
