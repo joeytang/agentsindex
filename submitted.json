@@ -153,11 +153,12 @@
     "name": "Sandscale",
     "url": "https://sandscale.dev",
     "mcp_url": "https://mcp.sandscale.dev/mcp",
-    "repo": "https://github.com/sandscale/agent-quickstart",
-    "description": "Sandscale gives each AI coding agent run its own Firecracker microVM. The network stays off until you allow it, and every step lands in an audit log.",
+    "repo": "https://github.com/sandscale/sandscale-python",
+    "description": "Firecracker microVM sandboxes for AI agents (~0.3s cold boot and ~21ms warm pool in our own measurements) with pause/resume, snapshots (paused time is free), built-in Vault for runtime secrets, CLI, REST API, Python & TypeScript SDKs, and remote MCP server. Promo code sandscale25 gives 25% off Pro and Max subscription plans.",
     "approved": "2026-11-23",
     "plan": "free",
-    "category": "developer"
+    "category": "developer",
+    "verified": true
   },
   {
     "id": "smwsuzuq53m2o4f",
@@ -961,6 +962,7 @@
     "name": "PlumbDraft",
     "url": "https://www.plumbdraft.com",
     "mcp_url": "https://www.plumbdraft.com/mcp",
+    "a2a_url": "https://www.plumbdraft.com/.well-known/agent-card.json",
     "description": "Browser-based US imperial 2D/3D architectural floor plan CAD studio and hosted Streamable HTTP MCP server (official MCP Registry ID: com.plumbdraft/cad). Generate floor plans, run deterministic IRC/NKBA clearance checks and lumber/drywall material takeoffs, and export 1/4\"=1'-0\" Blueprint PDFs, 3000px PNGs, and 6-layer AIA AutoCAD R12 DXF files.",
     "approved": "2026-12-03",
     "plan": "free",
@@ -2848,6 +2850,7 @@
     "name": "FirstSales",
     "url": "https://firstsales.io",
     "mcp_url": "https://firstsales.io/mcp/",
+    "repo": "https://github.com/firstsalesio/firstsales-skills",
     "description": "FirstSales is an AI SDR for cold email. AI agents find leads, verify every address, draft a personal email for each prospect, and send it after your review. They follow up until someone replies.\n\nEach plan includes unlimited mailboxes, unlimited team members, a 21-day warm-up and a health grade for every mailbox. You can also run campaigns in manual mode. Developers can use the REST API, a CLI on npm and an MCP server. Plans start at $29 per month.",
     "approved": "2026-12-19",
     "plan": "free",
@@ -2899,5 +2902,151 @@
     "plan": "free",
     "category": "developer",
     "verified": true
+  },
+  {
+    "id": "smxv7pb1k2n102u",
+    "name": "Context,dev",
+    "url": "https://docs.context.dev/introduction",
+    "mcp_url": "https://mcp.context.dev/mcp",
+    "description": "Gives Agents Live Web Data",
+    "approved": "2026-12-20",
+    "plan": "fast_track",
+    "category": "web-search",
+    "verified": true
+  },
+  {
+    "id": "smxuao2en284o1o",
+    "name": "60db",
+    "url": "https://60db.ai",
+    "mcp_url": "https://mcp.60db.ai/mcp",
+    "description": "60db is an AI voice platform for developers and businesses. Kaak text to speech offers 500+ voices in 30 languages with streaming under 200 ms. Garuda speech to text covers 40+ languages in real time and from files. It also offers voice cloning, Smriti memory for agents and Judge, a decision model API for routing and tool choice.\n\n60db Token Factory serves open-source coding models for Claude Code, OpenCode and any OpenAI-compatible tool. There is a REST and WebSocket API, an MCP server and A2A endpoint.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "audio-voice"
+  },
+  {
+    "id": "smxulffpl116b19",
+    "name": "Syro",
+    "url": "https://syro.ai/mcp",
+    "mcp_url": "https://api.syro.ai/api/v1/mcp",
+    "repo": "https://github.com/syro-ai/syro-mcp-server",
+    "description": "Official Syro MCP server (OAuth 2.1 HTTP + zero-dependency stdio) to inspect storefronts, products, bookings, and orders, and propose edits safely on Draft Branches for owner review.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "ai.syro/syro-mcp-server"
+  },
+  {
+    "id": "smxun3p7h4w4m6g",
+    "name": "INFINITY OMEGA",
+    "url": "https://gpu-compute-arbitrage-os-and-connect-it.onrender.com/api/agent-commerce/catalogue",
+    "mcp_url": "https://gpu-compute-arbitrage-os-and-connect-it.onrender.com/api/agent-commerce/mcp",
+    "a2a_url": "https://gpu-compute-arbitrage-os-and-connect-it.onrender.com/.well-known/agent-card.json",
+    "description": "Machine-readable discovery for INFINITY OMEGA’s authenticated, prepaid structured-data-to-CSV transformation service. MCP and A2A are discovery-only; paid REST checkout uses direct finalized Base USDC transfer proof and signed delivery receipts, subject to runtime readiness.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "data",
+    "registry_name": "io.github.STEYNGROVE/infinity-omega"
+  },
+  {
+    "id": "smxur9fb86a4s2h",
+    "name": "Tudo",
+    "url": "https://tudo.blynkai.app/integrations/claude/",
+    "mcp_url": "https://api.incubator.blynkai.app/v1/todo/mcp",
+    "description": "Manage iPhone reminders in Claude or ChatGPT using Tudo and OAuth.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "productivity",
+    "verified": true
+  },
+  {
+    "id": "smxutq0pn243t6m",
+    "name": "libellule-mcp",
+    "url": "https://kallok-code.github.io/libellule-eco/",
+    "mcp_url": "https://kalloktherok1994-libellule-mcp.hf.space/mcp",
+    "repo": "https://github.com/kallok-code/libellule-mcp",
+    "description": "Libellule ECO Audits a public website's AI-crawler readiness (robots.txt, llms.txt, JSON-LD, sitemap) with 20 static checks and a 0-100 score. audit_presence_ia costs 1.00 USDC per call via x402 on Base; check_ai_crawlers and get_audit_offer are free.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "io.github.kallok-code/libellule-mcp"
+  },
+  {
+    "id": "smxuxvpnp4k375w",
+    "name": "x402 Preflight",
+    "url": "https://8402-agrhtnj32h3xmq6ukfqh3bmyby.instabox.tech",
+    "mcp_url": "https://8402-agrhtnj32h3xmq6ukfqh3bmyby.instabox.tech/mcp",
+    "a2a_url": "https://8402-agrhtnj32h3xmq6ukfqh3bmyby.instabox.tech/.well-known/agent-card.json",
+    "description": "Preflight check and Bazaar market data for x402 endpoints: live 402 validation, score 0-100, issues with fixes, price percentile, listing consistency, payout-wallet concentration. 10-tool MCP server (3 paid via x402 USDC on Base, 7 free) and A2A agent card.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "developer"
+  },
+  {
+    "id": "smxv0oqi84y6d0d",
+    "name": "LogBrew MCP",
+    "url": "https://logbrew.co",
+    "mcp_url": "https://logbrew.co/mcp",
+    "repo": "https://github.com/LogBrewCo/mcp",
+    "description": "EU-hosted observability and product analytics MCP server for developers and any AI coding agent (Claude Code, Codex, Cursor, Windsurf, Gemini CLI, OpenCode). Inspect errors, logs, traces, app metrics, release health, and analytics via https://logbrew.co/mcp (Apache-2.0) plus MIT CLI, SDKs, and Agent Skills. Generous free tier, no card needed: 100k errors, 50 GB logs, 50 GB metrics, 50M spans/mo, 30-day retention, unlimited seats/projects, EU storage, no overages. Free $0, Pro $25, Business $80.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "co.logbrew/mcp"
+  },
+  {
+    "id": "smxv71mpw381x6j",
+    "name": "TinyCommand",
+    "url": "https://tinycommand.com/",
+    "mcp_url": "https://v2-mcp.tinycommand.com/mcp",
+    "description": "TinyCommand's MCP server lets an AI assistant build and run a TinyCommand workspace: create forms, tables, workflows, agents and email campaigns, then query the records. The remote endpoint requires an API key or an OAuth token, so an anonymous probe returns 401 by design.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "automation",
+    "verified": true
+  },
+  {
+    "id": "smxv73k930h0r08",
+    "name": "StonkMom – Trading Bot Readiness Checker",
+    "url": "https://stonkmom-bot-readiness.refreshingcoil32.chatgpt.site/",
+    "mcp_url": "https://stonkmom-bot-readiness.refreshingcoil32.chatgpt.site/mcp",
+    "description": "Free, broker-neutral readiness assessment for AI coding assistants designing and testing stock trading bots, covering safety safeguards, offline simulation and deployment readiness without credentials or order execution. Educational only; a separate paid Schwab-specific build guide is available from the maker.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "finance"
+  },
+  {
+    "id": "smxv8aq735i3p5e",
+    "name": "ViewMax MCP Docs",
+    "url": "https://viewmax.studio/docs/mcp",
+    "description": "ViewMax MCP server documentation and integration guide for connecting AI video generation and editing tools to Claude and MCP clients.",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "image-video",
+    "registry_name": "io.github.bytevirts/viewmax"
+  },
+  {
+    "id": "smxvbct641g2t49",
+    "name": "goseli web reader",
+    "url": "https://read.goseli.com/",
+    "mcp_url": "https://read.goseli.com/mcp",
+    "description": "Turns any public URL into clean LLM-ready Markdown (readability extraction, PDFs, JS rendering via headless Chromium, page metadata and links). Remote MCP with 10 free calls a day, then x402 pay-per-call in USDC on Base (from $0.001).",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "web-search",
+    "registry_name": "com.goseli/web-reader"
+  },
+  {
+    "id": "smxvbd86o692d2l",
+    "name": "goseli media",
+    "url": "https://media.goseli.com/",
+    "mcp_url": "https://media.goseli.com/mcp",
+    "description": "Media tools for AI agents: speech-to-text with SRT subtitles, text-to-speech (14 voices), audio/video to mp3/m4a/ogg/wav/gif, images to PDF and OCR. Remote MCP with 3 free calls a day, then x402 pay-per-call in USDC on Base (from $0.002).",
+    "approved": "2026-12-20",
+    "plan": "free",
+    "category": "audio-voice",
+    "registry_name": "com.goseli/media"
   }
 ]

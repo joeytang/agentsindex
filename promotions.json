@@ -8,6 +8,15 @@
       ],
       "home": true,
       "order": "house"
+    },
+    {
+      "agent": "dev-context-docs-context-dev",
+      "until": "2026-12-27",
+      "categories": [
+        "web-search"
+      ],
+      "home": true,
+      "order": "smxv7pb1k2n102u"
     }
   ],
   "partners": [
