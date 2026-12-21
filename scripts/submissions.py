@@ -109,7 +109,7 @@ def agent_slug(value):
 
 def feature(sub_id, listing, days):
     entry = {"agent": slugify(submitted_entry(listing)["name"]), "until": (date.today() + timedelta(days=days)).isoformat(),
-             "categories": [listing["category"]] if listing.get("category") else [], "home": True, "order": sub_id}
+             "categories": [listing["category"]] if listing.get("category") else [], "home": True, "plan": "fast_track", "order": sub_id}
     promos = load_json("promotions.json")
     kept = [p for p in promos["sponsored"] if p.get("order") != sub_id]
     save_json("promotions.json", {**promos, "sponsored": kept + [entry]})
@@ -135,7 +135,7 @@ def approve(sub_id, category, verified, paid_manually=False, registry_name=None)
         entry = {"agent": agent_slug(f["agent"]), "until": (date.today() + timedelta(days=days)).isoformat(),
                  "home_until": (date.today() + timedelta(days=home_days)).isoformat(),
                  "categories": [category or f.get("category")] if (category or f.get("category")) else [],
-                 "home": True, "order": sub_id}
+                 "home": True, "plan": "sponsor", "order": sub_id}
         save_json("promotions.json", {**promos, "sponsored": promos["sponsored"] + [entry]})
         print(f"Sponsored {entry['agent']} until {entry['until']} in {entry['categories'] or 'home only'}")
     else:

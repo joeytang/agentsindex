@@ -34,14 +34,15 @@ def apply(agents, first_seen, stars, promos, today=None):
     sponsored, partners = active_promotions(promos, today)
     out = []
     for r in agents:
-        seen = first_seen.get(r["id"]) or (r["published"] if r["source"] == "submitted" else None)
+        reg_seen = first_seen.get(r["id"])
+        seen = reg_seen or (r["published"] if r["source"] == "submitted" else None)
         star = stars.get(github_repo(r["repository"]) or "", 0)
         badges = [b for b, on in (
             ("sponsored", r["slug"] in sponsored),
             ("partner", r["slug"] in partners),
             ("official", r["first_party"] and r["domain_rank"] is not None),
             ("popular", star >= POPULAR_STARS or (r["domain_rank"] or 10**9) <= POPULAR_RANK),
-            ("new", bool(seen) and seen >= new_since),
+            ("new", bool(reg_seen) and reg_seen >= new_since),
         ) if on]
         out.append({**r, "first_seen": seen, "stars": star, "badges": badges,
                     "sponsor": sponsored.get(r["slug"])})

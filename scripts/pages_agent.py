@@ -47,6 +47,8 @@ def auth_text(r):
         return ("It runs on your machine and reads these settings: " + ", ".join(envs[:8]) + ".") if envs else "It runs on your machine; no credentials are declared."
     if r["kind"] == "none":
         return "We have not probed an endpoint because no remote MCP endpoint is declared. Check the publisher's website or repository for account or setup requirements."
+    if not r["checks"]:
+        return "Not checked yet: we have not probed this endpoint yet."
     return "Unknown: the endpoint did not answer our last check."
 
 

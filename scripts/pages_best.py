@@ -85,8 +85,10 @@ def best_page(cfg, b, by_slug, lists):
 <p class="muted">{e(r['publisher']['label'])} · {connect_kind(r)}{f" · {len(r['tools'])} tools" if r['tools'] else ''} · Score {r['score']} · <a href="/agents/{e(r['slug'])}/">Setup and details →</a></p></section>"""
                     for i, (p, r) in enumerate(picks))
     cat = BY_SLUG.get(b["category"])
-    # Same paid slot as the category page, above the list and outside it.
-    sponsors = [r for r in by_slug.values() if b["category"] in (r.get("sponsor") or {}).get("categories", [])]
+    # Same paid slot as the category page, above the list and outside it (full Sponsors only, not Fast-track).
+    sponsors = [r for r in by_slug.values()
+                if b["category"] in (r.get("sponsor") or {}).get("categories", [])
+                and (r.get("sponsor") or {}).get("plan") != "fast_track"]
     more = f'<p>Want the full ranking, community servers included? See <a href="/category/{e(cat[0])}/">all {e(cat[1])} servers</a>.</p>' if cat else ""
     faq = "".join(f"<h3>{e(q['q'])}</h3><p>{e(q['a'])}</p>" for q in b.get("faq", []))
     others = "".join(f'<li><a href="/best/{e(o["slug"])}/">{e(o["title"])}</a></li>' for o in lists if o["slug"] != b["slug"])
