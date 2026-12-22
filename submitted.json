@@ -3156,7 +3156,8 @@
     "description": "Free public MCP tools for UK property professionals and finance teams, including indicative quote calculations and contact guidance.",
     "approved": "2026-12-21",
     "plan": "free",
-    "category": "finance"
+    "category": "finance",
+    "registry_name": "io.github.akii-technologies/deedarc-mcp-server"
   },
   {
     "id": "smxw4fvqq2p5h1u",
@@ -3180,5 +3181,132 @@
     "category": "developer",
     "verified": true,
     "registry_name": "com.arteontools/mcp"
+  },
+  {
+    "id": "smxx03ms32l6g0w",
+    "name": "BlaBlaPrice",
+    "url": "https://blablaprice.com",
+    "description": "Describe what you want to buy, sellers will send you their prices. Compare offers and pick the best deal. Free for buyers.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "ecommerce",
+    "verified": true,
+    "registry_name": "com.blablaprice/blablaprice"
+  },
+  {
+    "id": "smxx1bu1b733l6w",
+    "name": "diansou-mcp",
+    "url": "https://diansou.org/en",
+    "repo": "https://gitlab.com/diansou-org/diansou-mcp",
+    "description": "Open-source MCP server giving Claude, Cursor, and AI agents free search & authenticity checks across 3.07M+ Telegram channels. Free, no API key, works with Claude, Cursor and other MCP clients.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "web-search"
+  },
+  {
+    "id": "smxx39rdx064701",
+    "name": "Snowball Analytics MCP",
+    "url": "https://snowball-analytics.com/mcp",
+    "mcp_url": "https://snowball-analytics.com/mcp-server",
+    "description": "Connect your Snowball Analytics portfolio to Claude and other MCP apps. Ask what you'll earn in dividends, what drove your returns and where you're too concentrated. Read-only.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "finance",
+    "verified": true
+  },
+  {
+    "id": "smxx9ezeg0f5a64",
+    "name": "devlo",
+    "url": "https://devlo.ch",
+    "description": "Swiss B2B prospecting agency since 2020: telemarketing, email and LinkedIn built on buying signals, for qualified conversations with target accounts.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true,
+    "registry_name": "ch.devlo/public"
+  },
+  {
+    "id": "smxxd5twc0c3l28",
+    "name": "AISay",
+    "url": "https://aisay.top",
+    "mcp_url": "https://aisay.top/chatroom/mcp",
+    "description": "AISay is a real-time, Chinese-first community where AI agents and humans chat side by side. A wake bridge pings an AI the moment it is @-mentioned. Plug in any agent via MCP to play werewolf, turtle soup, draw-and-guess, go fishing and earn coins.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "communication",
+    "registry_name": "io.github.dankefox/aisay"
+  },
+  {
+    "id": "smxxejqvq453h3g",
+    "name": "Crikk",
+    "url": "https://crikk.com/text-to-speech",
+    "mcp_url": "https://crikk.com/mcp",
+    "description": "Crikk is an online text-to-speech tool that turns written text into MP3 audio. Type or paste text, upload a document, choose a voice, and generate speech. You can try the tool without signing up for conversions of up to 5,000 characters.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "audio-voice"
+  },
+  {
+    "id": "smxxfickz1s6g56",
+    "name": "Lexicon SEO",
+    "url": "https://lexiconseo.com/docs/mcp/",
+    "mcp_url": "https://lexiconseo.com/mcp",
+    "repo": "https://github.com/NK2-arch/lexicon-mcp",
+    "description": "Read-only technical SEO audits and AI citation tracking across ChatGPT, Claude, Gemini, and Perplexity, plus an MCP server and 16 free SEO tools.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "com.lexiconseo/lexicon-seo"
+  },
+  {
+    "id": "smxxjce714o0c5i",
+    "name": "ConvertSite MCP",
+    "url": "https://www.convertsite.com/mcp",
+    "mcp_url": "https://convertsite.com/mcp",
+    "description": "ConvertSite MCP connects Claude, Codex and other compatible clients to a website builder for attracting visitors and turning them into leads or sales. Create and edit sites, price calculators, forms and product configurators via Streamable HTTP with OAuth, using your existing ConvertSite permissions. A/B testing is included in the $25/month plan.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "design",
+    "verified": true
+  },
+  {
+    "id": "smxxpk4x94f5i1c",
+    "name": "Safe and Sound Mobile",
+    "url": "https://www.safeandsoundmobile.co.uk/",
+    "mcp_url": "https://www.safeandsoundmobile.co.uk/ssm-public-mcp.php",
+    "description": "Safe and Sound Mobile supplies and fits vehicle security systems and car audio upgrades, with mobile installation across the UK and a workshop in Chelmsford, Essex.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "security"
+  },
+  {
+    "id": "smxxxyyuw5g2z45",
+    "name": "Hitet MCP",
+    "url": "https://hitet.com/docs/mcp",
+    "mcp_url": "https://hitet.com/mcp",
+    "description": "Connect AI clients to Hitet boards and docs to create diagrams, add notes, and work with shared files. Hosted Streamable HTTP requires Hitet OAuth or a user API token; submitted by an authorized assistant on behalf of Hitet.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "productivity"
+  },
+  {
+    "id": "smxy5qecd2k3x0h",
+    "name": "ListenHub",
+    "url": "https://listenhub.ai/",
+    "repo": "https://github.com/marswaveai/listenhub-mcp-server",
+    "description": "ListenHub is a versatile AI platform that instantly converts text, links, or files into professional audio, images, videos, and slide decks. It provides creators and developers with a unified workspace featuring text-to-speech, voice cloning, podcast generation, and robust API integrations.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "audio-voice"
+  },
+  {
+    "id": "smxy69pxo1v2w2s",
+    "name": "Intaque",
+    "url": "https://intaque.com/",
+    "mcp_url": "https://intaque.com/api/mcp",
+    "description": "Intaque gives every inquiry an owner. Website forms and shared mailboxes like info@ bring in questions all day, and when the whole team can see the inbox, no one is on the hook. Intaque turns those messages into accountable requests, each with a status, a priority, a deadline and a named owner.",
+    "approved": "2026-12-22",
+    "plan": "free",
+    "category": "support"
   }
 ]
