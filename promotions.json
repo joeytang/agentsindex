@@ -69,6 +69,12 @@
     },
     {
       "agent": "io-github-steven3265-moyneross"
+    },
+    {
+      "agent": "com-scrollhound-scrollhound"
+    },
+    {
+      "agent": "site-chatgpt-pirstpark-bareum-air-lab-bareum-air-lab"
     }
   ]
 }

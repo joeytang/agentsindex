@@ -12,6 +12,18 @@ TOOLS_DESCRIBED = 15  # past this only names: long copies of the publisher's own
 from pages_reviews import rating_ld, review_badge_snippet, reviews_block
 
 
+def required_secret_headers(remote):
+    """Declared headers that require a private credential (placeholders only in examples)."""
+    return [h for h in (remote.get("headers") or []) if h.get("name") and h.get("isRequired") and h.get("isSecret")]
+
+
+def _header_placeholder(h):
+    val = (h.get("value") or "").strip()
+    if val:
+        return val
+    return "<your token>" if h["name"].lower() == "authorization" else f"<your {h['name'].lower()}>"
+
+
 def connect_snippets(r):
     """Copy-paste setup for common clients. Returns list of (label, code)."""
     key = slugify(r["title"])[:40] or r["slug"][:40]
@@ -19,6 +31,20 @@ def connect_snippets(r):
     remote = next((x for x in r["remotes"] if x.get("type") == "streamable-http"), None) or (r["remotes"] or [None])[0]
     if remote:
         url, sse = remote["url"], remote.get("type") == "sse"
+        req_secret = required_secret_headers(remote)
+        if req_secret:
+            guide = r.get("visit_url") or r.get("website") or r.get("repository")
+            hdr_names = ", ".join(h["name"] for h in req_secret)
+            hdr_flags = " ".join(f'--header "{h["name"]}: {_header_placeholder(h)}"' for h in req_secret)
+            headers_obj = {h["name"]: _header_placeholder(h) for h in req_secret}
+            out.append(("Claude Code", f"claude mcp add --transport {'sse' if sse else 'http'} {hdr_flags} {key} {url}"))
+            if guide:
+                out.append(("Claude.ai / ChatGPT", f"This endpoint requires a private {hdr_names} header.\nFollow the publisher's setup guide: {guide}"))
+            else:
+                out.append(("Claude.ai / ChatGPT", f"This endpoint requires a private {hdr_names} header.\nURL: {url} (check the publisher's docs for client setup)"))
+            out.append(("Cursor (~/.cursor/mcp.json)", json.dumps({"mcpServers": {key: {"url": url, "headers": headers_obj}}}, indent=2)))
+            out.append(("VS Code (.vscode/mcp.json)", json.dumps({"servers": {key: {"type": "sse" if sse else "http", "url": url, "headers": headers_obj}}}, indent=2)))
+            return out
         out.append(("Claude Code", f"claude mcp add --transport {'sse' if sse else 'http'} {key} {url}"))
         out.append(("Claude.ai / ChatGPT", f"Settings → Connectors → Add custom connector\nURL: {url}"))
         out.append(("Cursor (~/.cursor/mcp.json)", json.dumps({"mcpServers": {key: {"url": url}}}, indent=2)))
@@ -60,8 +86,17 @@ def faq(r):
         names = ", ".join(x["name"] for x in r["tools"][:12])
         qa.append((f"What tools does {t} provide?", f"{n} tools, including {names}{'…' if n > 12 else ''}."))
     if r["remotes"]:
-        qa.append((f"How do I connect {t} to Claude, ChatGPT or Cursor?",
-                   f"Add the remote MCP endpoint {r['remotes'][0]['url']} as a custom connector or MCP server. Copy-paste setup is on this page."))
+        rem = next((x for x in r["remotes"] if x.get("type") == "streamable-http"), None) or r["remotes"][0]
+        req_secret = required_secret_headers(rem)
+        if req_secret:
+            hdr_names = ", ".join(h["name"] for h in req_secret)
+            guide = r.get("visit_url") or r.get("website") or r.get("repository")
+            where = f" Follow the publisher's setup guide at {guide}." if guide else ""
+            qa.append((f"How do I connect {t} to Claude, ChatGPT or Cursor?",
+                       f"Add the remote MCP endpoint {rem['url']} with your private {hdr_names} header (do not paste tokens into URLs or chats).{where} Copy-paste setup is on this page."))
+        else:
+            qa.append((f"How do I connect {t} to Claude, ChatGPT or Cursor?",
+                       f"Add the remote MCP endpoint {rem['url']} as a custom connector or MCP server. Copy-paste setup is on this page."))
     elif r["kind"] == "local":
         qa.append((f"How do I install {t}?", "It is a local MCP server. Use the command on this page in Claude Code, Claude Desktop, Cursor or any MCP client."))
     qa.append((f"Does {t} require an account or API key?", auth_text(r)))

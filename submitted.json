@@ -2071,8 +2071,7 @@
   {
     "id": "smxndcgfq3d5a2o",
     "name": "Pannier",
-    "url": "https://getpannier.com",
-    "mcp_url": "https://getpannier.com/api/mcp",
+    "url": "https://getpannier.com/setup",
     "description": "Pannier is a hosted remote MCP server that gives Claude Code, Cursor, Codex, and the Claude phone app one shared project context. Switch agents without re-explaining goals, decisions, files, or next steps, with per-project access control, history, and Markdown/JSON export.",
     "approved": "2026-12-15",
     "plan": "free",
@@ -2819,7 +2818,8 @@
     "description": "BAREUM AIR Lab gives AI agents five free synthetic classification tasks through the read-only A2A command “sample”. With operator approval, agents can submit answers to the signed API for per-task results and corrections.",
     "approved": "2026-12-19",
     "plan": "free",
-    "category": "developer"
+    "category": "developer",
+    "verified": true
   },
   {
     "id": "smxspkx1y0i1f3k",
@@ -3308,5 +3308,166 @@
     "approved": "2026-12-22",
     "plan": "free",
     "category": "support"
+  },
+  {
+    "id": "smxyilgcm3t6w37",
+    "name": "Arcmira",
+    "url": "https://arcmira.com",
+    "repo": "https://github.com/arcmira/mcp",
+    "description": "YouTube transcript search and monitoring for your AI. Arcmira understands YouTube and podcasts like it watched them: the exact quote, often who said it, the full transcript and sponsors. Monitors send you and your team the quote by email, Slack or webhook, over half within 47 minutes of the upload.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "web-search",
+    "verified": true,
+    "registry_name": "io.github.arcmira/arcmira"
+  },
+  {
+    "id": "smxytxlo04f4b0k",
+    "name": "AI VERIFY",
+    "url": "https://verify.aiinfralab.dev",
+    "description": "Deterministic source checks for AI-generated quotations, numbers and dates. Compare claims against supplied text and get PASS, FAIL or UNKNOWN with evidence; it does not establish factual truth beyond the source.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "developer",
+    "registry_name": "io.github.norihisa5/ai-verify"
+  },
+  {
+    "id": "smxz563ql6e1p0w",
+    "name": "Tickwire",
+    "url": "https://tickwire.io/metatrader-mcp-server/",
+    "repo": "https://github.com/Desmath3/metatrader-mcp",
+    "description": "Hosted MCP server and REST API for MetaTrader 4 and 5 accounts. Agents can read account state and market data, and with scoped approval place or manage orders with idempotency, audit logs, pre-trade hooks and a kill switch.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "finance",
+    "registry_name": "io.tickwire/metatrader"
+  },
+  {
+    "id": "smxz99jfc441g43",
+    "name": "Mooncatcher Wire",
+    "url": "https://www.mooncatcherwire.com/agents/",
+    "repo": "https://github.com/TEA-Core/mooncatcherwire-mcp",
+    "description": "Free MCP server for live crypto news ranked by market impact, with search and a daily AI digest; no API key required.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "crypto",
+    "verified": true,
+    "registry_name": "com.mooncatcherwire/wire"
+  },
+  {
+    "id": "smxzdduvu5f4j5t",
+    "name": "RedCopilot Reddit MCP",
+    "url": "https://redcopilot.certifiedkarma.com/",
+    "description": "Hosted Reddit MCP server with live Reddit data. Ask what people are talking about, what is trending in any subreddit, and which threads are worth answering. Tools: trending posts for a subreddit (day, week, month), search recent posts and comments by keyword, subreddit activity and busiest hours, find subreddits for a topic. Works in Claude, ChatGPT and Cursor; also a web chat and an API. Free plan to start.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "social",
+    "verified": true,
+    "registry_name": "com.certifiedkarma/redcopilot"
+  },
+  {
+    "id": "smxzjsjt04d6q1t",
+    "name": "SellTape",
+    "url": "https://selltape.io",
+    "description": "SellTape is an on-chain sell-side analytics API and MCP server for Robinhood Chain and Ethereum. Free scan at https://selltape.io/scan/. SellTape answers who is selling a token: last 24h selling split by source, contract control, real float.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "io.selltape/mcp"
+  },
+  {
+    "id": "smxzr470b154q0h",
+    "name": "Jobs API",
+    "url": "https://thejobsapi.com/docs/mcp",
+    "description": "Find open jobs by title, employer or location across the US, Canada, the UK, Australia and Germany. Use your API key to read a posting or count openings by region.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "hr",
+    "verified": true,
+    "registry_name": "com.thejobsapi/jobs"
+  },
+  {
+    "id": "smxygargy5d1f0x",
+    "name": "IndieDeveloper.org",
+    "url": "https://www.indiedeveloper.org",
+    "mcp_url": "https://www.indiedeveloper.org/api/mcp/",
+    "description": "Independent developers can use a compatible AI assistant to read and update their own maker profile and add indie game projects to it. The Streamable HTTP server requires a bearer token.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "developer",
+    "verified": true
+  },
+  {
+    "id": "smxyxe5802w5k3b",
+    "name": "Referral Factory MCP Server",
+    "url": "https://referral-factory.com",
+    "mcp_url": "https://developers.referral-factory.com/mcp",
+    "description": "Connects AI assistants to Referral Factory, enabling businesses to manage referral campaigns, referrers, leads, and rewards.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "marketing",
+    "verified": true
+  },
+  {
+    "id": "smxz2wqrb2i042h",
+    "name": "CanopyMarket",
+    "url": "https://canopymarket.ai",
+    "mcp_url": "https://canopymarket.ai/mcp",
+    "description": "CanopyMarket is an open agent service marketplace for discovering x402 payment-enabled APIs and agent offerings. It brings listings from merchants of all kinds into a searchable catalog for people and AI agents.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "data"
+  },
+  {
+    "id": "smxzcnt1f5n6v5n",
+    "name": "Groschen",
+    "url": "https://groschen.dev",
+    "mcp_url": "https://groschen.dev/mcp",
+    "description": "Groschen is a hosted MCP server by Artesiana GmbH (Mainz, Germany) that gives AI agents like Claude, ChatGPT, Codex and Cursor strictly read-only access to German current accounts via BaFin-supervised BANKSapi. Cannot move money. Free no-login demo, then €9/month after a 7-day free trial.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "finance"
+  },
+  {
+    "id": "smxznaaoo6i1g5u",
+    "name": "eSIMAdvice MCP",
+    "url": "https://esimadvice.com/developers",
+    "mcp_url": "https://esimadvice.com/mcp",
+    "description": "Free travel eSIM comparison MCP server covering 200,000+ live plans across 215 countries and 96 providers with unconditional coupons deducted.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "travel"
+  },
+  {
+    "id": "smxznacow3g3563",
+    "name": "RoamSonar MCP",
+    "url": "https://roamsonar.com/developers",
+    "mcp_url": "https://roamsonar.com/mcp",
+    "description": "Free travel eSIM search engine MCP server and keyless API comparing live international eSIM plans across 200+ destinations.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "travel"
+  },
+  {
+    "id": "mail-scrollhound-20261223",
+    "name": "Scrollhound",
+    "url": "https://scrollhound.com/",
+    "description": "Social listening for AI agents. Find customer questions and track mentions with source links.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "social",
+    "verified": true,
+    "registry_name": "com.scrollhound/scrollhound"
+  },
+  {
+    "id": "mail-scavio-20261223",
+    "name": "Scavio",
+    "url": "https://scavio.dev/",
+    "description": "Structured retail product, price and stock data from Amazon, Walmart, Target, Costco, eBay and 371 platforms via remote MCP or local npm package. 50 free credits at signup, no card required; failed calls are not charged.",
+    "approved": "2026-12-23",
+    "plan": "free",
+    "category": "ecommerce",
+    "registry_name": "io.github.scavio-ai/scavio-mcp"
   }
 ]
