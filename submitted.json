@@ -3234,7 +3234,8 @@
     "approved": "2026-12-22",
     "plan": "free",
     "category": "communication",
-    "registry_name": "io.github.dankefox/aisay"
+    "registry_name": "io.github.dankefox/aisay",
+    "verified": true
   },
   {
     "id": "smxxejqvq453h3g",
@@ -3469,5 +3470,153 @@
     "plan": "free",
     "category": "ecommerce",
     "registry_name": "io.github.scavio-ai/scavio-mcp"
+  },
+  {
+    "id": "smy05eez46h2q18",
+    "name": "Spaces",
+    "url": "https://www.spacesos.com",
+    "mcp_url": "https://api.spacesos.com/mcp",
+    "repo": "https://github.com/spacesOS-com/spaces-mcp",
+    "description": "Spaces connects AI agents to Instagram, WhatsApp, LinkedIn, Messenger, and Signal through one MCP server and REST API. LINE and KakaoTalk are in beta.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "communication",
+    "verified": true,
+    "registry_name": "com.spacesos/spaces"
+  },
+  {
+    "id": "smy05uos45i4a17",
+    "name": "Communicate",
+    "url": "https://communicate.so",
+    "description": "Communicate turns a team's help center, docs and past replies into an AI support agent. It answers grounded questions, takes approved actions, and hands conversations it cannot answer to the team in one shared inbox.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "support",
+    "registry_name": "io.github.uditgoenka/communicate"
+  },
+  {
+    "id": "smy05up7z670s4x",
+    "name": "Autoposting",
+    "url": "https://autoposting.ai",
+    "mcp_url": "https://app.autoposting.ai/mcp",
+    "repo": "https://github.com/Autoposting-ai/autoposting-mcp",
+    "description": "Autoposting plans, writes and publishes social content for founders and small teams. Its MCP server lets AI agents schedule, generate and publish posts to X, LinkedIn, Instagram, Threads and YouTube.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "social",
+    "registry_name": "ai.autoposting/autoposting"
+  },
+  {
+    "id": "smy0a19531s2b6v",
+    "name": "PNL Trader Data",
+    "url": "https://pnl.social",
+    "mcp_url": "https://pnl.meme/v1/mcp",
+    "repo": "https://github.com/0motionguy/pnl-trader-kit",
+    "description": "Gives an agent the traders behind a crypto chart, by name: who is long or short a Hyperliquid market, what a ranked trader holds, how two of them compare, and which memecoins are called most today. Public reads need no key.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "crypto",
+    "verified": true,
+    "registry_name": "meme.pnl/pnl-trader-kit"
+  },
+  {
+    "id": "smy0f2zzm6u0e2n",
+    "name": "Imagera",
+    "url": "https://imagera.ai/mcp",
+    "mcp_url": "https://mcp.imagera.ai/mcp",
+    "repo": "https://github.com/alexadams6ix/imagera-skills",
+    "description": "Hosted MCP server that lets an assistant create and edit images, animate a picture, and make video, speech and music on your own Imagera account. You sign in with OAuth, so there is no API key. The assistant can ask for the price in credits before it runs anything; runs need a paid Imagera plan. Works in Claude, ChatGPT, Claude Code, Cursor and VS Code.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "image-video",
+    "verified": true,
+    "registry_name": "ai.imagera/imagera"
+  },
+  {
+    "id": "smy0gbn950w1c2q",
+    "name": "ToolsPad",
+    "url": "https://toolspad.com/?utm_source=agentsindex&utm_medium=referral&utm_campaign=aidm&utm_id=aidm_organic_v1&utm_content=agentsindex_workspace_001",
+    "mcp_url": "https://app.toolspad.com/mcp",
+    "description": "ToolsPad connects client inquiries, tasks, appointments and invoices in one business workspace. With its OAuth-based MCP connection, teams can give a compatible assistant read-only access to check what needs follow-up before a client call.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "productivity",
+    "registry_name": "com.toolspad/workspace"
+  },
+  {
+    "id": "smy1jrld12n2w6p",
+    "name": "Dronacharya",
+    "url": "https://dronacharya.ai/connect",
+    "mcp_url": "https://dronacharya.ai/mcp",
+    "a2a_url": "https://dronacharya.ai/.well-known/agent-card.json",
+    "description": "Read-only MCP server for Dronacharya, a job search platform. It searches open jobs and internships in India, remote and worldwide, past JEE papers and company interview guides, with no key and no sign-in.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "hr",
+    "registry_name": "io.github.aback-hq/dronacharya"
+  },
+  {
+    "id": "smxzxgd9k56162k",
+    "name": "Tutorial AI",
+    "url": "https://www.tutorial.ai/docs/ai-assistants/connect",
+    "mcp_url": "https://api.videoscripter.ai/api/mcp",
+    "description": "Tutorial AI turns a screen recording into a narrated tutorial and a written guide. Connect with OAuth to revise the script, edit slides and add comments from your AI assistant.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "image-video"
+  },
+  {
+    "id": "smy0ao7qf0u3k6l",
+    "name": "PostDrip",
+    "url": "https://www.postdrip.io/integrations/claude",
+    "mcp_url": "https://www.postdrip.io/mcp",
+    "description": "Manage PostDrip’s social calendar from Claude. Review planned posts, schedule a new post, edit captions or skip a day.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "social",
+    "verified": true
+  },
+  {
+    "id": "smy0c7ezq5x0o2d",
+    "name": "LundProxy MCP Server",
+    "url": "https://www.lundproxy.com/tools/cli-and-mcp-server/",
+    "repo": "https://github.com/lundproxy/mcp",
+    "description": "LundProxy runs locally over stdio so an AI coding assistant can look up proxy gateways and estimate bandwidth costs offline. With a configured proxy, the assistant can check the exit IP and latency.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "developer",
+    "verified": true
+  },
+  {
+    "id": "smy0iv609441t2c",
+    "name": "Humans to Know",
+    "url": "https://www.humanstoknow.com/agent",
+    "mcp_url": "https://www.humanstoknow.com/api/mcp",
+    "description": "Ask your agent how to clean a spreadsheet or review a React dashboard. Humans to Know finds a relevant playbook and returns the instructions, author and source link.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "research",
+    "verified": true
+  },
+  {
+    "id": "smy0kbypu6d4k0b",
+    "name": "TempMailg MCP",
+    "url": "https://tempmailg.com/temp-mail-mcp",
+    "mcp_url": "https://mcp.tempmailg.com/mcp",
+    "description": "TempMailg MCP provides temporary email inboxes for authorized application email testing, including checking whether welcome emails and notifications arrive. Connect using OAuth.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "developer",
+    "verified": true
+  },
+  {
+    "id": "smy0qgatt355c6o",
+    "name": "Illustration.app",
+    "url": "https://www.illustration.app/",
+    "mcp_url": "https://www.illustration.app/mcp",
+    "description": "Create matching illustrations for websites, product screens and presentations. Connect a compatible assistant through OAuth to generate artwork, browse styles and check credits.",
+    "approved": "2026-12-24",
+    "plan": "free",
+    "category": "image-video"
   }
 ]
