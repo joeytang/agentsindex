@@ -1,5 +1,6 @@
 """Agent detail page: what it does, how to connect, live status, FAQ built from real data."""
 import json
+import re
 
 from model import slugify
 
@@ -17,10 +18,21 @@ def required_secret_headers(remote):
     return [h for h in (remote.get("headers") or []) if h.get("name") and h.get("isRequired") and h.get("isSecret")]
 
 
+_PLACEHOLDER_PART = r"(?:\$\{[A-Za-z0-9_.-]{1,64}\}|\{[A-Za-z0-9_.:$-]{1,64}\}|<[A-Za-z0-9_ .:-]{1,64}>)"
+_SAFE_HEADER_RE = re.compile(
+    rf"^(?:[A-Za-z][A-Za-z0-9-]{{0,31}}\s+)?{_PLACEHOLDER_PART}(?::{_PLACEHOLDER_PART})?$"
+)
+_SAFE_SCHEMES = {"bearer", "basic", "token", "simple", "app", "apikey", "api-key", "api-token"}
+
+
 def _header_placeholder(h):
+    """Return a safe placeholder for a secret header, never emitting literal credentials."""
     val = (h.get("value") or "").strip()
-    if val:
+    if _SAFE_HEADER_RE.match(val):
         return val
+    scheme, sep, _ = val.partition(" ")
+    if sep and scheme.lower() in _SAFE_SCHEMES:
+        return f"{scheme} <your token>"
     return "<your token>" if h["name"].lower() == "authorization" else f"<your {h['name'].lower()}>"
 
 
