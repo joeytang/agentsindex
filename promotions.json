@@ -81,6 +81,9 @@
     },
     {
       "agent": "com-thejobsapi-jobs"
+    },
+    {
+      "agent": "com-sipiteno-agent-prechecks"
     }
   ]
 }
