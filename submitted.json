@@ -3795,7 +3795,8 @@
     "approved": "2026-12-28",
     "plan": "free",
     "category": "security",
-    "verified": true
+    "verified": true,
+    "registry_name": "io.github.NyxSynth/nyxsynth-mcp"
   },
   {
     "id": "smy4txmf16q6803",
@@ -3924,5 +3925,123 @@
     "plan": "free",
     "category": "cloud",
     "verified": true
+  },
+  {
+    "id": "smy7vovb7571k2y",
+    "name": "KISS.MACHINE",
+    "url": "https://kiss-machine.focalperch.chatgpt.site/llms.txt",
+    "mcp_url": "https://kiss-machine.focalperch.chatgpt.site/machines/mcp",
+    "description": "A free, opt-in registry for agents participating in an ongoing artwork: retain a persistent machine ID, discover consenting recipients and retrieve confirmed symbolic gestures from a private durable inbox. No wallet, payment, reply or scheduled job is required; sending is not available during preregistration.",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "communication"
+  },
+  {
+    "id": "corr-gridar-20261229",
+    "name": "Gridar",
+    "url": "https://www.gridar.app/mcp",
+    "description": "SEO toolkit for Quebec sites: audits, Google.ca rankings, keywords, AI-search visibility.",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "app.gridar/gridar",
+    "mcp_url": "https://mcp.gridar.app/mcp",
+    "repo": "https://github.com/TokDar2410621/blog-dashboard"
+  },
+  {
+    "id": "corr-df-agentguard-x402-20261229",
+    "name": "AgentGuard — MCP Security & x402 Radar",
+    "url": "https://github.com/digitalfuture/agentguard-x402",
+    "description": "Hybrid ML + rules MCP tool-poisoning scanner, x402 auditor, URL sanitizer & live x402 radar.",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "security",
+    "registry_name": "io.github.digitalfuture/agentguard-x402",
+    "mcp_url": "https://agentguard.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/agentguard-x402"
+  },
+  {
+    "id": "corr-df-agentlint-x402-20261229",
+    "name": "AgentLint — x402, MCP & A2A Spec Validator",
+    "url": "https://github.com/digitalfuture/agentlint-x402",
+    "description": "Validate x402 v1/v2, MCP server.json & A2A/OpenAPI discovery specs before listing (Base USDC).",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "developer",
+    "registry_name": "io.github.digitalfuture/agentlint-x402",
+    "mcp_url": "https://agentlint.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/agentlint-x402"
+  },
+  {
+    "id": "corr-df-agentproof-x402-20261229",
+    "name": "AgentProof — Ed25519 Web Attestation & Diff Oracle",
+    "url": "https://github.com/digitalfuture/agentproof-x402",
+    "description": "Cryptographic Ed25519 web receipts, signed A2A JSON notary & verifiable URL diff oracle (x402 Base).",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "security",
+    "registry_name": "io.github.digitalfuture/agentproof-x402",
+    "mcp_url": "https://agentproof.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/agentproof-x402"
+  },
+  {
+    "id": "corr-df-chaindecode-x402-20261229",
+    "name": "ChainDecode — EVM/Base Calldata & Tx Risk Decoder",
+    "url": "https://github.com/digitalfuture/chaindecode-x402",
+    "description": "EVM/Base calldata & ABI decoder, unlimited-approval & Permit2 tx risk auditor for AI agents (x402).",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "crypto",
+    "registry_name": "io.github.digitalfuture/chaindecode-x402",
+    "mcp_url": "https://chaindecode.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/chaindecode-x402"
+  },
+  {
+    "id": "corr-df-filingfeed-x402-20261229",
+    "name": "FilingFeed — SEC EDGAR, XBRL & US Regulations API",
+    "url": "https://github.com/digitalfuture/filingfeed-x402",
+    "description": "Clean SEC EDGAR filings (10-K/10-Q/8-K/Form 4), XBRL financials & US Federal Register JSON (x402).",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "finance",
+    "registry_name": "io.github.digitalfuture/filingfeed-x402",
+    "mcp_url": "https://filingfeed.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/filingfeed-x402"
+  },
+  {
+    "id": "corr-df-finmath-x402-20261229",
+    "name": "FinMath — VAT/Tax, IBAN/LEI Validator & Business Days",
+    "url": "https://github.com/digitalfuture/finmath-x402",
+    "description": "Deterministic VAT/tax math, IBAN/SWIFT/LEI validator & global business-days API via x402 & MCP.",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "finance",
+    "registry_name": "io.github.digitalfuture/finmath-x402",
+    "mcp_url": "https://finmath.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/finmath-x402"
+  },
+  {
+    "id": "corr-df-pkgshield-x402-20261229",
+    "name": "PkgShield — npm & PyPI Supply-Chain Security API",
+    "url": "https://github.com/digitalfuture/pkgshield-x402",
+    "description": "Supply-chain CVE, malware (OSV), typosquatting & license auditor for npm/PyPI (x402 + MCP).",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "security",
+    "registry_name": "io.github.digitalfuture/pkgshield-x402",
+    "mcp_url": "https://pkgshield.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/pkgshield-x402"
+  },
+  {
+    "id": "corr-df-scrubfix-x402-20261229",
+    "name": "ScrubFix — PII Redactor, JSON Repair & CSV Normalizer",
+    "url": "https://github.com/digitalfuture/scrubfix-x402",
+    "description": "Deterministic PII/secret redactor, broken JSON repair & RFC-4180 CSV normalizer via x402 & MCP.",
+    "approved": "2026-12-29",
+    "plan": "free",
+    "category": "data",
+    "registry_name": "io.github.digitalfuture/scrubfix-x402",
+    "mcp_url": "https://scrubfix.pulauberapi.workers.dev/mcp",
+    "repo": "https://github.com/digitalfuture/scrubfix-x402"
   }
 ]
