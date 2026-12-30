@@ -84,6 +84,33 @@
     },
     {
       "agent": "com-sipiteno-agent-prechecks"
+    },
+    {
+      "agent": "com-hproxy-mcp"
+    },
+    {
+      "agent": "io-github-digitalfuture-agentguard-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-agentlint-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-agentproof-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-chaindecode-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-filingfeed-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-finmath-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-pkgshield-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-scrubfix-x402"
     }
   ]
 }
