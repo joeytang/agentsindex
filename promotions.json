@@ -111,6 +111,15 @@
     },
     {
       "agent": "io-github-digitalfuture-scrubfix-x402"
+    },
+    {
+      "agent": "io-github-scavio-ai-scavio-mcp"
+    },
+    {
+      "agent": "io-github-nyxsynth-nyxsynth-mcp"
+    },
+    {
+      "agent": "io-github-digitalfuture-docparse-x402"
     }
   ]
 }

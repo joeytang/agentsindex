@@ -3469,7 +3469,8 @@
     "approved": "2026-12-23",
     "plan": "free",
     "category": "ecommerce",
-    "registry_name": "io.github.scavio-ai/scavio-mcp"
+    "registry_name": "io.github.scavio-ai/scavio-mcp",
+    "verified": true
   },
   {
     "id": "smy05eez46h2q18",
@@ -4107,5 +4108,41 @@
     "category": "developer",
     "verified": false,
     "registry_name": "io.github.ashfaqahmadakashm/yambroz-free-tools"
+  },
+  {
+    "id": "smy8agrgh3t3x5s",
+    "name": "DocParse",
+    "url": "https://docparse.cloud.run",
+    "mcp_url": "https://docparse.cloud.run/mcp",
+    "repo": "https://github.com/digitalfuture/docparse-x402",
+    "description": "Deterministic PDF, DOCX, XLSX, and HTML document parser outputting clean Markdown and structured JSON tables via Remote MCP (io.github.digitalfuture/docparse-x402) & x402 v2 by DigitalFuture.",
+    "approved": "2026-12-31",
+    "plan": "free",
+    "category": "data",
+    "verified": true,
+    "registry_name": "io.github.digitalfuture/docparse-x402"
+  },
+  {
+    "id": "mail-onbiom-20261231",
+    "name": "Onbiom",
+    "url": "https://onbiom.com/",
+    "mcp_url": "https://onbiom.com/mcp",
+    "repo": "https://github.com/mcplafed/onbiom-mcp",
+    "description": "Check your website for Google, AI assistants and security, and watch your MCP servers.",
+    "approved": "2026-12-31",
+    "plan": "free",
+    "category": "marketing",
+    "registry_name": "com.onbiom/mcp"
+  },
+  {
+    "id": "mail-businessaf-20261231",
+    "name": "Business AF & ChainPulse",
+    "url": "https://github.com/businessafservices-sys/business-af-agent-utilities",
+    "repo": "https://github.com/businessafservices-sys/business-af-agent-utilities",
+    "description": "Free Base USDC receipt probes, preflight, transaction previews and unsigned x402 quotes via local Python stdio MCP package.",
+    "approved": "2026-12-31",
+    "plan": "free",
+    "category": "crypto",
+    "registry_name": "io.github.businessafservices-sys/businessaf-agent-sdk"
   }
 ]
