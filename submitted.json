@@ -4144,5 +4144,59 @@
     "plan": "free",
     "category": "crypto",
     "registry_name": "io.github.businessafservices-sys/businessaf-agent-sdk"
+  },
+  {
+    "id": "smy9wtyyd4o4g46",
+    "name": "DocForge — PDF, Invoice, DOCX & XLSX Generator",
+    "url": "https://docforge.cloud.run",
+    "mcp_url": "https://docforge.cloud.run/mcp",
+    "repo": "https://github.com/digitalfuture/docforge-x402",
+    "description": "Zero-dependency binary PDF report, exact-math invoice, Excel .xlsx (SUM formulas), and Word .docx generator via x402 v2 (Base & Solana USDC) and Remote MCP (Official MCP Registry: io.github.digitalfuture/docforge-x402).",
+    "approved": "2027-01-01",
+    "plan": "free",
+    "category": "productivity",
+    "verified": true,
+    "registry_name": "io.github.digitalfuture/docforge-x402"
+  },
+  {
+    "id": "smya20rt9443u3y",
+    "name": "SanctionsGuard — OFAC, UN, EU & UK Sanctions & Crypto AML",
+    "url": "https://sanctionsguard.cloud.run",
+    "mcp_url": "https://sanctionsguard.cloud.run/mcp",
+    "repo": "https://github.com/digitalfuture/sanctionsguard-x402",
+    "description": "Zero-dependency real-time entity & crypto-wallet sanctions screening against official US OFAC SDN, UN Security Council, EU FSF & UK FCDO lists with SHA-256 compliance receipts. Dual-rail x402 v2 USDC, Polar.sh DF_LIVE_ keys & 7 TDQS 4.5+ Remote MCP tools.",
+    "approved": "2027-01-01",
+    "plan": "free",
+    "category": "security",
+    "verified": true,
+    "registry_name": "io.github.digitalfuture/sanctionsguard-x402"
+  },
+  {
+    "id": "mail-mergestorm-20270101",
+    "name": "Mergestorm",
+    "url": "https://mergestorm.ai",
+    "mcp_url": "https://api.mergestorm.ai/api/v1/mcp",
+    "repo": "https://github.com/marginsystems/mergestorm-mcp",
+    "description": "Lets coding agents request code reviews and run tests in the cloud via hosted Streamable HTTP MCP or the mergestorm-mcp npm package.",
+    "approved": "2027-01-01",
+    "plan": "free",
+    "category": "developer",
+    "verified": true,
+    "registry_name": "io.github.marginsystems/mergestorm"
+  },
+  {
+    "id": "mail-silt-20270101",
+    "name": "Silt",
+    "url": "https://silt.app/docs/mcp",
+    "repo": "https://github.com/Siltai/silt-mcp-guide",
+    "description": "MCP server inside Silt (local socket via the Silt desktop app). Lets Claude Code, Codex, Cursor and Claude Desktop visually edit live React, Next.js or Vite canvases and open GitHub PRs.",
+    "approved": "2027-01-01",
+    "plan": "free",
+    "category": "design",
+    "tags": [
+      "developer"
+    ],
+    "verified": true,
+    "registry_name": "app.silt/silt"
   }
 ]

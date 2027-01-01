@@ -120,6 +120,12 @@
     },
     {
       "agent": "io-github-digitalfuture-docparse-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-docforge-x402"
+    },
+    {
+      "agent": "io-github-digitalfuture-sanctionsguard-x402"
     }
   ]
 }
