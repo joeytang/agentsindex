@@ -126,6 +126,15 @@
     },
     {
       "agent": "io-github-digitalfuture-sanctionsguard-x402"
+    },
+    {
+      "agent": "com-blotato-mcp"
+    },
+    {
+      "agent": "io-github-businessafservices-sys-businessaf-agent-sdk"
+    },
+    {
+      "agent": "online-clipy-mcp"
     }
   ]
 }

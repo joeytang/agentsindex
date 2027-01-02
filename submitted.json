@@ -4143,7 +4143,8 @@
     "approved": "2026-12-31",
     "plan": "free",
     "category": "crypto",
-    "registry_name": "io.github.businessafservices-sys/businessaf-agent-sdk"
+    "registry_name": "io.github.businessafservices-sys/businessaf-agent-sdk",
+    "verified": true
   },
   {
     "id": "smy9wtyyd4o4g46",
@@ -4198,5 +4199,30 @@
     ],
     "verified": true,
     "registry_name": "app.silt/silt"
+  },
+  {
+    "id": "smydmfsne446y3j",
+    "name": "Blotato",
+    "url": "https://help.blotato.com/start-with-an-ai-agent/mcp",
+    "mcp_url": "https://mcp.blotato.com/mcp",
+    "repo": "https://github.com/blotato/blotato-mcp",
+    "description": "Blotato lets AI agents schedule social media posts to Instagram, TikTok, YouTube and other platforms, set up comment-to-DM automations, create images and videos, and check analytics. Requires a Blotato account (7-day free trial, then a paid plan).",
+    "approved": "2027-01-02",
+    "plan": "free",
+    "category": "social",
+    "verified": true,
+    "registry_name": "com.blotato/mcp"
+  },
+  {
+    "id": "mail-clipy-20270102",
+    "name": "Clipy",
+    "url": "https://clipy.online/mcp",
+    "mcp_url": "https://clipy.online/api/mcp",
+    "repo": "https://github.com/clipy-recorder/clipy-mcp",
+    "description": "AI screen recorder: agents search and read your recordings, transcripts and key moments.",
+    "approved": "2027-01-02",
+    "plan": "free",
+    "verified": true,
+    "registry_name": "online.clipy/mcp"
   }
 ]
